@@ -32,15 +32,17 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 ## Results
 
-Programs that build **at the first draft**, with no compiler at hand:
+Programs that build **at the first draft**, with no compiler at hand (except with the bridge):
 
-| | First 10 requests (32 cards) | 10 new requests (122 cards) |
-| --- | :-: | :-: |
-| No skill, no web access | 1 / 10 | 1 / 10 |
-| This repository | 5 / 10 | 6 / 10 |
-| This repository + local WAGO documentation | not tested | 10 / 10 |
+| | Set 1<br>32 cards | Set 2<br>122 cards | Set 3, blocks drawn at random<br>126 cards |
+| --- | :-: | :-: | :-: |
+| No skill, no web access | 1 / 10 | 1 / 10 | 0 / 10 |
+| This repository alone | 5 / 10 | 6 / 10 | 2 / 10 |
+| **+ pins read in your CODESYS** (`codesys_pins.py`) | | | **10 / 10** |
+| + CODESYS bridge | | | 9 / 10, then 10 / 10 after one correction |
+| + local WAGO documentation | | 10 / 10 | |
 
-One run for each case, different requests in each column. [Method and reservations](benchmark/README.md).
+Empty cell: not tested. One run for each case, different requests in each set. A build does not prove that the program does the job. [Method and reservations](benchmark/README.md).
 
 ## Quick start
 
@@ -65,7 +67,13 @@ Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude
 
 Claude app: zip `skills/codesys-wago` and import it as a skill, if the plan and organization allow it.
 
-**2. Add the CODESYS bridge** (optional, recommended)
+**2. Give it the pins of your libraries** (recommended, about 3 minutes)
+
+In CODESYS, open a small project with a WAGO controller, then `Tools > Scripting > Execute Script File` and choose `~/.claude/skills/codesys-wago/scripts/codesys_pins.py`.
+
+Choose the second option: the script reads the real interface of every WAGO library installed: 22,745 objects of 330 libraries on the test computer. No bridge and no documentation needed. The result stays in the skill on your computer, in `references/local/`, ignored by git.
+
+**3. Add the CODESYS bridge** (optional)
 
 | | Skill only | Skill + bridge |
 | --- | :-: | :-: |
@@ -103,7 +111,7 @@ File location and other MCP clients: [bridge documentation](https://github.com/j
 > [!WARNING]
 > The bridge modifies and saves the open project. Work on a copy or under version control.
 
-**3. Ask**
+**4. Ask**
 
 ```text
 PFC200, 2 pumps, 24 h changeover, takeover on fault. Write the FB and the tests, then simulate.
@@ -229,6 +237,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`examples/`](skills/codesys-wago/examples/) | 10 ST examples and 10 test visualizations |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
 | [`benchmark/`](benchmark/) | Comparison with and without the skill |
+| [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO libraries, read inside CODESYS |
 | [`scripts/wago_docs.py`](skills/codesys-wago/scripts/wago_docs.py) | Local search in the WAGO documentation |
 
 </details>
@@ -237,9 +246,10 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 <summary><b>Order used to check a block interface</b></summary>
 
 1. with the bridge: `get_signature`, pins of the installed version;
-2. card in `blocks.md` or `blocks-more.md`;
-3. local documentation, with `wago_docs.py show <block>`;
-4. otherwise, code marked "not compiled" with the pins to check.
+2. pins read by `codesys_pins.py`;
+3. card in `blocks.md` or `blocks-more.md`;
+4. local documentation, with `wago_docs.py show <block>`;
+5. otherwise, code marked "not compiled" with the pins to check.
 
 </details>
 
@@ -273,6 +283,7 @@ python skills/codesys-wago/scripts/wago_docs.py show FbLatchingRelay
 <details>
 <summary><b>Data and privacy</b></summary>
 
+- `codesys_pins.py`: runs inside CODESYS, offline, and writes one text file. To read every installed library it adds them to a copy of the project, used for reading only. It relies on a CODESYS service that is not documented: tested with 3.5.22.10.
 - `wago_docs.py`: reads the configured folder or the private copy in the skill, no network connection.
 - The excerpts found are passed to the agent in use, like any file it reads.
 - `codesys-mcp-toolkit`: third-party project, see its [Safety section](https://github.com/johannesPettersson80/codesys-mcp-toolkit#safety).

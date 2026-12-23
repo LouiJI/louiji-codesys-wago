@@ -56,13 +56,26 @@ Use the first of these that is available. The installed version decides, and doc
 **1. CODESYS through an MCP server** (for example codesys-mcp-toolkit).
 
 - `find_library` lists what is installed.
-- **`get_signature` with block and type names gives the real pins of the installed version**, compiled WAGO libraries included, once the library is referenced and built. In-out pins are listed under "Other variables", with the locals.
+- **`get_signature` with block and type names gives the real pins of the installed version**, compiled WAGO libraries included, once the library is referenced and built. In-out pins are listed under "Other variables", with the locals: each one must be connected, or the call fails with C39. A library example can leave one out.
 - `get_library_api` gives the description and often an example, without parameters. Pass a precise `symbol`: a whole library is a very long answer.
 - Then compile the call.
 
-**2. A card**: `grep -n "^### " references/blocks*.md`. Its call was compiled, with the versions stated there.
+**2. Pins read in the user's own CODESYS**: `references/local/pins-codesys.txt`, when present. `scripts/codesys_pins.py` writes it from the installed libraries, without a bridge or documentation: if the file is missing and the user has CODESYS, propose to run it (Tools > Scripting > Execute Script File). It stays with the user, like any vendor content.
 
-**3. The user's local documentation**, if any. It stays with them: never copy it into a repository or a shared page.
+```
+grep -n "^FbPump (" references/local/pins-codesys.txt         # in | inout | out, types, defaults
+grep -n "^FbPump\." references/local/pins-codesys.txt         # its methods
+grep -n "^typConfigPump (" references/local/pins-codesys.txt   # fields of a structure, members of an enumeration
+awk '/^# /{l=$0} /^FbPump \(/{print l}' references/local/pins-codesys.txt   # its library
+```
+
+- A pin type without a namespace belongs to the library of the block: write `WagoAppCloud.eQualityOfService`. Look up every type you declare, down to the fields you use.
+- `inout` pins need a variable, never a constant or an expression. `ARRAY [*]` takes the array itself, not its address.
+- The same name can exist in several libraries: read the library header.
+
+**3. A card**: `grep -n "^### " references/blocks*.md`. Its call was compiled, with the versions stated there.
+
+**4. The user's local documentation**, if any. It stays with them: never copy it into a repository or a shared page.
 
 - Private files in this skill, when present: `grep "^FbPump " references/local/pins.txt` gives every pin with type and default, `grep "^typConfigPump "` a structure. `grep "| FbNTPconfig |" references/local/installed-api.txt` gives descriptions and examples of installed libraries, `_FR` ones included.
 - `scripts/wago_docs.py` (Python 3.8+, no dependency). It reads the copy in `references/local/docs/` by itself, else the folder given to `setup`. If there is neither, ask the user where their documentation is.
@@ -78,7 +91,7 @@ python scripts/wago_docs.py grep "firmware" --file BC100
 
 Library files can be `.txt` or `.md`. Their texts are in English, some with German terms, so search with English words.
 
-**4. None of these**: use the names in `references/solutions.md` and `references/library-index.md`, tell the user which pins to check in the Library Manager, and mark the code as not compiled.
+**5. None of these**: use the names in `references/solutions.md` and `references/library-index.md`, tell the user which pins to check in the Library Manager, and mark the code as not compiled.
 
 Without a CODESYS connection, say once that compiling, simulating and creating screens require the [codesys-mcp-toolkit](https://github.com/johannesPettersson80/codesys-mcp-toolkit) bridge (Windows, CODESYS V3.5 with Scripting, Node.js 20 or later). Do not install it without the user's agreement.
 

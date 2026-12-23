@@ -3,7 +3,7 @@
 79 WAGO application libraries with 1873 function blocks and functions, plus 42 libraries of WAGO France with 195. For the common ones, start with `solutions.md`, `blocks.md` and `blocks-more.md`.
 
 - **One block by name or by word:** `grep -i "co2" references/library-index.md`. Each line of the list starts with its library.
-- **Pins:** in the order given in `SKILL.md`: `get_signature` in CODESYS, a card, then local documentation.
+- **Pins:** in the order given in `SKILL.md`: `get_signature` in CODESYS, the pins read by `scripts/codesys_pins.py`, a card, then local documentation.
 
 The names come from the documentation of the libraries, often older than the installed version, except the `_FR` ones, read in CODESYS. The list has every documented name, helper blocks included. A name found here is not a proof: compile the call.
 

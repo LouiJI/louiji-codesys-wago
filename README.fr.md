@@ -32,15 +32,17 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 ## Résultat
 
-Programmes qui compilent **du premier jet**, sans compilateur à disposition :
+Programmes qui compilent **du premier jet**, sans compilateur à disposition (sauf avec le pont) :
 
-| | 10 premières demandes (32 fiches) | 10 nouvelles demandes (122 fiches) |
-| --- | :-: | :-: |
-| Sans skill, sans accès web | 1 / 10 | 1 / 10 |
-| Avec ce dépôt | 5 / 10 | 6 / 10 |
-| Avec ce dépôt + documentation WAGO locale | non testé | 10 / 10 |
+| | Série 1<br>32 fiches | Série 2<br>122 fiches | Série 3, blocs tirés au sort<br>126 fiches |
+| --- | :-: | :-: | :-: |
+| Sans skill, sans accès web | 1 / 10 | 1 / 10 | 0 / 10 |
+| Ce dépôt seul | 5 / 10 | 6 / 10 | 2 / 10 |
+| **+ broches lues dans votre CODESYS** (`codesys_pins.py`) | | | **10 / 10** |
+| + pont CODESYS | | | 9 / 10, puis 10 / 10 après une correction |
+| + documentation WAGO locale | | 10 / 10 | |
 
-Un seul passage par cas, demandes différentes d'une colonne à l'autre. [Méthode et réserves](benchmark/README.md).
+Case vide : non testé. Un seul passage par cas, demandes différentes d'une série à l'autre. Un programme qui compile n'est pas forcément un programme qui fait le travail. [Méthode et réserves](benchmark/README.md).
 
 ## Démarrage
 
@@ -65,7 +67,13 @@ Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude
 
 Application Claude : compresser `skills/codesys-wago` en zip et l'importer comme skill, si l'abonnement et l'organisation le permettent.
 
-**2. Ajouter le pont CODESYS** (facultatif, recommandé)
+**2. Lui donner les broches de vos bibliothèques** (recommandé, environ 3 minutes)
+
+Dans CODESYS, ouvrir un petit projet avec un automate WAGO, puis `Outils > Script > Exécuter le fichier script` et choisir `~/.claude/skills/codesys-wago/scripts/codesys_pins.py`.
+
+Choisir la deuxième option : le script lit l'interface réelle de toutes les bibliothèques WAGO installées : 22 745 objets de 330 bibliothèques sur le poste de test. Ni pont ni documentation nécessaires. Le résultat reste dans le skill, sur votre poste, dans `references/local/`, ignoré par git.
+
+**3. Ajouter le pont CODESYS** (facultatif)
 
 | | Skill seul | Skill + pont |
 | --- | :-: | :-: |
@@ -103,7 +111,7 @@ Emplacement du fichier et autres clients MCP : [documentation du pont](https://g
 > [!WARNING]
 > Le pont modifie et enregistre le projet ouvert. Travailler sur une copie ou sous gestion de version.
 
-**3. Demander**
+**4. Demander**
 
 ```text
 PFC200, 2 pompes, permutation 24 h, secours sur défaut. Écrire le FB et les tests, puis simuler.
@@ -229,6 +237,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`examples/`](skills/codesys-wago/examples/) | 10 exemples ST et 10 visualisations de test |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 applications complètes, banc de test, 4 visualisations |
 | [`benchmark/`](benchmark/) | Comparaison avec et sans le skill |
+| [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Broches des bibliothèques WAGO installées, lues dans CODESYS |
 | [`scripts/wago_docs.py`](skills/codesys-wago/scripts/wago_docs.py) | Recherche locale dans la documentation WAGO |
 
 </details>
@@ -237,9 +246,10 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 <summary><b>Ordre de vérification d'une interface de bloc</b></summary>
 
 1. avec le pont : `get_signature`, broches de la version installée ;
-2. fiche dans `blocks.md` ou `blocks-more.md` ;
-3. documentation locale, via `wago_docs.py show <bloc>` ;
-4. à défaut, code marqué « non compilé » et broches à contrôler listées.
+2. broches lues par `codesys_pins.py` ;
+3. fiche dans `blocks.md` ou `blocks-more.md` ;
+4. documentation locale, via `wago_docs.py show <bloc>` ;
+5. à défaut, code marqué « non compilé » et broches à contrôler listées.
 
 </details>
 
@@ -273,6 +283,7 @@ python skills/codesys-wago/scripts/wago_docs.py show FbLatchingRelay
 <details>
 <summary><b>Données et confidentialité</b></summary>
 
+- `codesys_pins.py` : s'exécute dans CODESYS, hors ligne, et écrit un seul fichier texte. Pour lire toutes les bibliothèques installées, il les ajoute à une copie du projet, qui ne sert qu'à la lecture. Il s'appuie sur un service de CODESYS non documenté : testé avec 3.5.22.10.
 - `wago_docs.py` : lecture du dossier configuré ou de la copie privée du skill, aucune connexion réseau.
 - Les extraits trouvés sont transmis à l'agent utilisé, comme tout fichier qu'il lit.
 - `codesys-mcp-toolkit` : projet tiers, voir sa [section Safety](https://github.com/johannesPettersson80/codesys-mcp-toolkit#safety).

@@ -12,6 +12,7 @@ final_wago.txt
 
 # Pins extracted from local vendor documentation
 skills/codesys-wago/references/local/
+pins-codesys*.txt
 
 # CODESYS projects and build files
 *.project
