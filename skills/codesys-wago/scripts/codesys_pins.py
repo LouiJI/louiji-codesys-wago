@@ -19,6 +19,7 @@ that is not documented (LanguageModelMgr). Tested with 3.5.22.10.
 from __future__ import print_function
 import codecs
 import os
+import re
 import sys
 import time
 
@@ -59,6 +60,18 @@ def attributes(obj):
         return []
 
 
+def note(obj, limit):
+    """The vendor's comment on an object, first sentence, without its layout marks."""
+    try:
+        said = text(obj.Comment).lstrip(u"| ")
+    except Exception:
+        return u""
+    said = re.split(r"\s\.\. |\*\*Graphical|\*\*Example|\*\*Interface", said)[0]
+    said = re.sub(r"\*\*Function( Description)?\*\*|[`*{}]", u"", said)
+    said = u" ".join(re.sub(r":\w+:|\s*\|\s*", u" ", said).split())
+    return said if len(said) <= limit else said[:limit - 3] + u"..."
+
+
 def pin(v, open_arrays):
     name, kind = text(v.OrgName or v.Name), text(v.Type)
     if name.lower() in open_arrays and kind.upper().startswith("POINTER TO "):
@@ -70,7 +83,8 @@ def pin(v, open_arrays):
             out += u":=" + (value if len(value) <= 120 else value[:117] + u"...")
     except Exception:
         pass
-    return out
+    said = note(v, 110)
+    return out + (u" {" + said + u"}" if said else u"")
 
 
 def describe(lmm, sig, app):
@@ -106,7 +120,8 @@ def describe(lmm, sig, app):
     parts = [k + u": " + u", ".join(groups[k]) for k in ("in", "inout", "out") if groups[k]]
     if groups["fields"]:
         parts.append(u", ".join(groups["fields"]))
-    return line + u"".join(u" | " + p for p in parts)
+    said = note(sig, 220)
+    return line + u"".join(u" | " + p for p in parts) + (u" | // " + said if said else u"")
 
 
 def script_folder():
@@ -210,7 +225,7 @@ def main(everything=None):
             count += len(lines)
     with codecs.open(destination, "w", "utf-8") as out:
         out.write(u"Pins read in the installed libraries by codesys_pins.py, %s. Personal use: do not publish.\n" % time.strftime("%Y-%m-%d"))
-        out.write(u"Format: name (kind) | in | inout | out, name:type:=default. '# library' starts each library.\n")
+        out.write(u"Format: name (kind) | in | inout | out, name:type:=default {comment of the vendor}, // what it does. '# library' starts each library.\n")
         for library, lines in sorted(sections, key=lambda s: s[0].lower()):
             out.write(u"\n# " + library + u"\n" + u"\n".join(lines) + u"\n")
         for title, items in ((u"Libraries that could not be added", refused), (u"Objects that could not be read", failed)):

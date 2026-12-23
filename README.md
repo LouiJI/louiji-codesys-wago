@@ -26,7 +26,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>126</h3>block cards,<br>compiled call</td>
+<td align="center" width="200"><h3>128</h3>block cards,<br>compiled call</td>
 <td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
 <td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
 <td align="center" width="200"><h3>10</h3>ST examples,<br>simulated</td>
@@ -35,17 +35,19 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 ## Results
 
-Ten requests on WAGO blocks **drawn at random**. How many programs build at the first draft?
+Ten requests on WAGO blocks **drawn at random**. Two questions: does the program build, and does it do the job? Only 4 of the 10 can be simulated without hardware.
 
-| | Build at the first draft |
-| --- | :-: |
-| No skill, no web access | 0 / 10 |
-| Skill alone | 2 / 10 |
-| **Skill + pins read in CODESYS** | **10 / 10** |
-| Skill + bridge | 9 / 10, then 10 / 10 after one correction |
+| | Build at the first draft | Do the job in simulation |
+| --- | :-: | :-: |
+| No skill, no web access | 0 / 10 | 0 / 4 |
+| Skill alone | 2 / 10 | 1 / 4 |
+| **Skill + pins read in CODESYS** | **10 / 10** | 1 / 4 |
+| Skill + bridge | 9 / 10, then 10 / 10 after one correction | 2 / 4 |
+
+- **A program that builds is not finished.** Three of the four alarm programs that built never detected anything, without any error. What these tests showed is now in the cards.
 
 - On more common blocks, the skill alone reached 5 / 10 and 6 / 10, against 1 / 10 without it.
-- One run for each case. A program that builds does not always do the job: test it.
+- One run for each case. No agent simulated its programs, the ones with the bridge neither: ask for a simulation test.
 
 [Method, requests and earlier results](benchmark/README.md)
 
@@ -56,13 +58,17 @@ Ten requests on WAGO blocks **drawn at random**. How many programs build at the 
 | Block selection, ST code, diagnosis | ✅ | ✅ | ✅ |
 | BC100, CC100, PFC200 compatibility | ✅ | ✅ | ✅ |
 | Visualization and cybersecurity advice | ✅ | ✅ | ✅ |
-| Exact pins of the installed version | 126 cards | ✅ | ✅ |
+| Exact pins of the installed version | 128 cards | ✅ | ✅ |
 | Build and error fixing | ❌ | ❌ | ✅ |
 | Simulation tests | ❌ | ❌ | ✅ |
 | Visualization generation | ❌ | ❌ | ✅ |
 | Needs | | CODESYS | CODESYS, Node.js |
 
 **1. Install the skill**
+
+Claude app: **[download `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill)** and import it in the skill settings, if the plan and organization allow it. No git needed.
+
+Claude Code:
 
 ```bash
 git clone https://github.com/LouiJI/louiji-codesys-wago.git
@@ -81,13 +87,11 @@ Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude
 
 </details>
 
-Claude app: zip `skills/codesys-wago` and import it as a skill, if the plan and organization allow it.
-
 **2. Give it the pins of your libraries** (recommended, about 3 minutes)
 
 In CODESYS, open a small project with a WAGO controller, then `Tools > Scripting > Execute Script File` and choose `~/.claude/skills/codesys-wago/scripts/codesys_pins.py`.
 
-Choose the second option: the script reads the real interface of every WAGO library installed: 22,745 objects of 330 libraries on the test computer. No bridge and no documentation needed. The result stays in the skill on your computer, in `references/local/`, ignored by git.
+Choose the second option: the script reads the real interface of every WAGO library installed: 22,745 objects of 330 libraries on the test computer. No bridge and no documentation needed. The result stays in the skill on your computer, in `references/local/`, ignored by git. With the Claude app, run the script from any folder and attach the file it writes, `pins-codesys.txt`, to your conversation.
 
 **3. Add the CODESYS bridge** (optional)
 
@@ -232,7 +236,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`SKILL.md`](skills/codesys-wago/SKILL.md) | Entry point, working rules, routing to the references |
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Need → library → block table |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 cards: pins, compiled call, observed behaviour, pitfalls |
-| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 94 cards: compiled call, pitfalls |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 96 cards: compiled call, pitfalls |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 libraries (1873 blocks and functions) and 42 WAGO France libraries, entry block of each |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 libraries × 3 controllers, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Memory, RETAIN, I/O, specifics of each controller |
@@ -245,6 +249,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
 | [`benchmark/`](benchmark/) | Comparison with and without the skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO libraries, read inside CODESYS |
+| [`dist/codesys-wago.skill`](dist/codesys-wago.skill) | The skill in one file, built by [`build-skill.sh`](scripts/build-skill.sh) |
 | [`scripts/wago_docs.py`](skills/codesys-wago/scripts/wago_docs.py) | Local search in the WAGO documentation |
 
 </details>

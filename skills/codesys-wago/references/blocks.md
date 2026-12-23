@@ -1,6 +1,6 @@
 # Block cards
 
-32 common WAGO blocks: what they do, the pins that matter, a call that builds, and what to watch for. 94 more are in `blocks-more.md`. Written from tests and in our own words. This is not the vendor documentation, and pins left out are not listed as such.
+32 common WAGO blocks: what they do, the pins that matter, a call that builds, and what to watch for. 96 more are in `blocks-more.md`. Written from tests and in our own words. This is not the vendor documentation, and pins left out are not listed as such.
 
 **Conditions.** Every call was compiled on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the versions given below. **Seen** means observed in simulation. Bus and meter blocks were compiled only: no module was connected. For other controllers see `compatibility.md`. Pins can change between versions, so compile on the target.
 
@@ -226,7 +226,7 @@ typWeek.rSwitchValue := 21.0;
 typWeek.rDefaultValue := 17.0;
 fbWeek(dtActualDateTime := dtNow, typConfigParameters := typWeek, xSwitch => xOccupied, rSwitchValue => rSet);
 ```
-**Seen:** on at 08:00 on Monday with 21, off on Tuesday with 17. **Watch:** you must supply the time: local time, with daylight saving, and NTP on the controller. Without `xActivate` nothing happens. For several slots and holidays use `FbScheduler`.
+**Seen:** on at 08:00 on Monday with 21, off on Tuesday with 17. **Watch:** you must supply the time: local time, with daylight saving, and NTP on the controller. Without `xActivate` nothing happens. `iTimeBeforeOperation` is in minutes: positive before the next slot, **negative while the slot is active** (-599 at 08:01 for an end at 18:00). For several slots and holidays use `FbScheduler`.
 
 ## Buses
 

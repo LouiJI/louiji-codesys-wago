@@ -11,7 +11,7 @@ Reply in the user's language. Keep CODESYS identifiers as they are, and give men
 
 1. **Never invent a block, pin or type name.** Take the interface from the user's documentation, from CODESYS itself, or from a file in this skill. If you have none of these, say that the interface is unverified.
 2. **Compile for the target controller** when a CODESYS connection exists. A library that compiles on a PFC200 may not compile on a BC100: see `references/compatibility.md`.
-3. **Say what was proven**: compiled, simulated, or run on the real controller. These are three different things. Simulation has no fieldbus and no real I/O.
+3. **Say what was proven**: compiled, simulated, or run on the real controller. These are three different things: a program can build and do nothing, or give a value with the wrong sign. When a simulation is possible, test the need itself, and for an alarm or a safety function test that it does trip. Simulation has no fieldbus and no real I/O.
 4. **Do not go online with a real controller**, download, reset or force values unless the user asks for that exact action. Before it, name the controller and what will move or stop.
 5. **Work on a copy** of an existing project. Never edit a customer's original.
 6. **Software is not a safety function.** Emergency stop, motor interlocks and fire functions need the hardware the applicable standard asks for. Say so when the request touches them.
@@ -34,7 +34,7 @@ Understand, keep it small, touch little, prove it. Details in `references/workin
 | Request | Read |
 | --- | --- |
 | "How do I do X?", which library or block | `references/solutions.md` |
-| Pins, a call that builds and pitfalls of a block | one of 126 cards: `grep -n "^### " references/blocks*.md`, then read that card only |
+| Pins, a call that builds and pitfalls of a block | one of 128 cards: `grep -n "^### " references/blocks*.md`, then read that card only |
 | Any other block: which library has it, uncommon buses, sensors, meters | `references/library-index.md`: `grep -i "<word>"`, do not read it whole |
 | Will it build on this controller | `references/compatibility.md` |
 | Moving a project to a newer CODESYS version | `references/compatibility.md`, last section |
@@ -69,6 +69,7 @@ grep -n "^typConfigPump (" references/local/pins-codesys.txt   # fields of a str
 awk '/^# /{l=$0} /^FbPump \(/{print l}' references/local/pins-codesys.txt   # its library
 ```
 
+- Between braces, the vendor's comment on the pin: unit, sign, meaning of a number, option it applies to. Read it for every pin and field you use, and handle what it says. A field left at 0 can make a configuration invalid without any error: fill what the chosen mode needs.
 - A pin type without a namespace belongs to the library of the block: write `WagoAppCloud.eQualityOfService`. Look up every type you declare, down to the fields you use.
 - `inout` pins need a variable, never a constant or an expression. `ARRAY [*]` takes the array itself, not its address.
 - The same name can exist in several libraries: read the library header.

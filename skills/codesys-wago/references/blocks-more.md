@@ -1,8 +1,8 @@
 # More block cards
 
-94 cards that complete `blocks.md`: what the block does, a call that builds, and what to watch for. In our own words, from the calls and the documentation read locally.
+96 cards that complete `blocks.md`: what the block does, a call that builds, and what to watch for. In our own words, from the calls and the documentation read locally.
 
-**Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. **Nothing here was run**: no simulation of these calls, no module connected. For other controllers see `compatibility.md`. Only the useful pins are shown.
+**Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. **Nothing here was run**, except the cards with a "Seen" line: no simulation of these calls, no module connected. For other controllers see `compatibility.md`. Only the useful pins are shown.
 
 Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
 
@@ -361,6 +361,15 @@ fbRoom(rRoomTemperature := rRoom, xComfortStandby := xComfortOn, xNightMode := x
 ```
 **Watch:** Outputs in percent and in 0..32767.
 
+
+### FbTemperatureControlContinous_01
+WagoAppControlSuite. Temperature controller with auto-tuning and a continuous output.
+```
+VAR fbCtl : WagoAppControlSuite.FbTemperatureControlContinous_01; typCtl : WagoAppControlSuite.typTempConfiguration_01; xTune, xReset : BOOL; END_VAR
+fbCtl(xEnable := xEnable, rActualValue := rTemperature, rSetpointValue := rSet, tSampleRate := T#1S, rOutputMin := 0.0, rOutputMax := 100.0,
+    typTempConfiguration := typCtl, xEnableAutoTune := xTune, xReset := xReset, rY => rOutput, xError => xError);
+```
+**Seen in simulation**, without auto-tuning, with `xUseExternalControlParameter` and gains chosen by hand, on a first-order model: with the other options at their default, it oscillated around 60 for a setpoint of 50, output 0 or 100. With `xDisablePT1D_Part` it was only at 45 after 9 minutes. Cause not found. **Watch:** this block is made for auto-tuning. For a plain PID with known gains use `FbPIDController` (`blocks.md`), which reached 50.0 on the same model.
 
 ## Buses, meters, sensors
 
@@ -826,11 +835,21 @@ fbFlash(tTimeOn := T#500MS, tTimeOff := T#500MS, xOutput => xFlash);
 ### FbIntruderDetection
 WagoAppIntruderDetection_FR. Contact with end-of-line resistors: open, closed, wire break, short circuit.
 ```
-VAR fbContact : WagoAppIntruderDetection_FR.FbIntruderDetection; typContact : WagoAppIntruderDetection_FR.typ_ConfigIntruderDetection; END_VAR
-fbContact(xEnable := TRUE, wRawCurrent := wCurrent, wRawVoltage := wVoltage, typConfigIntruderDetection := typContact, xLearn := xLearn,
-    xOpen => xOpen, xWireBreak => xWire, xShortCircuit => xShort);
+VAR fbContact : WagoAppIntruderDetection_FR.FbIntruderDetection; END_VAR
+VAR RETAIN typContact : WagoAppIntruderDetection_FR.typ_ConfigIntruderDetection := (rR1 := 1000.0, rRp := 1000.0, rRs := 1000.0); END_VAR   // values of your wiring
+fbContact(xEnable := TRUE, wRawCurrent := wCurrent, wRawVoltage := wVoltage, eMode := WagoAppIntruderDetection_FR.enum_Mode.eWithRsResistance,
+    typConfigIntruderDetection := typContact, xLearn := xLearn, xOpen => xOpen, xWireBreak => xWire, xShortCircuit => xShort);
+xNotWatching := fbContact.eIntruderState = WagoAppIntruderDetection_FR.enum_IntruderState.eUnknown;
 ```
-**Watch:** Needs current and voltage of the loop as raw values, and a learning step.
+**Seen in simulation:** with `rRp` or `rRs` left at 0, the state stays `eUnknown`: **no detection at all, and no error**. With both set and after a learning step with the contact closed, closed, open and wire break are detected. **Watch:** report `xNotWatching` as a fault. The learned value goes into `rResistanceClose`: keep it in RETAIN. The loop needs its supply voltage: at 9 V the block reported a wire break.
+
+### FbCustomWaveFromArray
+WagoAppMath_FR. Plays an array of values in a loop.
+```
+VAR fbWave : WagoAppMath_FR.FbCustomWaveFromArray; arWave : ARRAY[0..23] OF REAL; END_VAR
+fbWave(tPeriod := T#1M, arValue := arWave, rOutput => rWave);
+```
+**Seen in simulation:** 24 values over 24 s come in order and by steps, but the first one lasts half as long as the others, so the loop takes about 23.5 s. **Watch:** it starts with the program, not at a given time, and drifts. For a daily profile, index the array with the hour instead: `rOutput := arWave[TOD_TO_DINT(DT_TO_TOD(dtNow)) / 3600000];`
 
 ### FuFileCopy
 WagoAppFile_FR. Copies a file in one function call, no instance and no state to follow.

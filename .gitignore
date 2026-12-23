@@ -25,6 +25,8 @@ pins-codesys*.txt
 *.app
 *.crc
 
+# The packaged skill is built from tracked files only: see scripts/build-skill.sh
+
 # Tools
 .codesys-wago.json
 __pycache__/

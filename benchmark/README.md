@@ -14,6 +14,25 @@ Does the skill make a difference? Three sets of ten requests were given to fresh
 - [The 10 new requests](questions-2.md), called set 2 below, ran in the version with 122 cards, before anyone saw the result. Seven of its ten requests had a card. Six of them built, and the seventh (TIC) failed on the name of a result field that the card did not give. The three without a card (S7, MySQL, DMX) failed. All four gaps were then filled, and set 2 was not run again.
 - [The third set](questions-3.md), called set 3, was fixed before the script and the instructions about it were added to the skill. Its blocks were drawn at random, not chosen: one library after the other in a random order (Python `random.Random(20261223)`), one block in each. Two libraries of the draw were left out: WagoAppPvForecast, which does not build at all, and WagoAppCloudConfigurator_FR, whose block has to be extended and cannot be called as it is.
 
+## Does it do the job? (set 3)
+
+The programs of set 3 that built were then run in the CODESYS simulation, when the block works without hardware. The pass criteria were written before the first run.
+
+| Request | Criterion | Skill alone | + pins | + pins with comments | + bridge |
+| --- | --- | :-: | :-: | :-: | :-: |
+| 1. Weekly schedule | on and off at the right times, minutes left correct | not built | ❌ -599 min while active | ✅ | ✅ |
+| 7. Intrusion contact | after learning: closed, open and wire break told apart | ❌ detects nothing | ❌ detects nothing | ❌ detects nothing | ✅ |
+| 9. Waveform over 24 h | values in order, one per 1/24 of the period, then again | not built | ❌ | ❌ | ❌ |
+| 10. Temperature controller | within 1 °C of 50 in 10 minutes on a first-order model | ✅ 50.0 | ❌ around 60 | ❌ 45.0 | ❌ around 60 |
+
+- The tests led to a change of `codesys_pins.py`: it now writes the vendor's comment of each pin (unit, sign, use). The column "with comments" is a new agent on the **same requests**, so it is not blind: 10 / 10 build again. The main README gives this column for the behaviour.
+- Request 9: the same block and call, tested with a period of 24 s. The first value lasts half as long as the others and the loop takes 23.5 s instead of 24. The defect is in the block, the four answers have it or would have it.
+- Request 10: the gains were guesses in all cases. With `FbTemperatureControlContinous_01` the reason of the bad control was not found. This block is made for auto-tuning, which was not tried.
+- Request 7: closed and open resistances of the test were computed from the values that the block shows. Short circuit was not told apart from wire break with the values used, and does not count here.
+- For the test only, a few local variables of request 10 were declared as inputs.
+- Not tested: requests 2, 4, 6 and 8 need a device. For 3 and 5, the simulation has no SD card and no `/home/codesys` folder.
+- The cards were corrected after these runs, among them the card of the intrusion block, which had the same defect. The corrected call was simulated. The benchmark was not run again with them.
+
 ## How to read it
 
 - A build error shows an invented block or pin. A build without error does not prove that the program does the job.
@@ -27,5 +46,4 @@ Does the skill make a difference? Three sets of ten requests were given to fresh
 - Set 3, no skill: the 10 programs were counted as failures without building them, 9 for a library or block that does not exist, 1 for unknown pins. Repository alone: 6 of the 8 failures were counted the same way, from pins that do not exist; the other 2 were refused by the compiler.
 - Set 3, pins and bridge: the ten programs were built together, with code generation for the pins. With the bridge, the agent could read interfaces, wrote the ten programs, built, then corrected one missing in-out pin.
 - Several blocks can answer one request. An answer with another suitable block counts.
-- None of the programs of set 3 was simulated or run.
 - Requests were written by the author of the skill.

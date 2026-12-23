@@ -26,7 +26,7 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>126</h3>fiches de blocs,<br>appel compilé</td>
+<td align="center" width="200"><h3>128</h3>fiches de blocs,<br>appel compilé</td>
 <td align="center" width="200"><h3>121</h3>bibliothèques indexées,<br>dont 42 WAGO France</td>
 <td align="center" width="200"><h3>4</h3>applications complètes,<br>avec visualisation</td>
 <td align="center" width="200"><h3>10</h3>exemples ST<br>simulés</td>
@@ -35,17 +35,19 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 ## Résultat
 
-Dix demandes sur des blocs WAGO **tirés au sort**. Combien de programmes compilent du premier jet ?
+Dix demandes sur des blocs WAGO **tirés au sort**. Deux questions : le programme compile-t-il, et fait-il le travail ? Seules 4 demandes sur 10 peuvent être simulées sans matériel.
 
-| | Compilent du premier jet |
-| --- | :-: |
-| Sans skill, sans accès web | 0 / 10 |
-| Skill seul | 2 / 10 |
-| **Skill + broches lues dans CODESYS** | **10 / 10** |
-| Skill + pont | 9 / 10, puis 10 / 10 après une correction |
+| | Compilent du premier jet | Font le travail en simulation |
+| --- | :-: | :-: |
+| Sans skill, sans accès web | 0 / 10 | 0 / 4 |
+| Skill seul | 2 / 10 | 1 / 4 |
+| **Skill + broches lues dans CODESYS** | **10 / 10** | 1 / 4 |
+| Skill + pont | 9 / 10, puis 10 / 10 après une correction | 2 / 4 |
+
+- **Un programme qui compile n'est pas terminé.** Trois des quatre programmes d'alarme qui compilaient ne détectaient jamais rien, sans aucune erreur. Ce que ces tests ont montré est maintenant dans les fiches.
 
 - Sur des blocs plus courants, le skill seul atteint 5 / 10 et 6 / 10, contre 1 / 10 sans lui.
-- Un seul passage par cas. Un programme qui compile ne fait pas toujours le travail : il faut le tester.
+- Un seul passage par cas. Aucun agent n'a simulé ses programmes, même avec le pont : demander un test en simulation.
 
 [Méthode, demandes et résultats précédents](benchmark/README.md)
 
@@ -56,13 +58,17 @@ Dix demandes sur des blocs WAGO **tirés au sort**. Combien de programmes compil
 | Choix du bloc, code ST, diagnostic | ✅ | ✅ | ✅ |
 | Compatibilité BC100, CC100, PFC200 | ✅ | ✅ | ✅ |
 | Conseil visualisation et cybersécurité | ✅ | ✅ | ✅ |
-| Broches exactes de la version installée | 126 fiches | ✅ | ✅ |
+| Broches exactes de la version installée | 128 fiches | ✅ | ✅ |
 | Compilation et correction des erreurs | ❌ | ❌ | ✅ |
 | Tests en simulation | ❌ | ❌ | ✅ |
 | Génération des visualisations | ❌ | ❌ | ✅ |
 | Nécessite | | CODESYS | CODESYS, Node.js |
 
 **1. Installer le skill**
+
+Application Claude : **[télécharger `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill)** et l'importer dans les réglages des skills, si l'abonnement et l'organisation le permettent. Pas besoin de git.
+
+Claude Code :
 
 ```bash
 git clone https://github.com/LouiJI/louiji-codesys-wago.git
@@ -81,13 +87,11 @@ Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude
 
 </details>
 
-Application Claude : compresser `skills/codesys-wago` en zip et l'importer comme skill, si l'abonnement et l'organisation le permettent.
-
 **2. Lui donner les broches de vos bibliothèques** (recommandé, environ 3 minutes)
 
 Dans CODESYS, ouvrir un petit projet avec un automate WAGO, puis `Outils > Script > Exécuter le fichier script` et choisir `~/.claude/skills/codesys-wago/scripts/codesys_pins.py`.
 
-Choisir la deuxième option : le script lit l'interface réelle de toutes les bibliothèques WAGO installées : 22 745 objets de 330 bibliothèques sur le poste de test. Ni pont ni documentation nécessaires. Le résultat reste dans le skill, sur votre poste, dans `references/local/`, ignoré par git.
+Choisir la deuxième option : le script lit l'interface réelle de toutes les bibliothèques WAGO installées : 22 745 objets de 330 bibliothèques sur le poste de test. Ni pont ni documentation nécessaires. Le résultat reste dans le skill, sur votre poste, dans `references/local/`, ignoré par git. Avec l'application Claude, lancer le script depuis n'importe quel dossier et joindre à la conversation le fichier obtenu, `pins-codesys.txt`.
 
 **3. Ajouter le pont CODESYS** (facultatif)
 
@@ -232,7 +236,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`SKILL.md`](skills/codesys-wago/SKILL.md) | Point d'entrée, règles de travail, routage vers les références |
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Table besoin → bibliothèque → bloc |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 fiches : broches, appel compilé, comportement observé, pièges |
-| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 94 fiches : appel compilé, pièges |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 96 fiches : appel compilé, pièges |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 bibliothèques (1873 blocs et fonctions) et 42 bibliothèques WAGO France, bloc d'entrée de chacune |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 bibliothèques × 3 automates, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Mémoire, RETAIN, E/S, particularités par automate |
@@ -245,6 +249,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 applications complètes, banc de test, 4 visualisations |
 | [`benchmark/`](benchmark/) | Comparaison avec et sans le skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Broches des bibliothèques WAGO installées, lues dans CODESYS |
+| [`dist/codesys-wago.skill`](dist/codesys-wago.skill) | Le skill en un seul fichier, produit par [`build-skill.sh`](scripts/build-skill.sh) |
 | [`scripts/wago_docs.py`](skills/codesys-wago/scripts/wago_docs.py) | Recherche locale dans la documentation WAGO |
 
 </details>
