@@ -16,7 +16,10 @@
 
 <p align="center"><a href="#résultat">Résultat</a> · <a href="#démarrage">Démarrage</a> · <a href="#applications">Applications</a> · <a href="#exemples">Exemples</a> · <a href="#fiches-de-blocs">Fiches</a> · <a href="#compatibilité">Compatibilité</a> · <a href="#référence">Référence</a></p>
 
-Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc WAGO, écrit le code ST et vérifie la compatibilité avec l'automate. Avec le pont [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit), il compile, corrige et simule lui-même dans CODESYS.
+Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc WAGO, écrit le code ST et vérifie la compatibilité avec l'automate.
+
+- **Avec `codesys_pins.py`**, il connaît les broches exactes des bibliothèques WAGO installées dans votre CODESYS.
+- **Avec le pont [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit)**, il compile, corrige et simule lui-même dans CODESYS.
 
 <p align="center"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></p>
 <p align="center"><sub>Quatre exemples du dépôt. Valeurs lues dans la simulation CODESYS, lecture accélérée.</sub></p>
@@ -32,19 +35,32 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 ## Résultat
 
-Programmes qui compilent **du premier jet**, sans compilateur à disposition (sauf avec le pont) :
+Dix demandes sur des blocs WAGO **tirés au sort**. Combien de programmes compilent du premier jet ?
 
-| | Série 1<br>32 fiches | Série 2<br>122 fiches | Série 3, blocs tirés au sort<br>126 fiches |
-| --- | :-: | :-: | :-: |
-| Sans skill, sans accès web | 1 / 10 | 1 / 10 | 0 / 10 |
-| Ce dépôt seul | 5 / 10 | 6 / 10 | 2 / 10 |
-| **+ broches lues dans votre CODESYS** (`codesys_pins.py`) | | | **10 / 10** |
-| + pont CODESYS | | | 9 / 10, puis 10 / 10 après une correction |
-| + documentation WAGO locale | | 10 / 10 | |
+| | Compilent du premier jet |
+| --- | :-: |
+| Sans skill, sans accès web | 0 / 10 |
+| Skill seul | 2 / 10 |
+| **Skill + broches lues dans CODESYS** | **10 / 10** |
+| Skill + pont | 9 / 10, puis 10 / 10 après une correction |
 
-Case vide : non testé. Un seul passage par cas, demandes différentes d'une série à l'autre. Un programme qui compile n'est pas forcément un programme qui fait le travail. [Méthode et réserves](benchmark/README.md).
+- Sur des blocs plus courants, le skill seul atteint 5 / 10 et 6 / 10, contre 1 / 10 sans lui.
+- Un seul passage par cas. Un programme qui compile ne fait pas toujours le travail : il faut le tester.
+
+[Méthode, demandes et résultats précédents](benchmark/README.md)
 
 ## Démarrage
+
+| | Skill seul | + broches | + pont |
+| --- | :-: | :-: | :-: |
+| Choix du bloc, code ST, diagnostic | ✅ | ✅ | ✅ |
+| Compatibilité BC100, CC100, PFC200 | ✅ | ✅ | ✅ |
+| Conseil visualisation et cybersécurité | ✅ | ✅ | ✅ |
+| Broches exactes de la version installée | 126 fiches | ✅ | ✅ |
+| Compilation et correction des erreurs | ❌ | ❌ | ✅ |
+| Tests en simulation | ❌ | ❌ | ✅ |
+| Génération des visualisations | ❌ | ❌ | ✅ |
+| Nécessite | | CODESYS | CODESYS, Node.js |
 
 **1. Installer le skill**
 
@@ -74,15 +90,6 @@ Dans CODESYS, ouvrir un petit projet avec un automate WAGO, puis `Outils > Scrip
 Choisir la deuxième option : le script lit l'interface réelle de toutes les bibliothèques WAGO installées : 22 745 objets de 330 bibliothèques sur le poste de test. Ni pont ni documentation nécessaires. Le résultat reste dans le skill, sur votre poste, dans `references/local/`, ignoré par git.
 
 **3. Ajouter le pont CODESYS** (facultatif)
-
-| | Skill seul | Skill + pont |
-| --- | :-: | :-: |
-| Choix du bloc, code ST, diagnostic | ✅ | ✅ |
-| Compatibilité BC100, CC100, PFC200 | ✅ | ✅ |
-| Conseil visualisation et cybersécurité | ✅ | ✅ |
-| Compilation et correction des erreurs | ❌ | ✅ |
-| Tests en simulation | ❌ | ✅ |
-| Génération des visualisations | ❌ | ✅ |
 
 <details>
 <summary><b>Installer le pont</b></summary>
@@ -125,7 +132,7 @@ besoin ─> bloc ─> ST ─> build ─> simulation ─> code + preuve
                   └──────┴─ erreur ┘
 ```
 
-L'agent n'invente pas de broche, annonce le niveau de preuve (compilé, simulé, banc, site) et n'agit pas sur un automate réel sans demande explicite.
+L'agent vérifie les broches ou liste celles à contrôler, annonce le niveau de preuve (compilé, simulé, banc, site) et n'agit pas sur un automate réel sans demande explicite.
 
 ## Applications
 

@@ -16,7 +16,10 @@
 
 <p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
 
-Describe an automation need: the agent picks the WAGO library and block, writes the ST code and checks that it fits the controller. With the [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit) bridge, it builds, fixes and simulates in CODESYS by itself.
+Describe an automation need: the agent picks the WAGO library and block, writes the ST code and checks that it fits the controller.
+
+- **With `codesys_pins.py`**, it knows the exact pins of the WAGO libraries installed in your CODESYS.
+- **With the [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit) bridge**, it builds, fixes and simulates in CODESYS by itself.
 
 <p align="center"><img src="assets/demo-en.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm and FB_HeatingCircuit in simulation" width="820"></p>
 <p align="center"><sub>Four examples of the repository. Values read from the CODESYS simulation, faster playback, screens in French.</sub></p>
@@ -32,19 +35,32 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 ## Results
 
-Programs that build **at the first draft**, with no compiler at hand (except with the bridge):
+Ten requests on WAGO blocks **drawn at random**. How many programs build at the first draft?
 
-| | Set 1<br>32 cards | Set 2<br>122 cards | Set 3, blocks drawn at random<br>126 cards |
-| --- | :-: | :-: | :-: |
-| No skill, no web access | 1 / 10 | 1 / 10 | 0 / 10 |
-| This repository alone | 5 / 10 | 6 / 10 | 2 / 10 |
-| **+ pins read in your CODESYS** (`codesys_pins.py`) | | | **10 / 10** |
-| + CODESYS bridge | | | 9 / 10, then 10 / 10 after one correction |
-| + local WAGO documentation | | 10 / 10 | |
+| | Build at the first draft |
+| --- | :-: |
+| No skill, no web access | 0 / 10 |
+| Skill alone | 2 / 10 |
+| **Skill + pins read in CODESYS** | **10 / 10** |
+| Skill + bridge | 9 / 10, then 10 / 10 after one correction |
 
-Empty cell: not tested. One run for each case, different requests in each set. A build does not prove that the program does the job. [Method and reservations](benchmark/README.md).
+- On more common blocks, the skill alone reached 5 / 10 and 6 / 10, against 1 / 10 without it.
+- One run for each case. A program that builds does not always do the job: test it.
+
+[Method, requests and earlier results](benchmark/README.md)
 
 ## Quick start
+
+| | Skill alone | + pins | + bridge |
+| --- | :-: | :-: | :-: |
+| Block selection, ST code, diagnosis | ✅ | ✅ | ✅ |
+| BC100, CC100, PFC200 compatibility | ✅ | ✅ | ✅ |
+| Visualization and cybersecurity advice | ✅ | ✅ | ✅ |
+| Exact pins of the installed version | 126 cards | ✅ | ✅ |
+| Build and error fixing | ❌ | ❌ | ✅ |
+| Simulation tests | ❌ | ❌ | ✅ |
+| Visualization generation | ❌ | ❌ | ✅ |
+| Needs | | CODESYS | CODESYS, Node.js |
 
 **1. Install the skill**
 
@@ -74,15 +90,6 @@ In CODESYS, open a small project with a WAGO controller, then `Tools > Scripting
 Choose the second option: the script reads the real interface of every WAGO library installed: 22,745 objects of 330 libraries on the test computer. No bridge and no documentation needed. The result stays in the skill on your computer, in `references/local/`, ignored by git.
 
 **3. Add the CODESYS bridge** (optional)
-
-| | Skill only | Skill + bridge |
-| --- | :-: | :-: |
-| Block selection, ST code, diagnosis | ✅ | ✅ |
-| BC100, CC100, PFC200 compatibility | ✅ | ✅ |
-| Visualization and cybersecurity advice | ✅ | ✅ |
-| Build and error fixing | ❌ | ✅ |
-| Simulation tests | ❌ | ✅ |
-| Visualization generation | ❌ | ✅ |
 
 <details>
 <summary><b>Install the bridge</b></summary>
@@ -125,7 +132,7 @@ need ─> block ─> ST ─> build ─> simulation ─> code + proof
                  └──────┴─ error ─┘
 ```
 
-The agent does not invent pins, states the level of proof (compiled, simulated, bench, site) and does not act on a real controller without an explicit request.
+The agent checks the pins or lists those to check, states the level of proof (compiled, simulated, bench, site) and does not act on a real controller without an explicit request.
 
 ## Applications
 
