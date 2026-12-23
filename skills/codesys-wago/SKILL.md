@@ -47,7 +47,7 @@ Understand, keep it small, touch little, prove it. Details in `references/workin
 
 Complete applications, with screens and tests: `examples/applications/` (boiler room, air handling, light zone, energy log with MQTT). Start from one of them when the request is a plant rather than a block.
 
-Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`, `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`. Each header states what was tested. `examples/demo/` drives the first ten from screens.
+Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`, `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`, `examples/FB_RealGuard.st`. Each header states what was tested. `examples/demo/` drives the first ten from screens.
 
 ## Find the exact interface
 
@@ -104,8 +104,9 @@ When the user describes a need rather than a block:
 2. Look in `references/solutions.md`, then in `references/blocks.md`, `references/blocks-building.md` and `references/blocks-more.md`, then in `references/library-index.md`, and confirm the pins as above. For a whole plant, start from `examples/applications/`.
 3. Check `references/compatibility.md`.
 4. Give one recommended solution: library, block, hardware needed, a short compilable program, and what to set on site. Mention an alternative only when it is a real choice.
-5. Prefer the WAGO block when it covers the need. Write your own when it does not, or when the user needs to read and maintain every line.
-6. Prove the behaviour as below, then list what only the real installation can prove.
+5. Guard every REAL that comes from a bus or a calculation before a controller or a filter: one NaN blocks them for good. See `examples/FB_RealGuard.st`.
+6. Prefer the WAGO block when it covers the need. Write your own when it does not, or when the user needs to read and maintain every line.
+7. Prove the behaviour as below, then list what only the real installation can prove.
 
 ## Prove it before you deliver
 

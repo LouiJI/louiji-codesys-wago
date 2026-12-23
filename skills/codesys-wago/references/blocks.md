@@ -101,7 +101,7 @@ fbPid(xEnable := xRun, rReferenceValue := rSet, rActualValue := rTemp,
     typConfigParameters := typPid, rY => rValve);
 ```
 Other settings: `rTd` 0, `rOutputMin` 0, `rOutputMax` 100, `rDeadZone` 0, `tCycleTime` 100 ms, `xChangeInDirection`.
-**Seen:** 2 K too cold gives about 20 % at once, then climbs slowly. **Watch:** heating is the default direction; set `xChangeInDirection` for cooling. Disable it when the plant is off, or the integral part keeps growing.
+**Seen:** 2 K too cold gives about 20 % at once, then climbs slowly. **Watch:** heating is the default direction; set `xChangeInDirection` for cooling. Disable it when the plant is off, or the integral part keeps growing. **A NaN on `rActualValue`, even for 2 s, blocks it at 0 for good**; neither `xEnable` nor manual mode freed it. Put `examples/FB_RealGuard.st` before it.
 
 ### FbPump
 Pump with run-on, winter mode, anti-seize run and fault. `xEnablePump`, `rOutsideTemperature`, `xRepairSwitch` and `xMotorProtection` (TRUE = healthy), in-out `dwOperatingMinutes`, outputs `xPump`, `xErrorPump`.

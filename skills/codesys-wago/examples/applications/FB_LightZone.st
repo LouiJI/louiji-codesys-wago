@@ -1,5 +1,5 @@
 // Light zone: presence, constant light, two buttons, standby level, daylight stop.
-// No WAGO library needed. Tested in the CODESYS simulation, 4 scenarios.
+// No WAGO library needed. Tested in the CODESYS simulation, 4 scenarios, and 2 s of NaN on rLux.
 // Send rLevel to DALI or to an analog output: see PRG_AppsBus.st.
 // A manual setting lasts until the room is empty. Central off lasts until somebody comes in.
 
@@ -32,6 +32,7 @@ VAR
     fbEmpty, fbStandby, fbBright, fbDark : TON;
     tLast, tDelta : TIME;
     xInit, xDaylight : BOOL;
+    xLuxBad : BOOL;                     // Fault or invalid value: NaN must not reach rLevel
     xBlocked : BOOL;                    // Central off: no automatic start before a new arrival
 END_VAR
 
@@ -42,18 +43,19 @@ IF NOT xInit THEN
     tDelta := T#0S;
     xInit := TRUE;
 END_IF
+xLuxBad := xLuxFault OR NOT (rLux >= 0.0 AND rLux < 200000.0);
 fbUp(CLK := xUp);
 fbDown(CLK := xDown);
 fbOff(CLK := xCentralOff);
 fbCome(CLK := xPresence);
 fbEmpty(IN := NOT xPresence AND (usiState = 1 OR usiState = 2), PT := tOffDelay);
 fbStandby(IN := NOT xPresence AND usiState = 3, PT := tStandby);
-fbBright(IN := usiState = 1 AND NOT xLuxFault AND rLevel <= rMin AND rLux > rLuxSet * 1.2, PT := tDaylight);
+fbBright(IN := usiState = 1 AND NOT xLuxBad AND rLevel <= rMin AND rLux > rLuxSet * 1.2, PT := tDaylight);
 IF fbCome.Q THEN
     xBlocked := FALSE;
 END_IF
-fbDark(IN := usiState = 0 AND xPresence AND NOT xBlocked AND NOT xLuxFault AND rLux < rLuxSet * 0.8, PT := tDusk);
-xDaylight := NOT xLuxFault AND rLux >= rLuxSet;
+fbDark(IN := usiState = 0 AND xPresence AND NOT xBlocked AND NOT xLuxBad AND rLux < rLuxSet * 0.8, PT := tDusk);
+xDaylight := NOT xLuxBad AND rLux >= rLuxSet;
 
 IF fbOff.Q THEN
     usiState := 0;
@@ -82,7 +84,7 @@ END_IF
 
 CASE usiState OF
     0: rLevel := 0.0;
-    1: IF NOT xLuxFault THEN
+    1: IF NOT xLuxBad THEN
             rLevel := rLevel + LIMIT(-5.0, (rLuxSet - rLux) * rGain, 5.0) * TIME_TO_REAL(tDelta) / 1000.0;
         END_IF
         rLevel := LIMIT(rMin, rLevel, 100.0);

@@ -194,14 +194,14 @@ VAR fbSeq : WagoAppBuildingHVAC.FbSequenceController; typSeqCfg : WagoAppBuildin
 fbSeq(xEnable := xRun, rReferenceValue := rSupplySet, rActualValue := rSupply, typConfigParameters := typSeqCfg,
     typSequenceController := typSeq);
 ```
-**Seen in simulation:** starts on the neutral point between cooling and the next sequence. Example that worked, on a scale of 0 to 100: cooling 0 to 30, recovery 40 to 60, heating 60 to 100.
+**Seen in simulation:** starts on the neutral point between cooling and the next sequence. A simulated supply air loop worked with cooling 0 to 33, recovery 33 to 66, heating 66 to 100. A gap between two ranges is lost time: with 10 % of gap the cooling was still off after 60 s.
 
 **Watch:** Call it **before** the `FbSequence...` blocks, and give them all the same `typSeq`. Number the sequences from cooling to heating, with ranges that rise. A negative range (0 to -100) is refused: bit 7 of `typSeq.Sequence[n].bStatus`.
 
 ### FbSequenceCooling
 WagoAppBuildingHVAC. Cooling part of the sequence.
 ```
-VAR typSeq : WagoAppBuildingHVAC.typSequenceController; fbSeqCool : WagoAppBuildingHVAC.FbSequenceCooling; typSeqCool : WagoAppBuildingHVAC.typConfigSequence := (rX1 := 0, rX2 := 30, bSequenceNumber := 1); END_VAR
+VAR typSeq : WagoAppBuildingHVAC.typSequenceController; fbSeqCool : WagoAppBuildingHVAC.FbSequenceCooling; typSeqCool : WagoAppBuildingHVAC.typConfigSequence := (rX1 := 0, rX2 := 33, bSequenceNumber := 1); END_VAR
 fbSeqCool(xEnable := xRun, rY := rYSeq, typConfigParameters := typSeqCool, typSequenceController := typSeq,
     rY_Cooling => rYCool);
 ```
@@ -212,18 +212,18 @@ fbSeqCool(xEnable := xRun, rY := rYSeq, typConfigParameters := typSeqCool, typSe
 ### FbSequenceEnergyRecovery
 WagoAppBuildingHVAC. Heat recovery part of the sequence.
 ```
-VAR typSeq : WagoAppBuildingHVAC.typSequenceController; fbSeqRec : WagoAppBuildingHVAC.FbSequenceEnergyRecovery; typSeqRec : WagoAppBuildingHVAC.typConfigSequence := (rX1 := 40, rX2 := 60, bSequenceNumber := 2); END_VAR
+VAR typSeq : WagoAppBuildingHVAC.typSequenceController; fbSeqRec : WagoAppBuildingHVAC.FbSequenceEnergyRecovery; typSeqRec : WagoAppBuildingHVAC.typConfigSequence := (rX1 := 33, rX2 := 66, bSequenceNumber := 2); END_VAR
 fbSeqRec(xEnable := xRun, rY := rYSeq, rExhaustAirTemperature := rExhaust, rOutsideTemperature := rOutside,
     typConfigParameters := typSeqRec, typSequenceController := typSeq, rY_EnergyRecovery => rYRecovery);
 ```
-**Seen in simulation:** 0 to 100 % between `rX1` and `rX2`.
+**Seen in simulation:** 0 to 100 % between `rX1` and `rX2`. With outside air warmer than the exhaust it works the other way round: 100 % at `rX1`, 0 % at `rX2`, to keep the cold in.
 
-**Watch:** Connect both temperatures: with outside air warmer than the exhaust it goes to full recovery.
+**Watch:** Connect both temperatures: this reversal depends on them.
 
 ### FbSequenceHeating
 WagoAppBuildingHVAC. Heating part of the sequence.
 ```
-VAR typSeq : WagoAppBuildingHVAC.typSequenceController; fbSeqHeat : WagoAppBuildingHVAC.FbSequenceHeating; typSeqHeat : WagoAppBuildingHVAC.typConfigSequence := (rX1 := 60, rX2 := 100, bSequenceNumber := 3); END_VAR
+VAR typSeq : WagoAppBuildingHVAC.typSequenceController; fbSeqHeat : WagoAppBuildingHVAC.FbSequenceHeating; typSeqHeat : WagoAppBuildingHVAC.typConfigSequence := (rX1 := 66, rX2 := 100, bSequenceNumber := 3); END_VAR
 fbSeqHeat(xEnable := xRun, xErrorSequence := xCoilFault, rY := rYSeq, typConfigParameters := typSeqHeat,
     typSequenceController := typSeq, rY_Heating => rYHeat);
 ```
@@ -359,9 +359,9 @@ fbBoiler2(xAuto := xAuto, xSwitchOnBoiler := xReq, xSafetyChain := xChainOk, rRe
     rActualBoilerTemperature := rBoiler, rActualReturnTemperature := rReturn, typConfigParameters := typBoiler2, xQuit := xQuit,
     dwOperatingMinutes := dwBoilerMin, xLevel1 => xBurner1, xLevel2 => xBurner2, xBoilerPump => xBoilerPump, typStatusBoiler => typState);
 ```
-**Seen in simulation:** stage 1 and pump on request, off above 90 °C, off and locked on an open safety chain. **Stage 2 never came** in 20 s at 15 K under the setpoint, with delays of 2 and 3 s, `xFullLoad` included.
+**Seen in simulation:** in closed loop: stage 1, then stage 2 after `tSwitchOnDelayLevel2`, setpoint held. **`xLevel1` goes off when `xLevel2` comes on.** With `bLeadBoiler` equal to `bBoilerNumber`, stage 2 never came. Off above 90 °C, off and locked on an open safety chain.
 
-**Watch:** Test stage 2 before you count on it. Burner chain and limit thermostats stay in hardware.
+**Watch:** For a burner whose stage 2 needs stage 1, wire stage 1 on `xLevel1 OR xLevel2`. Leave `bLeadBoiler` at 0. Burner chain and limit thermostats stay in hardware.
 
 ### FbStartStopOptimization
 WagoAppBuildingHVAC. Starts the heating just early enough before use.
@@ -500,9 +500,9 @@ WagoAppBuildingHVAC. First-order filter with limits, alarm and substitute value.
 VAR fbLp : WagoAppBuildingHVAC.FbLowPassFilter; typLp : WagoAppBuildingHVAC.typConfigLowPassFilter; END_VAR
 fbLp(rInput := rRaw, typConfigParameters := typLp, rOutput => rFiltered, xAlarm => xLimitAlarm);
 ```
-**Seen in simulation:** time constant as set. After `tAlarm` beyond a limit the **output jumps to `rDefaultValue`**, 0 by default, and the alarm clears by itself.
+**Seen in simulation:** time constant as set. After `tAlarm` beyond a limit the **output jumps to `rDefaultValue`**, 0 by default, and the alarm clears by itself. A NaN on the input, even for 2 s, left the output at 0 for good.
 
-**Watch:** Set `rDefaultValue` to a safe value before you set limits: 0 °C on a room sensor opens the heating.
+**Watch:** Set `rDefaultValue` to a safe value before you set limits: 0 °C on a room sensor opens the heating. Put `examples/FB_RealGuard.st` before it when the value comes from a bus or a calculation.
 
 ### FbLowPassFilterAI
 WagoAppBuildingHVAC. The same for the raw word of an analog input, with scaling.
@@ -589,9 +589,9 @@ VAR fbPid : WagoAppControlSuite.Fb_PID_01; typPid : WagoAppControlSuite.typPID_C
 fbPid(xEnable := xRun, rActualValue := rActual, rSetpointValue := rSet, tSampleRate := T#200MS, rKp := 5.0, rTn := 20.0,
     rTv := 0.0, rOutputMax := 100.0, rOutputMin := 0.0, typConfiguration := typPid, rY => rYOut);
 ```
-**Seen in simulation:** P at once, I as computed (10 %, then 0.5 % per second for 2 K, Kp 5, Tn 20 s). Disabled: the minimum.
+**Seen in simulation:** P at once, I as computed (10 %, then 0.5 % per second for 2 K, Kp 5, Tn 20 s). Disabled: the minimum. A NaN on `rActualValue`, even for 2 s, **blocked it for good**: output NaN, not freed by `xEnable`.
 
-**Watch:** `tSampleRate` must be a multiple of the task time. Defaults of 1 for the three parameters, and no output limit: set all. `rTn` in seconds.
+**Watch:** `tSampleRate` must be a multiple of the task time. Defaults of 1 for the three parameters, and no output limit: set all. `rTn` in seconds. Put `examples/FB_RealGuard.st` before it when the value comes from a bus or a calculation.
 
 ### FbTemperatureControlPWM_01
 WagoAppControlSuite. Temperature controller with an on/off output, autotuning available.
@@ -601,9 +601,9 @@ fbTempPwm(xEnable := xRun, rActualValue := rActual, rSetpointValue := rSet, tSam
     xUseExternalControlParameter := TRUE, rKp := 4.0, rTn := 30.0, rTv := 0.0, typTempConfiguration := typTempPwm,
     xEnableAutoTune := xTune, xReset := xClear, xPWM => xHeater, xError => xCtrlFault);
 ```
-**Seen in simulation:** with own parameters it brought a simulated heater from 20 to 60 °C without overshoot. **`rY` stayed at 0**: only `xPWM` counts. Autotuning not tested.
+**Seen in simulation:** with own parameters it brought a simulated heater from 20 to 60 °C without overshoot. Autotuning worked on the same model, 25 s time constant: 137 s to identify it, then 80 °C with 5.5 K of overshoot, held within 1 K. With own parameters **`rY` stayed at 0**: only `xPWM` counts.
 
-**Watch:** PWM period 0.5 s by default: for a relay set `rPWMCycleDuration` to minutes, or it wears out.
+**Watch:** PWM period 0.5 s by default: for a relay set `rPWMCycleDuration` to minutes, or it wears out. Autotuning is refused if the setpoint is less than 50 K away (`rMinProcessDifference`): made for ovens, not for rooms.
 
 ### Fb_PT1
 WagoAppControlSuite. First-order lag, also good as a plant model in a test.
@@ -611,7 +611,7 @@ WagoAppControlSuite. First-order lag, also good as a plant model in a test.
 VAR fbLag : WagoAppControlSuite.Fb_PT1; END_VAR
 fbLag(rIn := rYOut, tSampleRate := T#200MS, rK := 2.0, rT := 3.0, rY => rModel);
 ```
-**Seen in simulation:** 63 % after `rT`, final value `rK` times the input.
+**Seen in simulation:** 63 % after `rT`, final value `rK` times the input. A NaN on the input stays in the output for good.
 
 **Watch:** `rT` is a REAL in seconds, not a TIME.
 
@@ -804,7 +804,7 @@ WagoAppScheduler. Weekend, longer with a public holiday.
 VAR fbWeekend : WagoAppScheduler.FbWeekend; END_VAR
 fbWeekend(dtActualDateTime := dtNow, xHoliday := xHoliday, xShiftHoliday := FALSE, xWeekend => xWeekend);
 ```
-**Seen in simulation:** **it stayed FALSE on every Saturday and Sunday tried**, with a fixed or a changing date. Not known if a controller does the same.
+**Seen in simulation:** **it stayed FALSE on every Saturday and Sunday tried**, with a fixed or a changing date. The date functions of WagoAppTime were right in the same project. Not known if a controller does the same.
 
 **Watch:** Use this instead, seen right: `xWeekend := WagoAppTime.FuWeekDay_ISO8601(datDate := DT_TO_DATE(dtNow)) >= 6;`
 

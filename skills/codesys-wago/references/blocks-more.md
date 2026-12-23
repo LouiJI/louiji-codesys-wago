@@ -249,9 +249,9 @@ VAR fbCascade : WagoAppBuildingHVAC.FbCascadeController; typCascade : WagoAppBui
 fbCascade(xEnable := xRun, rReferenceValue := rRoomSet, rActualValue := rRoom, typConfigParameters := typCascade,
     rReferenceValueSlaveController => rSupplySet);
 ```
-**Seen in simulation:** setpoint 22 °C, room 21 °C gave 24.5 °C, then a slow integral. Limits 18 and 28 °C: setpoint -4 and +6. After a stay at one limit, a sudden return of the room to the setpoint sent the output to the other limit.
+**Seen in simulation:** setpoint 22 °C, room 21 °C gave 24.5 °C, then a slow integral. Limits 18 and 28 °C: setpoint -4 and +6. After a stay at one limit, a sudden return of the room to the setpoint sent the output to the other limit. A NaN on `rActualValue`, even for 2 s, **blocked it for good**: output at its minimum, not freed by `xEnable`.
 
-**Watch:** Limits of the supply temperature are in the configuration.
+**Watch:** Limits of the supply temperature are in the configuration. Put `examples/FB_RealGuard.st` before it when the value comes from a bus or a calculation.
 
 ### FbMinFreshAir
 WagoAppBuildingHVAC. Minimum fresh air share by outside temperature.
@@ -356,7 +356,7 @@ VAR fbDhw : WagoAppBuildingHVAC.FbDHWController; typDhw : WagoAppBuildingHVAC.ty
 fbDhw(rReferenceDHWTemperature := rDhwSet, rUpperStorageTankTemperature := rTop, rLowerStorageTankTemperature := rBottom,
     rSupplyTemperature := rSupply, typConfigParameters := typDhw, xQuit := xQuit, xChargingPump => xCharge, rValvePosition => rValve);
 ```
-**Seen in simulation:** charging starts when the **upper** sensor is below setpoint - 5 K, and stops when the **lower** one reaches the setpoint. A cold bottom alone does not start it. Priority from setpoint - 20 K. Forced charge below 5 °C. The supply alarm did not come: 40 s at 30 °C against 65 °C, limit 3 s.
+**Seen in simulation:** charging starts when the **upper** sensor is below setpoint - 5 K, and stops when the **lower** one reaches the setpoint. A cold bottom alone does not start it. Priority from setpoint - 20 K. Forced charge below 5 °C. The supply alarm did not come: 40 s at 30 °C against 65 °C, limit 3 s. The same with a two-way valve.
 
 **Watch:** Do not count on `xSupplyTemperatureAlarm` without testing it. For legionella add `FbAntiLegionella`. The scald protection is not in this block.
 
@@ -392,9 +392,9 @@ fbBoiler(xAuto := xAuto, xManual := xManual, xSwitchOnBoiler := xB1, xSafetyChai
     rActualBoilerTemperature := rBoiler, rActualReturnTemperature := rReturn, typConfigParameters := typBoiler, xQuit := xQuit,
     dwOperatingMinutes := dwBoilerMin, xEnableBurner => xBurner, rY_Burner => rYBurner, xBoilerPump => xBoilerPump, typStatusBoiler => typState1);
 ```
-**Seen in simulation:** burner on with the request, off above 90 °C and back by itself, off on an open safety chain and locked. `rY_Valve` moved with the return temperature. In up to 70 s the block stayed in `Startup behaviour` with `rY_Burner` at 0, water at 58 or 70 °C: the modulation was not seen.
+**Seen in simulation:** in closed loop with a simulated boiler it started on base load, then modulated and held the setpoint + 3 K. Off above 90 °C and back by itself, off and locked on an open safety chain. **With `bLeadBoiler` equal to `bBoilerNumber` it never modulated**: `rY_Burner` stayed at 0.
 
-**Watch:** Burner safety chain and limit thermostats stay in hardware.
+**Watch:** Leave `bLeadBoiler` at 0 on the boiler block, in a cascade too: `Fb2BoilerStrategy` already chooses. Set `bBoilerNumber` 1 and 2. Burner safety chain and limit thermostats stay in hardware.
 
 ### Fb2BoilerStrategy
 WagoAppBuildingHVAC. Sequence of two boilers with lead change and overheating protection.
@@ -404,9 +404,9 @@ fbTwoBoilers(bLeadBoiler := 1, rReferenceSystemSupplyTemperature := rSupplySet, 
     typConfigParameters := typTwoBoilers, typStatusBoiler1 := typState1, typStatusBoiler2 := typState2,
     xSwitchOnBoiler1 => xB1, xSwitchOnBoiler2 => xB2, rReferenceTemperatureBoiler => rBoilerSet);
 ```
-**Seen in simulation:** boiler setpoint = system setpoint + 3 K. The second boiler came after the delay with the first at its maximum. Above 85 °C both went off. With a fault on the lead boiler the other one took over at once.
+**Seen in simulation:** boiler setpoint = system setpoint + 3 K. The second boiler came after the delay with the first at its maximum. Above 85 °C both went off. With a fault on the lead boiler the other one took over at once. Closed loop with two `FbModulatingBoiler`: the lead went to 100 %, the second joined after the delay, and the pair held the setpoint. The same plant with `bLeadBoiler := bLeadingBoiler` on the boilers fell to 31 °C.
 
-**Watch:** Connect the status structures from the boiler blocks.
+**Watch:** Connect the status structures from the boiler blocks, and leave their `bLeadBoiler` at 0. `bLeadingBoiler` is for the display.
 
 ### FbLimitController
 WagoAppBuildingHVAC. Limiting controller, for example a minimum supply temperature.
@@ -414,9 +414,9 @@ WagoAppBuildingHVAC. Limiting controller, for example a minimum supply temperatu
 VAR fbLimit : WagoAppBuildingHVAC.FbLimitController; typLimit : WagoAppBuildingHVAC.typConfigLimitController; END_VAR
 fbLimit(rReferenceValue := rTarget, rActualValue := rSupply, typConfigParameters := typLimit, rY => rYLimit);
 ```
-**Seen in simulation:** minimum limit: 0 % when fine, rises when the value is too low. Two kelvins too low gave 5 %, then only 0.06 % per second. Maximum limit: 100 % when fine, falls when the value is too high.
+**Seen in simulation:** minimum limit: 0 % when fine, rises when the value is too low. Two kelvins too low gave 5 %, then only 0.06 % per second. Maximum limit: 100 % when fine, falls when the value is too high. A NaN on `rActualValue`, even for 2 s, **blocked it for good**: output at 0, not freed by `xEnable`.
 
-**Watch:** Combine it with the main controller by `MAX` for a minimum, by `MIN` with `xLimitMaxValue := TRUE` for a maximum. For frost, raise `rKp`: the default is slow.
+**Watch:** Combine it with the main controller by `MAX` for a minimum, by `MIN` with `xLimitMaxValue := TRUE` for a maximum. For frost, raise `rKp`: the default is slow. Put `examples/FB_RealGuard.st` before it when the value comes from a bus or a calculation.
 
 ### FbRamp
 WagoAppBuildingHVAC. Ramp on a setpoint.
@@ -445,9 +445,9 @@ VAR fbRoom : WagoAppBuildingHVAC.FbPIDSingleRoomController; typRoom : WagoAppBui
 fbRoom(rRoomTemperature := rRoom, xComfortStandby := xComfortOn, xNightMode := xNight, xWindowContact := xWindow,
     rReferenceComfort := 21.0, typConfigParameters := typRoom, rY_Heating => rYHeat, rY_Cooling => rYCool);
 ```
-**Seen in simulation:** `rReferenceComfort` is the heating setpoint; cooling is `rDeadZone` above, 21 and 23 °C. Standby 19 and 25, night 17 and 27, window open 7 and 35. No output in the first 5 s. A room already cold at start gets the integral only: 1.3 % more every 5 s.
+**Seen in simulation:** `rReferenceComfort` is the heating setpoint; cooling is `rDeadZone` above, 21 and 23 °C. Standby 19 and 25, night 17 and 27, window open 7 and 35. No output in the first 5 s. A room already cold at start gets the integral only: 1.3 % more every 5 s. A NaN on the room temperature, even for 2 s, blocked it for good, both outputs at 0.
 
-**Watch:** Outputs in percent and in 0..32767. The window contact still heats below 7 °C: that is the frost protection.
+**Watch:** Outputs in percent and in 0..32767. The window contact still heats below 7 °C: that is the frost protection. Put `examples/FB_RealGuard.st` before it when the value comes from a bus or a calculation.
 
 ### FbAverageMovingFilter
 WagoAppControlSuite. Moving average, one sample for each call. **Not reliable in version 1.0.2.2.**

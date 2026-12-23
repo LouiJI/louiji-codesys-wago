@@ -23,6 +23,7 @@ Block names were seen in the library documentation or in an installed library. 2
 | On/off light by daylight and presence | WagoAppBuilding | `FbMacroDaylightDependentLighting` | Calibrate `rGain` |
 | Movable walls, 2, 3 or more rooms | WagoAppBuilding | `FbLightControl_02_Segments`, `FbSunshadeControl_02_Segments` | TRUE: wall closed |
 | Shades that help heating or cooling, dusk | WagoAppBuilding | `FbSunshadeCoolingSupport`, `FbSunshadeHeatingSupport`, `FbSunshadeAutomaticTwilightControl` | Merge with `FuMUX_3_Sunshade` |
+| Invalid value (NaN) from a bus before a controller | own code | `examples/FB_RealGuard.st` | One NaN blocks the WAGO controllers and filters for good |
 | Vehicle barrier, airlock with two barriers | own code | `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st` | No WAGO block for it. Safety edge and force limit stay in the barrier |
 | RGB, white temperature | WagoAppColorConverter | `FbColorFader`, `FuTEMP_to_RGB` | |
 | Blinds and shutters with slats, priorities, manual override | WagoAppBuilding | `FbSunshadeActuator` | `typSunshadePosition` is an in-out: declare a variable and pass it |
@@ -47,7 +48,7 @@ Block names were seen in the library documentation or in an installed library. 2
 | Filter and limits on a sensor | WagoAppBuildingHVAC | `FbLowPassFilterTemp`, `FbLowPassFilterAI`, `FbLowPassFilterBus` |
 | Frost protection | WagoAppBuildingHVAC | `FbAntifreezeAir`, `FbAntifreezeWater` |
 | Hot water, legionella | WagoAppBuildingHVAC | `FbDHWController`, `FbAntiLegionella` |
-| Boilers | WagoAppBuildingHVAC | `Fb2LevelBoiler`, `FbModulatingBoiler`, `Fb2BoilerStrategy` |
+| Boilers, `bLeadBoiler` left at 0 on the boiler blocks | WagoAppBuildingHVAC | `Fb2LevelBoiler`, `FbModulatingBoiler`, `Fb2BoilerStrategy` |
 | Single room | WagoAppBuildingHVAC | `Fb2PointSingleRoomController`, `FbPIDSingleRoomController` |
 | Generic PID, auto-tuning | WagoAppControlSuite | `Fb_PID_01`, `FbTemperatureControlPWM_01`, `FbAutoTuneControlPWM_01` |
 

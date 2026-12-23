@@ -45,13 +45,22 @@ fbPub : WagoAppCloud.FbPublishMQTT_2(WagoAppCloud.eConnectionId.Connection1);
 | C138, no matching FB_Init | constructor arguments missing in the declaration |
 | C434, function block is ABSTRACT | base class: use a concrete block, e.g. `Fb_JSON_Writer_01` instead of `FbJsonCreate` |
 | C37, not an input of the program | a program's local variable written from outside: declare it in `VAR_INPUT` |
-| C9 and C189 in a burst, on an ordinary line | a variable named like an instruction or a type, for instance `r`, `s`, `st` or `dt`: rename it |
+| C9 and C189 in a burst, on an ordinary line | a variable named like an instruction or a type, for instance `r`, `s`, `st`, `ld` or `dt`: rename it |
+| C4, not a component of a block | ST ignores the case: an instance `g` hides a variable list `G` |
 | C46 or C77 on `WagoTypes...`, for a port or a module | put the library in front, `WagoAppPlcModbus.WagoTypesCom.I_WagoSysComBase`, or add the types library |
 | C77, unknown type, in **your** code | name missing in the installed version, library or namespace missing |
 | C77 or C46 **inside a library** | the library does not support this controller, see compatibility.md |
 | Library could not be opened | version not installed: download it from the Library Manager |
 
 One missing type can cause dozens of errors. Fix the first C77 and build again. Error messages follow the CODESYS language; the codes do not change.
+
+## Invalid REAL values
+
+A bus frame decoded wrong, a meter not read yet or a division 0/0 gives NaN. In simulation, 2 s of NaN blocked `FbPIDController`, `FbLowPassFilter`, `FbCascadeController`, `FbLimitController`, `FbPIDSingleRoomController`, `Fb_PID_01` and `Fb_PT1` for good: the output stays at 0, at its minimum or at NaN after the value is right again. `FbRamp` recovered.
+
+- Put `examples/FB_RealGuard.st` before every controller or filter fed by a bus, a network, a file or a calculation.
+- Test it: send one NaN, then a good value, and check that the output moves again.
+- Do not write `MAX` or `LIMIT` alone as a protection: the result with NaN depends on the order of the comparison.
 
 ## Test in simulation
 

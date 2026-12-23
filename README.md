@@ -29,7 +29,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 <td align="center" width="200"><h3>240</h3>block cards,<br>183 run in simulation</td>
 <td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
 <td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
-<td align="center" width="200"><h3>12</h3>ST examples,<br>simulated</td>
+<td align="center" width="200"><h3>13</h3>ST examples,<br>simulated</td>
 </tr>
 </table>
 
@@ -190,7 +190,8 @@ Test bench and use: [`examples/applications/`](skills/codesys-wago/examples/appl
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Access rights, limits, maximum step change, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication established, lost, restored | [png](assets/screens/watchdog.png) |
 | [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Travel, obstacle, blocked arm, motor protection, inconsistent limit switches, emergency opening | |
-| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire, forced barrier, restart after a power cut | |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire, forced barrier, restart. Random test: 6.7 h, 1152 passages, 1337 disturbances, 0 violation | |
+| [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infinite, out of range, substitute value, controller behind it undisturbed | |
 
 **Sequence of the barrier airlock.** A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
 
@@ -262,6 +263,8 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Block | Observed | What to do |
 | --- | --- | --- |
+| `FbPIDController`, `FbLowPassFilter`, `FbCascadeController`, `Fb_PID_01` | One NaN for 2 s → output blocked for good, `xEnable` does not free it | [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) before the block |
+| `FbModulatingBoiler`, `Fb2LevelBoiler` | `bLeadBoiler` = own number → base load only; a cascade wired that way fell to 31 °C | Leave `bLeadBoiler` at 0 |
 | `FbFan_FC`, `FbPumpFC` | `xErrorFC` → bypass after `tBypassDelay`, automatic return, `xErrorFan` / `xErrorPump` stay FALSE | Build the alarm from the drive contact |
 | `FbStartStop` | Restarts by itself when `xSystemError` clears | Latch the fault first: `FbCollectiveMalfunction` |
 | `FbValveAndPump` | Pump on while the valve is above 3 %, `xEnablePump` FALSE included | `xEnablePumpViaEnableAndValve := TRUE` |
@@ -311,7 +314,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`references/visualization.md`](skills/codesys-wago/references/visualization.md) | Page structure, alarms, access rights, WebVisu |
 | [`references/security.md`](skills/codesys-wago/references/security.md) | Security advisories, hardening, protocols, audit |
 | [`references/working-method.md`](skills/codesys-wago/references/working-method.md) | Method: scope, minimal change, proof |
-| [`examples/`](skills/codesys-wago/examples/) | 12 ST examples and 10 test visualizations |
+| [`examples/`](skills/codesys-wago/examples/) | 13 ST examples and 10 test visualizations |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
 | [`benchmark/`](benchmark/) | Comparison with and without the skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO blocks, read in CODESYS |

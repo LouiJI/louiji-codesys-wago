@@ -1,6 +1,6 @@
 // Air handling unit: damper, two fans, cooling, heat recovery and heating in sequence.
 // No WAGO library needed. Tested in the CODESYS simulation, 6 scenarios: start, sequence
-// of the actuators, run-on, stuck damper, fan without feedback, frost and fire.
+// of the actuators, run-on, stuck damper, fan without feedback, frost and fire. Also 2 s of NaN on the supply temperature.
 // Frost thermostat and fire contact must also act on the fans in hardware.
 // Tune rKp and tTn on site. No room cascade, no humidity: see FbCascadeController, FbHxControl.
 
@@ -38,6 +38,7 @@ VAR_OUTPUT
     xFrostLock : BOOL;
     xFireLock : BOOL;
     xFilterAlarm : BOOL;                // Warning only, the plant goes on
+    xSupplyFault : BOOL;                // Supply temperature invalid: the actuators hold
     xAlarm : BOOL;
 END_VAR
 VAR
@@ -97,8 +98,10 @@ xDamper := usiState = 1 OR usiState = 2 OR usiState = 3;
 xSupplyFan := usiState = 2 OR usiState = 3;
 xExtractFan := xSupplyFan;
 
-// Supply temperature: one PI, three actuators in sequence
-IF usiState = 2 THEN
+// Supply temperature: one PI, three actuators in sequence.
+// An invalid REAL (NaN) must not reach rInt: it would never leave it.
+xSupplyFault := NOT (rSupply > -50.0 AND rSupply < 100.0);
+IF usiState = 2 AND NOT xSupplyFault THEN
     rError := rSetpoint - rSupply;
     rInt := LIMIT(-100.0, rInt + rKp * rError * TIME_TO_REAL(tDelta) / MAX(TIME_TO_REAL(tTn), 1.0), 200.0);
     rY := LIMIT(-100.0, rKp * rError + rInt, 200.0);
@@ -111,7 +114,7 @@ IF usiState = 2 THEN
     ELSE
         rRecovery := 0.0;
     END_IF
-ELSE
+ELSIF usiState <> 2 THEN
     rInt := 0.0;
     rCooling := 0.0;
     rRecovery := 0.0;
@@ -121,4 +124,4 @@ IF xFrostLock AND NOT xFireLock THEN
     rHeating := 100.0;                              // Warm water into the coil, fans stopped
 END_IF
 xHeatingPump := rHeating > 1.0 OR rOutside < 5.0;
-xAlarm := xLocked OR xFilterAlarm;
+xAlarm := xLocked OR xFilterAlarm OR xSupplyFault;
