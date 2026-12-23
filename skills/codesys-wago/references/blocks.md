@@ -213,7 +213,7 @@ Running time, in minutes (in-out, make it persistent) and hours.
 ```
 fbHours(xEnable := xRunning, dwOperatingMinutes := dwMinutes, dwOperatingHours => dwHours);
 ```
-**Watch:** feed it the feedback, not the command. `FbPump` and `FbFan_1Level` already count.
+**Seen:** one minute more after 60 s of running; the part of a minute is kept over a stop. **Watch:** feed it the feedback, not the command. `FbPump` and `FbFan_1Level` already count.
 
 ### FbScheduleWeekly
 One weekly time slot. Settings in an in-out structure: days, `todOnTime`, `todOffTime`, two values.

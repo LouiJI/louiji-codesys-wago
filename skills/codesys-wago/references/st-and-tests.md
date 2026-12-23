@@ -45,7 +45,7 @@ fbPub : WagoAppCloud.FbPublishMQTT_2(WagoAppCloud.eConnectionId.Connection1);
 | C138, no matching FB_Init | constructor arguments missing in the declaration |
 | C434, function block is ABSTRACT | base class: use a concrete block, e.g. `Fb_JSON_Writer_01` instead of `FbJsonCreate` |
 | C37, not an input of the program | a program's local variable written from outside: declare it in `VAR_INPUT` |
-| C9 and C189 in a burst, on an ordinary line | a variable named like an instruction, for instance `s` or `st`: rename it |
+| C9 and C189 in a burst, on an ordinary line | a variable named like an instruction or a type, for instance `r`, `s`, `st` or `dt`: rename it |
 | C46 or C77 on `WagoTypes...`, for a port or a module | put the library in front, `WagoAppPlcModbus.WagoTypesCom.I_WagoSysComBase`, or add the types library |
 | C77, unknown type, in **your** code | name missing in the installed version, library or namespace missing |
 | C77 or C46 **inside a library** | the library does not support this controller, see compatibility.md |

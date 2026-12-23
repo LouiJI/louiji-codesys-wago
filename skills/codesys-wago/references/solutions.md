@@ -22,7 +22,7 @@ Block names were seen in the library documentation or in an installed library. 1
 | Presence | WagoAppBuilding | `FbPresenceSensor` | |
 | Blinds and shutters with slats, priorities, manual override | WagoAppBuilding | `FbSunshadeActuator` | `typSunshadePosition` is an in-out: declare a variable and pass it |
 | Simple two-relay shutter with a position | own code | `examples/FB_Shutter.st` | When you want readable, small logic |
-| Weather protection, sun position, sunrise | WagoAppBuilding | `FbAdvanceWeatherProtection`, `FbCalculateSunPosition`, `FbCalculateSunriseSunset` | |
+| Weather protection, sun position, sunrise | WagoAppBuilding | `FbAdvanceWeatherProtection`, `FbCalculateSunPosition`, `FbCalculateSunriseSunset` | Both sun blocks gave wrong values in simulation: see their cards |
 | Scenes | WagoAppBuilding | `FbControlLightScene`, `FbControlSunshadeScene` | |
 | Linear scaling | WagoAppBuilding | `Fu2Point` | Needs rX1 < rX2 |
 | Weekly schedule, holidays | WagoAppScheduler | `FbScheduler`, `FbScheduleWeekly`, `FbPublicHoliday` | The PLC clock must be right: NTP |

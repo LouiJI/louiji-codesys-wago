@@ -2,7 +2,7 @@
 
 98 cards that complete `blocks.md`: what the block does, a call that builds, and what to watch for. In our own words, from the calls and the documentation read locally.
 
-**Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. **Nothing here was run**, except the cards with a "Seen" line: no simulation of these calls, no module connected. For other controllers see `compatibility.md`. Only the useful pins are shown.
+**Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. Cards with a "Seen in simulation" line were also run in the CODESYS simulation, with delays shortened through the configuration. The others need a module, a bus or a server: they were **only built**. No module was connected, no controller used. For other controllers see `compatibility.md`. Only the useful pins are shown.
 
 Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
 
@@ -23,24 +23,30 @@ VAR fbDim2 : WagoAppBuilding.FbDimDoubleButton; typDim : WagoAppBuilding.typConf
 fbDim2(xOnAndStepUp := xBrighter, xOffAndStepDown := xDarker, xCentralOn := xAllOn, xCentralOff := xAllOff,
     typConfigParameters := typDim, rRecoveryValue := rRecovery, xSwitchActuator => xLamp, wActuatorAnalog => wDim);
 ```
+**Seen in simulation:** a short press switches at the release, straight to 90 %. A long press dims from 0.5 s on, about 19 % per second, and stops at the release. Central on goes to 100 %.
+
 **Watch:** `rRecoveryValue` is an in-out: declare a variable, RETAIN if the level must survive a power cut.
 
 ### FbWindAlarm
 WagoAppBuilding. Wind alarm with two thresholds, wind and squall, and separate on and off delays.
 ```
 VAR fbWind : WagoAppBuilding.FbWindAlarm; typWind : WagoAppBuilding.typConfigWindAlarm; END_VAR
-fbWind(rWindVelocity := rWind, typConfigParameters := typWind, xWindAlarm => xWindAlarm);
+fbWind(rWindVelocity := rWind, typConfigParameters := typWind, xWindAlarm => xWindAlarm, xError => xWindSensorFault);
 ```
-**Watch:** The alarm stays for the off delay, 15 min by default. Test it on site with a lower threshold.
+**Seen in simulation:** wind over the threshold gave the alarm after the on delay, a squall at once, and it went after the off delay. A wind value that never changes gives `xError` after `tTimeOutWind`, but **not the alarm**.
+
+**Watch:** Pull the shades up on `xWindAlarm OR xWindSensorFault`: a frozen or cut sensor does not raise the alarm. The off delay is 15 min by default and the frozen-value time 2 days.
 
 ### FbBasicWeatherProtection
 WagoAppBuilding. One safety output from wind, rain and frost, for shades. Use `FbAdvanceWeatherProtection` to weight the wind by direction.
 ```
 VAR fbWeather : WagoAppBuilding.FbBasicWeatherProtection; typWeather : WagoAppBuilding.typConfigWeatherProtection; END_VAR
 fbWeather(rWindVelocity := rWind, rTemperature := rOutside, xRain := xRain,
-    typConfigParameters := typWeather, xSafety => xSafe);
+    typConfigParameters := typWeather, xSafety => xSafe, xError => xWindSensorFault);
 ```
-**Watch:** Connect `xSafety` to `xSafety` of `FbSunshadeActuator`.
+**Seen in simulation:** rain alone or cold alone did nothing. Rain and frost together set `xSafety` at once. It went `tDeicingTime` after the temperature came back above `rDeiceTemperature`.
+
+**Watch:** Rain alone does not protect the shades: add `OR xRain` if they fear water. Add `xError` for a dead wind sensor. Connect the result to `xSafety` of `FbSunshadeActuator`.
 
 ### FbCalculateSunPosition
 WagoAppBuilding. Sun azimuth and elevation from UTC time and place.
@@ -48,7 +54,9 @@ WagoAppBuilding. Sun azimuth and elevation from UTC time and place.
 VAR fbSunPos : WagoAppBuilding.FbCalculateSunPosition; END_VAR
 fbSunPos(dtUTC_Time := dtUtc, rLatitude := 46.6, rLongitude := -0.4, rAzimuth => rAzimuth, rElevation => rElevation);
 ```
-**Watch:** The time is UTC, not local. The default place is in Germany: always set latitude and longitude.
+**Seen in simulation:** **wrong, do not use the simulated value.** Eight cases with a date from June to December gave the same night position (elevation about -65°, only the place counted), with a fixed or a running clock. Not known if a controller does the same.
+
+**Watch:** Before use, compare one value on the controller with a solar almanac. At noon UTC on 21 June, latitude 46.6 and longitude -0.4, expect azimuth 178° and elevation 67°. The time is UTC. The default place is in Germany: always set latitude and longitude.
 
 ### FbCalculateSunriseSunset
 WagoAppBuilding. Sunrise and sunset, in local time from UTC, time zone and summer time.
@@ -57,7 +65,9 @@ VAR fbSunRise : WagoAppBuilding.FbCalculateSunriseSunset; END_VAR
 fbSunRise(dtUTC_Time := dtUtc, rTimeZone := rTimeZone, xDST := xDst, rLatitude := 46.6, rLongitude := -0.4,
     dtSunrise => dtSunrise, dtSunset => dtSunset);
 ```
-**Watch:** Same place defaults as above.
+**Seen in simulation:** **wrong, do not use the simulated value.** The length of the day was the same in June and December, and sunrise came in the evening. Not known if a controller does the same.
+
+**Watch:** Compare one day on the controller with an almanac. At latitude 46.6 and longitude -0.4, expect 04:09 and 19:59 UTC on 21 June. Same place defaults as above.
 
 ### FbControlLightScene
 WagoAppBuilding. Up to ten light scenes, with learning of the present levels.
@@ -66,7 +76,9 @@ VAR fbScene : WagoAppBuilding.FbControlLightScene; typLevels : WagoAppBuilding.t
 fbScene(xScene1 := xScene1, xScene2 := xScene2, xLearnScene := xLearn, aLearnSceneValues := typLevels,
     typLightScenes := typScenes);
 ```
-**Watch:** `typLightScenes` is an in-out: keep it RETAIN or PERSISTENT, or the scenes are lost.
+**Seen in simulation:** `xLearnScene` stores the present levels in the active scene. A recall gives the values and one cycle of `xUpdate`. `bScene` is 1 after a start, before any button.
+
+**Watch:** `typLightScenes` is an in-out: keep it RETAIN or PERSISTENT, or the scenes are lost. The first scenes are all at 0 %: a recall before learning switches the light off.
 
 ### FbEvaluateMultipleClicks
 WagoAppBuilding. Recognizes a double (or n-fold) click and the single click.
@@ -74,7 +86,9 @@ WagoAppBuilding. Recognizes a double (or n-fold) click and the single click.
 VAR fbClicks : WagoAppBuilding.FbEvaluateMultipleClicks; END_VAR
 fbClicks(xButton := xButton, bNumberOfClicks := 2, tPeriodToClick := T#500MS, xMultipleClick => xDouble, xFewerClick => xSingle);
 ```
-**Watch:** The single click only comes after `tPeriodToClick`: the light reacts late.
+**Seen in simulation:** each output is TRUE for one cycle. The single click comes 0.5 s after the press. Three clicks give the double, then the single.
+
+**Watch:** The single click only comes after `tPeriodToClick`: the light reacts late. A third click by mistake also triggers the single action.
 
 ### FbAdvancedLatchingRelay
 WagoAppBuilding. Latching relay that keeps its state in a variable of yours, with feedback input.
@@ -82,6 +96,8 @@ WagoAppBuilding. Latching relay that keeps its state in a variable of yours, wit
 VAR fbRelay2 : WagoAppBuilding.FbAdvancedLatchingRelay; END_VAR
 fbRelay2(xButton := xButton, xCentralOn := xAllOn, xCentralOff := xAllOff, xRecoveryValue := xLampKeep, xSwitchActuator => xLamp2);
 ```
+**Seen in simulation:** toggles on the press, central commands as expected.
+
 **Watch:** With a RETAIN variable the light comes back on after a power cut: decide if this is wanted.
 
 ### FbMacroTwilightControl
@@ -90,6 +106,8 @@ WagoAppBuilding. Switches a light by outside brightness.
 VAR fbTwilight : WagoAppBuilding.FbMacroTwilightControl; typTwilight : WagoAppBuilding.typConfigTwilightControl; END_VAR
 fbTwilight(xEnable := TRUE, rIlluminance := rLux, typConfigParameters := typTwilight, xSwitchActuator => xLamp3);
 ```
+**Seen in simulation:** on after the delay below `rTwilightLimit`, unchanged between the two limits, off after the delay above `rSunriseLimit`.
+
 **Watch:** Set thresholds and delays in the configuration structure.
 
 ### FbMacroAutomaticLights
@@ -98,6 +116,7 @@ WagoAppBuilding. Light on presence only, with off delay.
 VAR fbAutoLight : WagoAppBuilding.FbMacroAutomaticLights; typAuto : WagoAppBuilding.typConfigAutomaticLights; END_VAR
 fbAutoLight(xPresence := xPresence, typConfigParameters := typAuto, xSwitchActuator => xLamp4);
 ```
+**Seen in simulation:** on at once, off after the delay counted from the end of the last presence.
 
 ### FbSunshadeAutomaticSolarControl
 WagoAppBuilding. Shade position from brightness: anti-glare, waiting, parking.
@@ -105,8 +124,9 @@ WagoAppBuilding. Shade position from brightness: anti-glare, waiting, parking.
 VAR fbSolar : WagoAppBuilding.FbSunshadeAutomaticSolarControl; typSolar : WagoAppBuilding.typConfigAutomaticSolarControl; typSunCmd : WagoAppBuilding.typSunshade; END_VAR
 fbSolar(xEnable := TRUE, rIlluminance := rLux, typConfigParameters := typSolar, typAutomaticSunshade => typSunCmd);
 ```
-**Watch:** Gives a command structure for `FbSunshadeActuator`, not relays.
+**Seen in simulation:** parking, anti-glare and waiting followed the two limits and the delays. `xMove` stays TRUE in anti-glare and waiting: it is a level, not a pulse. After a start it commands parking for one cycle.
 
+**Watch:** Gives a command structure for `FbSunshadeActuator`, not relays.
 
 ## Air handling
 
@@ -116,6 +136,9 @@ WagoAppBuildingHVAC. Enables a plant from schedule, automatic, manual and fault.
 VAR fbPlant : WagoAppBuildingHVAC.FbStartStop; END_VAR
 fbPlant(xSwitchOn := xSchedule, xAuto := xAuto, xManual := xManual, xSystemError := xFault, xEnableSystem => xRun, xSystemOk => xOk);
 ```
+**Seen in simulation:** `xSwitchOn` acts with `xAuto`; `xManual` alone also starts the plant. A fault stops both. **The plant starts again by itself as soon as `xSystemError` goes**: this block has no acknowledgement.
+
+**Watch:** Latch the fault before this block, for example with `FbCollectiveMalfunction`.
 
 ### FbFan_2Level
 WagoAppBuildingHVAC. Two-speed fan with contactor feedback, protection, belt monitoring and hours.
@@ -125,6 +148,8 @@ fbFan2(xEnableSystem := xRun, xEnableFan := xReq, xSpeedLevel1 := NOT xHigh, xSp
     xMotorProtection := xMotorOk, typConfigParameters := typFan, xQuit := xQuit, dwOperatingMinutes := dwFanMin,
     xLevel1 => xK1, xLevel2 => xK2, xErrorFan => xFanFault);
 ```
+**Seen in simulation:** 1 to 2 at once, 2 to 1 after `tSwitchOverTime` with both off. Motor protection and belt faults stop the fan and stay until `xQuit`. The belt fault comes after `tPressureVariation`.
+
 **Watch:** `xRepairSwitch` and `xMotorProtection` are healthy at TRUE.
 
 ### FbFan_FC
@@ -132,9 +157,11 @@ WagoAppBuildingHVAC. Fan on a frequency converter, speed in percent, with bypass
 ```
 VAR fbFanFc : WagoAppBuildingHVAC.FbFan_FC; typFanFc : WagoAppBuildingHVAC.typConfigFanFC; END_VAR
 fbFanFc(xEnableSystem := xRun, xEnableFan := xReq, rSpeedFan := rSpeed, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
-    xErrorFC := xFcFault, typConfigParameters := typFanFc, xQuit := xQuit, dwOperatingMinutes := dwFcMin, xFC => xFcOn, rY_Fan => rYFan);
+    xErrorFC := xFcFault, typConfigParameters := typFanFc, xQuit := xQuit, dwOperatingMinutes := dwFcMin, xFC => xFcOn, xBypass => xFanBypass, rY_Fan => rYFan, xErrorFan => xFanFault);
 ```
-**Watch:** `xErrorFC` is TRUE on fault, unlike the protection inputs.
+**Seen in simulation:** on `xErrorFC`, `xFC` goes off, `xBypass` comes after `tBypassDelay`, and it all returns without acknowledgement. **`xErrorFan` stays FALSE.** Night ventilation runs the fan at 25 % even with `xEnableSystem` FALSE.
+
+**Watch:** `xErrorFC` is TRUE on fault, unlike the protection inputs. Make your own alarm from it. Without a bypass contactor the fan just stops, with no fault shown.
 
 ### Fb2PointDamper
 WagoAppBuildingHVAC. Open/close damper with limit switches and run-time monitoring.
@@ -143,24 +170,32 @@ VAR fbDamper : WagoAppBuildingHVAC.Fb2PointDamper; typDamper : WagoAppBuildingHV
 fbDamper(xEnableSystem := xRun, xOpenDamper := TRUE, xLimitSwitchOpen := xOpenSw, xLimitSwitchClose := xCloseSw,
     typConfigParameters := typDamper, xQuit := xQuit, xDamper => xDamperOpen, xError => xDamperFault);
 ```
-**Watch:** Without limit switches, check in the configuration how the monitoring is switched off.
+**Seen in simulation:** fault after `tMaxRuntime` when the open switch does not come: the damper is released. It opens again by itself after `xQuit`.
+
+**Watch:** The configuration expects an open switch and no close switch by default. Set `xLimitSwitchOpen` and `xLimitSwitchClose` in `typDamper` to what is really wired, or a good damper goes to fault.
 
 ### FbContinuousDamper
 WagoAppBuildingHVAC. Modulating damper with position feedback and monitoring.
 ```
 VAR fbDamperMod : WagoAppBuildingHVAC.FbContinuousDamper; typDamperMod : WagoAppBuildingHVAC.typConfigContinuousDamper; END_VAR
 fbDamperMod(xEnableSystem := xRun, rReferencePosition := rPos, rActualPosition := rPosFb,
-    typConfigParameters := typDamperMod, xQuit := xQuit, dwOperatingMinutes := dwDamperMin, rY => rYDamper);
+    typConfigParameters := typDamperMod, xQuit := xQuit, dwOperatingMinutes := dwDamperMin, rY => rYDamper, xError => xDamperFault);
 ```
+**Seen in simulation:** the output follows the setpoint, and is 0 below `rY_Min`. With feedback, a lasting deviation gives `xError` after `tOnDelayAlarm`, until `xQuit`. Without feedback a 3 % step passed: `rMinDeviationMovement` compares with `rActualPosition`.
+
+**Watch:** The position is monitored only with `xFeedbackDamper` TRUE in the configuration. It is FALSE by default.
 
 ### FbAntifreezeWater
 WagoAppBuildingHVAC. Water-side frost protection of a heating coil, with flushing before start.
 ```
 VAR fbFrostWater : WagoAppBuildingHVAC.FbAntifreezeWater; typFrostWater : WagoAppBuildingHVAC.typConfigAntifreezeWater; END_VAR
 fbFrostWater(xEnableSystem := xRun, rOutsideTemperature := rOutside, rReturnTemperature := rReturn,
-    typConfigParameters := typFrostWater, xQuit := xQuit, xFlushOk => xFlushOk, rY_Flush => rYFlush, xFrostAlarmWater => xFrost);
+    typConfigParameters := typFrostWater, xQuit := xQuit, xFlushOk => xFlushOk, rY_Flush => rYFlush, xFrostAlarmWater => xFrost,
+    xStartupError => xFlushFault);
 ```
-**Watch:** A hardware frost thermostat acting on the fan stays necessary.
+**Seen in simulation:** below the outside limit it flushes at 100 % until the return is warm, then gives `xFlushOk` and ramps from 50 % to 0. Return too cold: `xFrostAlarmWater` after about 1 s, valve 100 %, `xFlushOk` lost until `xQuit`. A return that never warms up gives `xStartupError`.
+
+**Watch:** Set `xReturnSensor` in the configuration: it is FALSE by default. The flush is then timed only, and a return at 3 °C gave no alarm. Start the fan on `xFlushOk`. A hardware frost thermostat acting on the fan stays necessary.
 
 ### FbFilterMonitoring
 WagoAppBuildingHVAC. Filter message from a differential pressure switch, with delay.
@@ -168,15 +203,20 @@ WagoAppBuildingHVAC. Filter message from a differential pressure switch, with de
 VAR fbFilter : WagoAppBuildingHVAC.FbFilterMonitoring; END_VAR
 fbFilter(xFilter := xFilterDp, tOnDelay := T#30S, xQuit := xQuit, xMaintenance => xFilterOld);
 ```
-**Watch:** `xMaintenance` stays until `xQuit`.
+**Seen in simulation:** `xFilter` TRUE means dirty. The message comes after `tOnDelay` and stays.
+
+**Watch:** `xMaintenance` stays until `xQuit`. The heat exchangers use the opposite sense: their `xDifferentialPressureMonitor` is TRUE when clean.
 
 ### FbPlateHeatExchanger
 WagoAppBuildingHVAC. Plate heat exchanger with bypass damper and icing protection.
 ```
 VAR fbPlate : WagoAppBuildingHVAC.FbPlateHeatExchanger; END_VAR
 fbPlate(xEnable := xRun, rY_EnergyRecovery := rYRecovery, rExitAirTemperature := rExhaust,
-    xDifferentialPressureMonitor := xDpOk, xQuit := xQuit, rY_DamperSupplyAir => rYSupply);
+    xDifferentialPressureMonitor := xDpOk, xQuit := xQuit, rY_DamperSupplyAir => rYSupply, rY_DamperExhaustAir => rYExhaust,
+    xError => xPlateFault);
 ```
+**Seen in simulation:** exhaust damper = demand. Supply damper at 100 %, closing slowly when the exit air falls below `rMinExitAir`. `xError` 10 s after the pressure monitor opens.
+
 **Watch:** `rExitAirTemperature` drives the icing protection: connect the real sensor.
 
 ### FbRotaryHeatExchanger
@@ -184,8 +224,12 @@ WagoAppBuildingHVAC. Rotary heat exchanger with monitoring.
 ```
 VAR fbWheel : WagoAppBuildingHVAC.FbRotaryHeatExchanger; typWheel : WagoAppBuildingHVAC.typConfigRotaryHeatExchanger; END_VAR
 fbWheel(xEnable := xRun, rY_EnergyRecovery := rYRecovery, xDifferentialPressureMonitor := xDpOk,
-    typConfigParameters := typWheel, xQuit := xQuit, dwOperatingMinutes := dwWheelMin, rY_RotaryHeatExchanger => rYWheel);
+    typConfigParameters := typWheel, xQuit := xQuit, dwOperatingMinutes := dwWheelMin,
+    rY_RotaryHeatExchanger => rYWheel, xWarning => xWheelDirty, xError => xWheelFault);
 ```
+**Seen in simulation:** off below 3 % demand. An external fault stops the wheel until `xQuit`. The pressure monitor gives `xWarning` after 10 s and the wheel keeps turning.
+
+**Watch:** Show `xWarning` and `xError` separately. `xDifferentialPressureMonitor` is TRUE when clean.
 
 ### FbCollectiveMalfunction
 WagoAppBuildingHVAC. Collects the faults of the plant: horn, lamp and stop.
@@ -194,7 +238,9 @@ VAR fbFaults : WagoAppBuildingHVAC.FbCollectiveMalfunction; END_VAR
 fbFaults(xEnableSystem := xRun, xErrorFanSupplyAir := xFanFault, xFrostAlarmAir := xFrostAir, xFrostAlarmWater := xFrost,
     xFireAlarm := xFire, xQuit := xQuit, xHorn => xHorn, xSignalLamp => xLamp, xSystemError => xFault);
 ```
-**Watch:** `xStartupError` and the damper faults have their own inputs: connect those you have.
+**Seen in simulation:** a fault, even short, stays until `xQuit`. `xQuit` during the fault stops the horn only; the system fault goes with an `xQuit` after the fault is gone. The lamp blinks, about 1 s on, 1 s off. Looped with `FbStartStop` as in these cards: one stop, no pumping.
+
+**Watch:** All fault inputs are TRUE on fault, `xMains` and `xEmergencyOff` too: invert healthy contacts. `xStartupError` and the damper faults have their own inputs.
 
 ### FbCascadeController
 WagoAppBuildingHVAC. Room (or exhaust) controller that gives the supply setpoint.
@@ -203,6 +249,8 @@ VAR fbCascade : WagoAppBuildingHVAC.FbCascadeController; typCascade : WagoAppBui
 fbCascade(xEnable := xRun, rReferenceValue := rRoomSet, rActualValue := rRoom, typConfigParameters := typCascade,
     rReferenceValueSlaveController => rSupplySet);
 ```
+**Seen in simulation:** setpoint 22 °C, room 21 °C gave 24.5 °C, then a slow integral. Limits 18 and 28 °C: setpoint -4 and +6. After a stay at one limit, a sudden return of the room to the setpoint sent the output to the other limit.
+
 **Watch:** Limits of the supply temperature are in the configuration.
 
 ### FbMinFreshAir
@@ -211,6 +259,8 @@ WagoAppBuildingHVAC. Minimum fresh air share by outside temperature.
 VAR fbFresh : WagoAppBuildingHVAC.FbMinFreshAir; typFresh : WagoAppBuildingHVAC.typConfigMinFreshAir; END_VAR
 fbFresh(rOutsideTemperature := rOutside, typConfigParameters := typFresh, rY_MinFreshAir => rFreshMin);
 ```
+**Seen in simulation:** 30 % between the two limits, 15 % outside.
+
 **Watch:** A comfort and hygiene minimum set by the designer comes first.
 
 ### FbSummerNightVentilation
@@ -220,7 +270,9 @@ VAR fbNight : WagoAppBuildingHVAC.FbSummerNightVentilation; typNight : WagoAppBu
 fbNight(xEnable := TRUE, xEnableSystem := xRun, xSystemOk := xOk, rReferenceValueRoom := rRoomSet, rRoomTemperature := rRoom,
     rOutsideTemperature := rOutside, typConfigParameters := typNight, xNightVentilation => xNight);
 ```
-**Watch:** Needs `xEnableSystem` and `xSystemOk` from the plant.
+**Seen in simulation:** runs only while `xEnableSystem` is FALSE and `xSystemOk` TRUE, room warm and outside cooler.
+
+**Watch:** It is meant for a stopped plant: it goes off when the plant starts. Test the dampers and the fan with it too.
 
 ### FbEnthalpy
 WagoAppBuildingHVAC. Water content, dew point and enthalpy from temperature and humidity.
@@ -228,6 +280,8 @@ WagoAppBuildingHVAC. Water content, dew point and enthalpy from temperature and 
 VAR fbEnthalpy : WagoAppBuildingHVAC.FbEnthalpy; END_VAR
 fbEnthalpy(rTemperature := rTemp, rRelativeHumidity := rRh, rDewpointTemperature => rDew);
 ```
+**Seen in simulation:** 20 °C, 50 %: 7.2 g/kg, dew point 9.2 °C, 38.4 kJ/kg, as in the usual tables.
+
 **Watch:** Pressure is 1013 by default: adapt it to the altitude.
 
 ### FbHumidifier
@@ -237,8 +291,9 @@ VAR fbHumid : WagoAppBuildingHVAC.FbHumidifier; END_VAR
 fbHumid(xEnable := xRun, rY := rYHum, xHumidistat := TRUE, xQuit := xQuit, dwOperatingMinutes := dwHumMin,
     xHumidifying => xHum, rY_Humidifying => rYHumOut);
 ```
-**Watch:** The humidistat is a safety limit: TRUE means healthy.
+**Seen in simulation:** humidistat or external fault stops it at once, until `xQuit`.
 
+**Watch:** The humidistat is a safety limit: TRUE means healthy.
 
 ## Heating, cooling, hot water
 
@@ -246,11 +301,14 @@ fbHumid(xEnable := xRun, rY := rYHum, xHumidistat := TRUE, xQuit := xQuit, dwOpe
 WagoAppBuildingHVAC. Start, stop and comfort mode of a heating circuit, with heating season and start optimization.
 ```
 VAR fbCircuit : WagoAppBuildingHVAC.FbStartStopHeatingCircuit; typCircuit : WagoAppBuildingHVAC.typConfigStartStopHeatingCircuit; typOptim : WagoAppBuildingHVAC.typConfigStartStopOptimization; END_VAR
-fbCircuit(xAuto := xAuto, xManual := xManual, xSwitchOnComfortMode := xComfort, rRoomTemperature := rRoom,
+fbCircuit(xAuto := xAuto, xManual := xManual, xSwitchOnComfortMode := xComfort,
+    iTimeBeforeOperation := fbSched.iTimeBeforeOperation, rRoomTemperature := rRoom,
     rDampedOutsideTemperature := rDamped, rAveragedOutsideTemperature := rMean, typConfigParameters := typCircuit,
     typConfigStartStopOptimization := typOptim, xEnableSystem => xRun, xComfortMode => xComfortOn, xHeatingPeriod => xSeason);
 ```
-**Watch:** Two temperatures are expected: damped and averaged outside. See the two cards below.
+**Seen in simulation:** a warm outside switches the circuit off (`xHeatingPeriod`). Below 13 °C in the room, support mode heats up to 15 °C. In economy mode the circuit stays enabled outside comfort hours. Start optimization worked with 10 min left before use.
+
+**Watch:** Without `iTimeBeforeOperation` there is no start optimization: take it from `FbScheduler`. Two outside temperatures are expected, damped and averaged. See the two cards below.
 
 ### FbCalculatedSupplyTemperature
 WagoAppBuildingHVAC. Supply setpoint from the heating curve, with comfort and reduced modes and a ramp.
@@ -259,6 +317,8 @@ VAR fbSupply : WagoAppBuildingHVAC.FbCalculatedSupplyTemperature; typSupply : Wa
 fbSupply(xEnable := xRun, xComfortMode := xComfortOn, rOutsideTemperature := rDamped, rSupplyTemperature := rSupply,
     typConfigParameters := typSupply, rReferenceSupplyTemperature => rSupplySet);
 ```
+**Seen in simulation:** default curve, comfort: 71.6, 58.0 and 42.6 °C for -10, 0 and +10 °C outside, 30 °C at +20. Economy at 0 °C: 46 °C. `rStepRangeRamp` is in K per **minute**: with the default of 1, the way from 30 to 71 °C takes 41 min. Disabled, the setpoint is 0.
+
 **Watch:** `FbHeatingCharacteristics` is the simple curve alone.
 
 ### FbDampedTemperature
@@ -275,7 +335,9 @@ WagoAppBuildingHVAC. Mean outside temperature over several days, for the season 
 VAR fbAverage : WagoAppBuildingHVAC.FbAveragedOutsideTemperature; END_VAR
 fbAverage(rOutsideTemperature := rOutside, dtActualTime := dtNow, bNumberOfDays := 3, rAveragedOutsideTemperature := rMeanKeep);
 ```
-**Watch:** The in-out value should be RETAIN, otherwise the mean starts again after a restart.
+**Seen in simulation:** values at 7, 14 and 19 h, the last one counted twice. The mean stays at 0 until 19 h of the first day.
+
+**Watch:** The in-out value should be RETAIN. Until `xValid` the 0 °C means winter to the heating blocks: use the outside temperature instead.
 
 ### FbCoolingCharacteristics
 WagoAppBuildingHVAC. Cooling curve: supply setpoint from outside temperature.
@@ -283,6 +345,8 @@ WagoAppBuildingHVAC. Cooling curve: supply setpoint from outside temperature.
 VAR fbCool : WagoAppBuildingHVAC.FbCoolingCharacteristics; typCool : WagoAppBuildingHVAC.typConfigCoolingCharacteristics; END_VAR
 fbCool(rOutsideTemperature := rDamped, typConfigParameters := typCool, rReferenceSupplyTemperature => rColdSet);
 ```
+**Seen in simulation:** 19 °C up to 20 °C outside, then a straight line down to 9 °C at 40 °C.
+
 **Watch:** Add a dew point limit for cooling ceilings.
 
 ### FbDHWController
@@ -292,23 +356,33 @@ VAR fbDhw : WagoAppBuildingHVAC.FbDHWController; typDhw : WagoAppBuildingHVAC.ty
 fbDhw(rReferenceDHWTemperature := rDhwSet, rUpperStorageTankTemperature := rTop, rLowerStorageTankTemperature := rBottom,
     rSupplyTemperature := rSupply, typConfigParameters := typDhw, xQuit := xQuit, xChargingPump => xCharge, rValvePosition => rValve);
 ```
-**Watch:** For legionella add `FbAntiLegionella`. The scald protection is not in this block.
+**Seen in simulation:** charging starts when the **upper** sensor is below setpoint - 5 K, and stops when the **lower** one reaches the setpoint. A cold bottom alone does not start it. Priority from setpoint - 20 K. Forced charge below 5 °C. The supply alarm did not come: 40 s at 30 °C against 65 °C, limit 3 s.
+
+**Watch:** Do not count on `xSupplyTemperatureAlarm` without testing it. For legionella add `FbAntiLegionella`. The scald protection is not in this block.
 
 ### FbValveAndPump
 WagoAppBuildingHVAC. Mixing valve and circuit pump together, with anti-seize run.
 ```
 VAR fbValvePump : WagoAppBuildingHVAC.FbValveAndPump; typValvePump : WagoAppBuildingHVAC.typConfigValveAndPump; END_VAR
 fbValvePump(xEnablePump := xRun, rValvePosition := rValve, rOutsideTemperature := rOutside, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
-    typConfigParameters := typValvePump, xQuit := xQuit, dwOperatingMinutes := dwPumpMin, xPump => xPump, rY_Valve => rYValve);
+    typConfigParameters := typValvePump, xQuit := xQuit, dwOperatingMinutes := dwPumpMin, xPump => xPump, rY_Valve => rYValve,
+    xErrorPump => xPumpFault);
 ```
+**Seen in simulation:** **the pump ran as long as the valve was above 3 %, even with `xEnablePump` FALSE.** Motor fault stops it until `xQuit`; the valve keeps its position.
+
+**Watch:** For enable AND valve, set `xEnablePumpViaEnableAndValve := TRUE`. It then ran only with both. Set `rValvePosition` to 0 when the circuit is off. `xPumpWinter` (pump on in frost) is FALSE by default.
 
 ### FbPumpFC
 WagoAppBuildingHVAC. Pump on a frequency converter.
 ```
 VAR fbPumpFc : WagoAppBuildingHVAC.FbPumpFC; typPumpFc : WagoAppBuildingHVAC.typConfigPumpFC; END_VAR
 fbPumpFc(xEnablePump := xRun, rSpeedPump := rSpeed, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
-    typConfigParameters := typPumpFc, xQuit := xQuit, dwOperatingMinutes := dwFcMin, xFC => xFcOn, rY_Pump => rYPump);
+    xErrorFC := xFcFault, typConfigParameters := typPumpFc, xQuit := xQuit, dwOperatingMinutes := dwFcMin, xFC => xFcOn,
+    xBypass => xPumpBypass, rY_Pump => rYPump, xErrorPump => xPumpFault);
 ```
+**Seen in simulation:** off after `tOffDelay`. On `xErrorFC`, bypass after `tBypassDelay`, and return without acknowledgement. **`xErrorPump` stays FALSE.** Motor protection stays until `xQuit`.
+
+**Watch:** Make your own alarm from `xErrorFC`. Without a bypass contactor the pump just stops, with no fault shown.
 
 ### FbModulatingBoiler
 WagoAppBuildingHVAC. Modulating boiler: burner enable, load, boiler pump and return temperature hold.
@@ -318,6 +392,8 @@ fbBoiler(xAuto := xAuto, xManual := xManual, xSwitchOnBoiler := xB1, xSafetyChai
     rActualBoilerTemperature := rBoiler, rActualReturnTemperature := rReturn, typConfigParameters := typBoiler, xQuit := xQuit,
     dwOperatingMinutes := dwBoilerMin, xEnableBurner => xBurner, rY_Burner => rYBurner, xBoilerPump => xBoilerPump, typStatusBoiler => typState1);
 ```
+**Seen in simulation:** burner on with the request, off above 90 °C and back by itself, off on an open safety chain and locked. `rY_Valve` moved with the return temperature. In up to 70 s the block stayed in `Startup behaviour` with `rY_Burner` at 0, water at 58 or 70 °C: the modulation was not seen.
+
 **Watch:** Burner safety chain and limit thermostats stay in hardware.
 
 ### Fb2BoilerStrategy
@@ -328,6 +404,8 @@ fbTwoBoilers(bLeadBoiler := 1, rReferenceSystemSupplyTemperature := rSupplySet, 
     typConfigParameters := typTwoBoilers, typStatusBoiler1 := typState1, typStatusBoiler2 := typState2,
     xSwitchOnBoiler1 => xB1, xSwitchOnBoiler2 => xB2, rReferenceTemperatureBoiler => rBoilerSet);
 ```
+**Seen in simulation:** boiler setpoint = system setpoint + 3 K. The second boiler came after the delay with the first at its maximum. Above 85 °C both went off. With a fault on the lead boiler the other one took over at once.
+
 **Watch:** Connect the status structures from the boiler blocks.
 
 ### FbLimitController
@@ -336,6 +414,9 @@ WagoAppBuildingHVAC. Limiting controller, for example a minimum supply temperatu
 VAR fbLimit : WagoAppBuildingHVAC.FbLimitController; typLimit : WagoAppBuildingHVAC.typConfigLimitController; END_VAR
 fbLimit(rReferenceValue := rTarget, rActualValue := rSupply, typConfigParameters := typLimit, rY => rYLimit);
 ```
+**Seen in simulation:** minimum limit: 0 % when fine, rises when the value is too low. Two kelvins too low gave 5 %, then only 0.06 % per second. Maximum limit: 100 % when fine, falls when the value is too high.
+
+**Watch:** Combine it with the main controller by `MAX` for a minimum, by `MIN` with `xLimitMaxValue := TRUE` for a maximum. For frost, raise `rKp`: the default is slow.
 
 ### FbRamp
 WagoAppBuildingHVAC. Ramp on a setpoint.
@@ -343,7 +424,9 @@ WagoAppBuildingHVAC. Ramp on a setpoint.
 VAR fbRamp : WagoAppBuildingHVAC.FbRamp; typRamp : WagoAppBuildingHVAC.typConfigRamp; END_VAR
 fbRamp(rInput := rTarget, typConfigParameters := typRamp, rOutput => rRamped);
 ```
-**Watch:** `xEnable` is TRUE by default.
+**Seen in simulation:** 2 per second as set, smooth. The first cycle after a start, and `xEnable` FALSE, give the input **without ramp**.
+
+**Watch:** For a ramp at start-up, begin with the present value on the input. `tTimeBase` is 1 min by default.
 
 ### FbMinMidMax
 WagoAppBuildingHVAC. Minimum, mean and maximum of up to six values.
@@ -351,6 +434,8 @@ WagoAppBuildingHVAC. Minimum, mean and maximum of up to six values.
 VAR fbMinMax : WagoAppBuildingHVAC.FbMinMidMax; END_VAR
 fbMinMax(bNumber := 3, rValue_1 := rT1, rValue_2 := rT2, rValue_3 := rT3, rMinValue => rLow, rAverageValue => rMid, rMaxValue => rHigh);
 ```
+**Seen in simulation:** inputs above `bNumber` are ignored, wrong values included.
+
 **Watch:** Set `bNumber`, or the unused zeros count.
 
 ### FbPIDSingleRoomController
@@ -360,8 +445,9 @@ VAR fbRoom : WagoAppBuildingHVAC.FbPIDSingleRoomController; typRoom : WagoAppBui
 fbRoom(rRoomTemperature := rRoom, xComfortStandby := xComfortOn, xNightMode := xNight, xWindowContact := xWindow,
     rReferenceComfort := 21.0, typConfigParameters := typRoom, rY_Heating => rYHeat, rY_Cooling => rYCool);
 ```
-**Watch:** Outputs in percent and in 0..32767.
+**Seen in simulation:** `rReferenceComfort` is the heating setpoint; cooling is `rDeadZone` above, 21 and 23 °C. Standby 19 and 25, night 17 and 27, window open 7 and 35. No output in the first 5 s. A room already cold at start gets the integral only: 1.3 % more every 5 s.
 
+**Watch:** Outputs in percent and in 0..32767. The window contact still heats below 7 °C: that is the frost protection.
 
 ### FbAverageMovingFilter
 WagoAppControlSuite. Moving average, one sample for each call. **Not reliable in version 1.0.2.2.**
@@ -631,6 +717,8 @@ WagoAppJSON. Fills a JSON text: each `#Parameter` of the frame takes the next va
 VAR fbJson : WagoAppJSON.Fb_JSON_Writer_01; sFrame : STRING(WagoAppJSON.JSON_MAX_STRING) := '{"temp": #Parameter, "unit": "#Parameter"}'; sJson : STRING(WagoAppJSON.JSON_MAX_STRING); END_VAR
 fbJson(sJSON_BaseFrame := sFrame, aParameterValues := asValue, xTrigger := xJson, sOutput := sJson);
 ```
+**Seen in simulation:** exact text, ready one cycle after `xTrigger`.
+
 **Watch:** The array is passed directly, without `ADR`, and holds texts.
 
 ### FbCheckFileExists
@@ -696,7 +784,9 @@ WagoAppScheduler. Public holidays, movable ones included.
 VAR fbHoliday : WagoAppScheduler.FbPublicHoliday; typHoliday : WagoAppScheduler.typPublicHoliday; END_VAR
 fbHoliday(dtActualDateTime := dtNow, typConfigParameters := typHoliday, xHoliday => xHoliday);
 ```
-**Watch:** Choose the holidays in the structure. The list is not the French one by default.
+**Seen in simulation:** movable dates right for 2026 and 2027. A date in `aCustomPublicHoliday` comes back every year. All switches are FALSE at first. With the French list below, a run through 2026 gave exactly the 11 days.
+
+**Watch:** For France set `xNewYear`, `xEasterMonday`, `xLabourDay`, `xAscensionDay`, `xWhitMonday`, `xAssumptionOfMary`, `xAllSaintsDay` and `xChristmasDay`, and add 8 May, 14 July and 11 November to `aCustomPublicHoliday`, with `xActivate`.
 
 ### FbScheduler
 WagoAppScheduler. Complete schedule: weekly, special periods, holidays, party mode, manual.
@@ -704,7 +794,7 @@ WagoAppScheduler. Complete schedule: weekly, special periods, holidays, party mo
 VAR fbSched : WagoAppScheduler.FbScheduler; fbHoliday : WagoAppScheduler.FbPublicHoliday; typSched : WagoAppScheduler.typScheduler; END_VAR
 fbSched(dtActualDateTime := dtNow, oPublicHoliday := fbHoliday, typConfigParameters := typSched, xSwitch => xOccupied, rSwitchValue => rValue);
 ```
-**Watch:** `oPublicHoliday` takes the instance of `FbPublicHoliday`. **Seen in simulation:** a special period with `xYearly`, 1 July to 31 August, weekends only, never switched on. For a season, use `FbScheduleWeekly` and test the month with `WagoAppTime.FuMonth(datDate := DT_TO_DATE(dtNow))`.
+**Watch:** `oPublicHoliday` takes the instance of `FbPublicHoliday`. **Seen in simulation:** a special period with `xYearly`, 1 July to 31 August, weekends only, never switched on. For a season, use `FbScheduleWeekly` and test the month with `WagoAppTime.FuMonth(datDate := DT_TO_DATE(dtNow))`. The weekly part worked: a night period, 22:00 to 06:00, needs only the day it starts. Still on at exactly the off time, 18:00:00. Holiday before weekly, party mode before both. `iTimeBeforeOperation` counts the minutes to the next start, and is negative during use.
 
 
 ### Fb_DB_ReadWrite
@@ -768,6 +858,8 @@ fbPermut(xEnable := xOn, xErrorP1 := xFault1, xErrorP2 := xFault2, xForcingP1 :=
     xResetOpTimes := xClear, xResetGlobalTimes := xClearAll, tPermutTime := tSwap, tOperatingTime_P1 := tRun1, tOperatingTime_P2 := tRun2,
     tGlobalOperatingTime_P1 := tTotal1, tGlobalOperatingTime_P2 := tTotal2, xOutP1 => xOut1, xOutP2 => xOut2);
 ```
+**Seen in simulation:** starts pump 1. Changes over in one cycle, never both on. Real period about 0.5 s over `tPermutTime`. A faulty pump is replaced at once.
+
 **Watch:** Nearly all pins are in-out: constants are refused, `TRUE` included. To read every line, see `examples/FB_TwoPumps.st`.
 
 ### FbCommandOpenVPN
@@ -840,6 +932,7 @@ WagoAppMath_FR. Blinker with separate on and off times.
 VAR fbFlash : WagoAppMath_FR.FbBlink; END_VAR
 fbFlash(tTimeOn := T#500MS, tTimeOff := T#500MS, xOutput => xFlash);
 ```
+**Seen in simulation:** starts with the on time.
 
 ### FbIntruderDetection
 WagoAppIntruderDetection_FR. Contact with end-of-line resistors: open, closed, wire break, short circuit.

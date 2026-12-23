@@ -26,7 +26,7 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>130</h3>fiches de blocs,<br>appel compilé</td>
+<td align="center" width="200"><h3>130</h3>fiches de blocs,<br>73 testées en simulation</td>
 <td align="center" width="200"><h3>121</h3>bibliothèques indexées,<br>dont 42 WAGO France</td>
 <td align="center" width="200"><h3>4</h3>applications complètes,<br>avec visualisation</td>
 <td align="center" width="200"><h3>10</h3>exemples ST<br>simulés</td>
@@ -215,6 +215,8 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 | Réseau, fichiers, système | 18 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_Writer_01` `FbDatalogger` `FbMySql_Execute` `Fb_DB_ReadWrite` |
 | WAGO France | 16 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbHttpsGet` `FbNTPconfig` |
 
+73 fiches indiquent aussi ce que le bloc a fait en simulation : par exemple un ventilateur qui passe en bypass sans signaler son défaut, ou un capteur de vent figé qui ne donne pas d'alarme. Les 57 autres ont besoin d'un module, d'un bus, d'un serveur ou de fichiers : leur appel est seulement compilé. `FbCalculateSunPosition` et `FbCalculateSunriseSunset` donnent des valeurs fausses en simulation : à contrôler sur l'automate.
+
 Fiches : [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). Tous les noms de blocs : [`library-index.md`](skills/codesys-wago/references/library-index.md).
 
 ## Compatibilité
@@ -241,7 +243,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`SKILL.md`](skills/codesys-wago/SKILL.md) | Point d'entrée, règles de travail, routage vers les références |
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Table besoin → bibliothèque → bloc |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 fiches : entrées et sorties, appel compilé, comportement observé, pièges |
-| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 fiches : appel compilé, pièges |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 fiches : appel compilé, comportement observé pour 50 d'entre elles, pièges |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 bibliothèques (1873 blocs et fonctions) et 42 bibliothèques WAGO France, bloc d'entrée de chacune |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 bibliothèques × 3 automates, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Mémoire, RETAIN, E/S, particularités par automate |

@@ -26,7 +26,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>130</h3>block cards,<br>compiled call</td>
+<td align="center" width="200"><h3>130</h3>block cards,<br>73 run in simulation</td>
 <td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
 <td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
 <td align="center" width="200"><h3>10</h3>ST examples,<br>simulated</td>
@@ -215,6 +215,8 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 | Network, files, system | 18 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_Writer_01` `FbDatalogger` `FbMySql_Execute` `Fb_DB_ReadWrite` |
 | WAGO France | 16 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbHttpsGet` `FbNTPconfig` |
 
+73 cards also say what the block did in simulation, such as a fan that goes to bypass without raising its fault, or a frozen wind sensor that gives no alarm. The other 57 need a module, a bus, a server or files: their call is compiled only. `FbCalculateSunPosition` and `FbCalculateSunriseSunset` give wrong values in simulation: check them on the controller.
+
 Cards: [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). All block names: [`library-index.md`](skills/codesys-wago/references/library-index.md).
 
 ## Compatibility
@@ -241,7 +243,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`SKILL.md`](skills/codesys-wago/SKILL.md) | Entry point, working rules, routing to the references |
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Need → library → block table |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 cards: pins, compiled call, observed behaviour, pitfalls |
-| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 cards: compiled call, pitfalls |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 cards: compiled call, observed behaviour for 50 of them, pitfalls |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 libraries (1873 blocks and functions) and 42 WAGO France libraries, entry block of each |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 libraries × 3 controllers, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Memory, RETAIN, I/O, specifics of each controller |
