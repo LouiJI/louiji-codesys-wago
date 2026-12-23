@@ -148,7 +148,7 @@ fbFan2(xEnableSystem := xRun, xEnableFan := xReq, xSpeedLevel1 := NOT xHigh, xSp
     xMotorProtection := xMotorOk, typConfigParameters := typFan, xQuit := xQuit, dwOperatingMinutes := dwFanMin,
     xLevel1 => xK1, xLevel2 => xK2, xErrorFan => xFanFault);
 ```
-**Seen in simulation:** 1 to 2 at once, 2 to 1 after `tSwitchOverTime` with both off. Motor protection and belt faults stop the fan and stay until `xQuit`. The belt fault comes after `tPressureVariation`.
+**Seen in simulation:** 1 to 2 once `tStartUpPeriod` is over, 2 to 1 after `tSwitchOverTime` with both off. Motor protection and belt faults stop the fan and stay until `xQuit`. The belt fault comes after `tPressureVariation`.
 
 **Watch:** `xRepairSwitch` and `xMotorProtection` are healthy at TRUE.
 

@@ -1,6 +1,6 @@
 # From need to WAGO library
 
-Block names were seen in the library documentation or in an installed library. 130 blocks have a card with a compiled call: `grep -n "^### " references/blocks*.md`. For the others, confirm the pins as described in `SKILL.md` before writing code. The 79 WAGO libraries and the 42 of WAGO France are listed with their block names in `library-index.md`. "BC100: no" means that the block tested did not compile there: see compatibility.md.
+Block names were seen in the library documentation or in an installed library. 240 blocks have a card with a compiled call: `grep -n "^### " references/blocks*.md`. For the others, confirm the pins as described in `SKILL.md` before writing code. The 79 WAGO libraries and the 42 of WAGO France are listed with their block names in `library-index.md`. "BC100: no" means that the block tested did not compile there: see compatibility.md.
 
 ## Complete applications
 
@@ -20,6 +20,11 @@ Block names were seen in the library documentation or in an installed library. 1
 | Stairwell light | WagoAppBuilding | `FbMacroStairwellLightControl` | See `examples/PRG_StairLight.st` |
 | Constant light | WagoAppBuilding | `FbMacroConstantLightControl` | |
 | Presence | WagoAppBuilding | `FbPresenceSensor` | |
+| On/off light by daylight and presence | WagoAppBuilding | `FbMacroDaylightDependentLighting` | Calibrate `rGain` |
+| Movable walls, 2, 3 or more rooms | WagoAppBuilding | `FbLightControl_02_Segments`, `FbSunshadeControl_02_Segments` | TRUE: wall closed |
+| Shades that help heating or cooling, dusk | WagoAppBuilding | `FbSunshadeCoolingSupport`, `FbSunshadeHeatingSupport`, `FbSunshadeAutomaticTwilightControl` | Merge with `FuMUX_3_Sunshade` |
+| Vehicle barrier, airlock with two barriers | own code | `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st` | No WAGO block for it. Safety edge and force limit stay in the barrier |
+| RGB, white temperature | WagoAppColorConverter | `FbColorFader`, `FuTEMP_to_RGB` | |
 | Blinds and shutters with slats, priorities, manual override | WagoAppBuilding | `FbSunshadeActuator` | `typSunshadePosition` is an in-out: declare a variable and pass it |
 | Simple two-relay shutter with a position | own code | `examples/FB_Shutter.st` | When you want readable, small logic |
 | Weather protection, sun position, sunrise | WagoAppBuilding | `FbAdvanceWeatherProtection`, `FbCalculateSunPosition`, `FbCalculateSunriseSunset` | Both sun blocks gave wrong values in simulation: see their cards |
@@ -36,6 +41,10 @@ Block names were seen in the library documentation or in an installed library. 1
 | Start/stop optimization | WagoAppBuildingHVAC | `FbStartStopHeatingCircuit`, `FbStartStopOptimization` |
 | Pumps, fans, dampers | WagoAppBuildingHVAC | `FbPump`, `FbPumpFC`, `FbFan_1Level`, `FbFan_FC`, `Fb2PointDamper`, `FbContinuousDamper` |
 | Three-point valve, PWM | WagoAppBuildingHVAC | `FbAnalog3Point`, `FbPWM` |
+| Air handling in sequence: cooling, recovery, heating | WagoAppBuildingHVAC | `FbSequenceController` and the `FbSequence...` blocks |
+| Variable air volume box | WagoAppBuildingHVAC | `FbVolumeFlowRegulator` |
+| Several pumps, chillers or boilers with standby | WagoAppBuildingHVAC | `FbRedundancyUnits` |
+| Filter and limits on a sensor | WagoAppBuildingHVAC | `FbLowPassFilterTemp`, `FbLowPassFilterAI`, `FbLowPassFilterBus` |
 | Frost protection | WagoAppBuildingHVAC | `FbAntifreezeAir`, `FbAntifreezeWater` |
 | Hot water, legionella | WagoAppBuildingHVAC | `FbDHWController`, `FbAntiLegionella` |
 | Boilers | WagoAppBuildingHVAC | `Fb2LevelBoiler`, `FbModulatingBoiler`, `Fb2BoilerStrategy` |

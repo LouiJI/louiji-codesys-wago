@@ -5,7 +5,7 @@
 <a href="README.fr.md"><img src="assets/img/lang-fr-on.svg" alt="Français"></a>
 </p>
 
-<p align="center"><b>Skill pour agents IA : choix des blocs WAGO, code ST, compilation et simulation CODESYS V3.5</b></p>
+<p align="center"><b>GTB et automatisme du bâtiment sur WAGO : éclairage, stores, CVC, accès, énergie<br>Skill pour agents IA : choix des blocs, code ST, compilation et simulation CODESYS V3.5</b></p>
 
 <p align="center">
 <img src="assets/img/b-codesys.svg" alt="CODESYS V3.5">
@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="assets/img/b-lic-fr.svg" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><a href="#résultat">Résultat</a> · <a href="#démarrage">Démarrage</a> · <a href="#applications">Applications</a> · <a href="#exemples">Exemples</a> · <a href="#fiches-de-blocs">Fiches</a> · <a href="#compatibilité">Compatibilité</a> · <a href="#référence">Référence</a></p>
+<p align="center"><a href="#résultat">Résultat</a> · <a href="#démarrage">Démarrage</a> · <a href="#bâtiment">Bâtiment</a> · <a href="#applications">Applications</a> · <a href="#exemples">Exemples</a> · <a href="#fiches-de-blocs">Fiches</a> · <a href="#compatibilité">Compatibilité</a> · <a href="#référence">Référence</a></p>
 
 Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc WAGO, écrit le code ST et vérifie la compatibilité avec l'automate.
 
@@ -26,10 +26,10 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>130</h3>fiches de blocs,<br>73 testées en simulation</td>
+<td align="center" width="200"><h3>240</h3>fiches de blocs,<br>183 testées en simulation</td>
 <td align="center" width="200"><h3>121</h3>bibliothèques indexées,<br>dont 42 WAGO France</td>
 <td align="center" width="200"><h3>4</h3>applications complètes,<br>avec visualisation</td>
-<td align="center" width="200"><h3>10</h3>exemples ST<br>simulés</td>
+<td align="center" width="200"><h3>12</h3>exemples ST<br>simulés</td>
 </tr>
 </table>
 
@@ -61,7 +61,7 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 | Choix du bloc, code ST, diagnostic | ✅ | ✅ | ✅ |
 | Compatibilité BC100, CC100, PFC200 | ✅ | ✅ | ✅ |
 | Conseils de visualisation et de cybersécurité | ✅ | ✅ | ✅ |
-| Interface exacte des blocs installés | 130 fiches | ✅ | ✅ |
+| Interface exacte des blocs installés | 240 fiches | ✅ | ✅ |
 | Compilation et correction des erreurs | ❌ | ❌ | ✅ |
 | Tests en simulation | ❌ | ❌ | ✅ |
 | Génération des visualisations | ❌ | ❌ | ✅ |
@@ -130,6 +130,8 @@ Emplacement du fichier et autres clients MCP : [documentation du pont](https://g
 **4. Demander**
 
 ```text
+CTA double flux, batterie chaude et froide, roue, 2 ventilateurs sur variateur, antigel. FB, tests, puis simuler.
+Sas véhicules à deux barrières : badge, boucles au sol, photocellules, ouverture sur alarme feu.
 PFC200, 2 pompes, permutation toutes les 24 h, secours sur défaut. Écrire le FB et les tests, puis simuler.
 BC100, compteur Modbus TCP, FC3, 10 registres, publication MQTT. Donner les blocs et le code.
 C32 sur l'entrée aData de FbPublishMQTT_2 : cause et correction.
@@ -142,6 +144,19 @@ besoin ─> bloc ─> ST ─> compilation ─> simulation ─> code + preuve
 ```
 
 L'agent vérifie l'interface des blocs ou liste les entrées et sorties à contrôler, annonce le niveau de preuve (compilé, simulé, banc, site) et n'agit pas sur un automate réel sans demande explicite.
+
+## Bâtiment
+
+| Lot | Fonctions couvertes par les fiches | Code ST testé |
+| --- | --- | --- |
+| **Éclairage** | Bouton-poussoir, gradation, éclairement constant, présence, lumière du jour, scènes, cloisons mobiles, cage d'escalier, RGB, DALI | `FB_LightZone`, `PRG_StairLight` |
+| **Stores** | Priorités, lamelles, vent par façade, gel, crépuscule, aide au chauffage et au froid, SMI | `FB_Shutter` |
+| **CTA** | Séquence froid / récupération / chaud, ventilateurs 1 à 3 vitesses et variateur, VAV, registres, récupération à plaques, à roue et glycol, antigel, filtres, rafraîchissement nocturne | `FB_AirHandling` |
+| **Chauffage, froid** | Loi d'eau, cascade de 2 chaudières, ECS, légionelles, circuits mélangés, optimisation de relance, consigne d'eau glacée | `FB_BoilerRoom`, `FB_HeatingCircuit` |
+| **Pompes, redondance** | Permutation, secours sur défaut, heures de marche, dégommage | `FB_TwoPumps` |
+| **Accès** | Barrière véhicules, sas à deux barrières interverrouillées | `FB_Barrier`, `FB_BarrierAirlock` |
+| **Énergie** | Modbus, M-Bus, 750-494 / 495, Linky, cumuls jour et mois, MQTT | `FB_EnergyLog` |
+| **Programmes horaires** | Hebdomadaire, périodes spéciales, jours fériés français, heure d'été | Fiches |
 
 ## Applications
 
@@ -174,6 +189,33 @@ Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/
 | [`FB_Alarm`](skills/codesys-wago/examples/FB_Alarm.st) | Temporisation, acquittement, retour à la normale (6 cas) | [png](assets/screens/alarm.png) |
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Droits d'accès, limites, variation maximale, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication établie, perdue, rétablie | [png](assets/screens/watchdog.png) |
+| [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Course, obstacle, bras bloqué, protection moteur, fins de course incohérents, ouverture d'urgence | |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, feu, barrière forcée, reprise après coupure | |
+
+**Grafcet du sas à barrières.** Une barrière ne s'ouvre que si le fin de course fermé de l'autre est à TRUE, quelle que soit l'étape. `xEmergencyOpen` ouvre les deux.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    s0: 0 repos
+    s10: 10 entrée ouverte
+    s15: 15 entrée se ferme, vide
+    s20: 20 entrée se ferme
+    s30: 30 attente accord
+    s40: 40 sortie ouverte
+    s50: 50 sortie se ferme
+    [*] --> s0
+    s0 --> s10: demande A ou B
+    s0 --> s30: véhicule dedans
+    s10 --> s20: dedans, boucle libre
+    s10 --> s15: personne, tWait
+    s15 --> s0: fin de course fermé
+    s15 --> s20: véhicule dedans
+    s20 --> s30: fin de course fermé
+    s30 --> s40: xExitOk
+    s40 --> s50: parti depuis 1 s
+    s50 --> s0: fin de course fermé
+```
 
 Vérifiés en simulation, sans fonction de sécurité machine. Visualisations : [reconstruction](skills/codesys-wago/examples/demo/README.md).
 
@@ -208,16 +250,32 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Domaine | Fiches | Exemples |
 | --- | :-: | --- |
-| Éclairage, stores, météo | 18 | `FbLatchingRelay` `FbDimDoubleButton` `FbMacroConstantLightControl` `FbSunshadeActuator` `FbWindAlarm` `FbCalculateSunriseSunset` |
-| CVC | 39 | `FbHeatingCharacteristics` `FbPIDController` `FbPump` `FbFan_2Level` `FbModulatingBoiler` `FbDHWController` `FbPlateHeatExchanger` |
-| Signaux, compteurs, programmes horaires | 7 | `Fu2Point` `FbHysteresis` `FbImpulseCounter` `FbOperatingHours_01` `FbScheduleWeekly` |
-| Bus, capteurs, énergie | 32 | `FbMbMasterTcp` `FbDaliMaster` `FbDPT_Bool_pro` `FbMBusHeat` `FbSMI_Move_Pos` `FbEnoceanF60201_RockerSwitch_2_Rocker` `FbGENIbusMagna3_Pump` `FbAC_Compact_495` |
-| Réseau, fichiers, système | 18 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_Writer_01` `FbDatalogger` `FbMySql_Execute` `Fb_DB_ReadWrite` |
-| WAGO France | 16 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbHttpsGet` `FbNTPconfig` |
+| Éclairage, stores, météo | 35 | `FbLatchingRelay` `FbDimDoubleButton` `FbMacroConstantLightControl` `FbLightControl_02_Segments` `FbSunshadeActuator` `FbWindAlarm` |
+| CVC | 62 | `FbSequenceController` `FbPIDController` `FbFan_FC` `FbVolumeFlowRegulator` `FbRotaryHeatExchanger` `FbHeatingCharacteristics` `FbDHWController` `FbModulatingBoiler` `FbRedundancyUnits` |
+| Valeurs analogiques, régulation, signaux de test | 41 | `Fu4Point` `FbLowPassFilterAI` `Fb_PID_01` `Fb_PWM_01` `FbHysteresis` `FbImpulseCounter` `FbSEQ_GEN` |
+| Dates et programmes horaires | 23 | `FbMultipleScheduleWeekly` `FbSpecialPeriod` `FuIsDaylightSavingTimeEU` `FuIsActiveTime` `FuWeekdayOfMonth` |
+| Bus, capteurs, énergie | 32 | `FbMbMasterTcp` `FbDaliMaster` `FbDPT_Bool_pro` `FbMBusHeat` `FbSMI_Move_Pos` `FbGENIbusMagna3_Pump` `FbAC_Compact_495` |
+| Réseau, fichiers, texte, couleur | 31 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_ParseAndModify` `FbDatalogger` `FbMySql_Execute` `FuTEMP_to_RGB` |
+| WAGO France | 16 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbNTPconfig` |
 
-73 fiches indiquent aussi ce que le bloc a fait en simulation : par exemple un ventilateur qui passe en bypass sans signaler son défaut, ou un capteur de vent figé qui ne donne pas d'alarme. Les 57 autres ont besoin d'un module, d'un bus, d'un serveur ou de fichiers : leur appel est seulement compilé. `FbCalculateSunPosition` et `FbCalculateSunriseSunset` donnent des valeurs fausses en simulation : à contrôler sur l'automate.
+**183 fiches sur 240 donnent le comportement observé en simulation.** Quelques écarts entre ce que le nom d'une entrée ou d'une sortie laisse croire et ce que fait le bloc :
 
-Fiches : [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). Tous les noms de blocs : [`library-index.md`](skills/codesys-wago/references/library-index.md).
+| Bloc | Observé | À faire |
+| --- | --- | --- |
+| `FbFan_FC`, `FbPumpFC` | `xErrorFC` → bypass après `tBypassDelay`, retour automatique, `xErrorFan` / `xErrorPump` restent à FALSE | Créer l'alarme depuis le contact du variateur |
+| `FbStartStop` | Redémarre seul quand `xSystemError` disparaît | Mémoriser le défaut avant : `FbCollectiveMalfunction` |
+| `FbValveAndPump` | Pompe en marche tant que la vanne dépasse 3 %, même avec `xEnablePump` à FALSE | `xEnablePumpViaEnableAndValve := TRUE` |
+| `FbSequenceCooling` | 100 % à `rX1`, 0 % à `rX2` : plein froid tant que `rY` vaut 0 | Autoriser la vanne par l'ordre de marche |
+| `FbSequenceHeating` | `xErrorSequence` ne ferme pas la vanne | Forcer la sortie sur défaut |
+| `FbPIDController2PIDSets` | `rDeviation` agit en % de la consigne | Le calculer depuis la consigne |
+| `FbLowPassFilter` | Hors limite, sortie = `rDefaultValue`, 0 par défaut | Choisir une valeur de repli sûre |
+| `FbWindAlarm` | Capteur figé : `xError`, sans `xWindAlarm` | Remonter les stores sur l'un ou l'autre |
+| `FbCalculatedSupplyTemperature` | Rampe en K par minute : 41 min de 30 à 71 °C | Adapter `rStepRangeRamp` |
+| `Fu10Point` | Extrapole après le dernier point | `LIMIT` sur l'entrée |
+
+Les 57 autres blocs ont besoin d'un module, d'un bus, d'un serveur ou de fichiers : leur appel est seulement compilé. `FbCalculateSunPosition`, `FbCalculateSunriseSunset`, `FbSunshadeSlatTracking` et `FbWeekend` donnent un résultat faux en simulation : à contrôler sur l'automate.
+
+Fiches : [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-building.md`](skills/codesys-wago/references/blocks-building.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). Tous les noms de blocs : [`library-index.md`](skills/codesys-wago/references/library-index.md).
 
 ## Compatibilité
 
@@ -244,6 +302,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Table besoin → bibliothèque → bloc |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 fiches : entrées et sorties, appel compilé, comportement observé, pièges |
 | [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 fiches : appel compilé, comportement observé pour 50 d'entre elles, pièges |
+| [`references/blocks-building.md`](skills/codesys-wago/references/blocks-building.md) | 110 fiches bâtiment : éclairage, stores, CTA, chauffage, régulation, dates. Toutes compilées et simulées |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 bibliothèques (1873 blocs et fonctions) et 42 bibliothèques WAGO France, bloc d'entrée de chacune |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 bibliothèques × 3 automates, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Mémoire, RETAIN, E/S, particularités par automate |
@@ -252,7 +311,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`references/visualization.md`](skills/codesys-wago/references/visualization.md) | Structure des pages, alarmes, droits, WebVisu |
 | [`references/security.md`](skills/codesys-wago/references/security.md) | Avis de sécurité, durcissement, protocoles, audit |
 | [`references/working-method.md`](skills/codesys-wago/references/working-method.md) | Méthode : périmètre, modification minimale, preuve |
-| [`examples/`](skills/codesys-wago/examples/) | 10 exemples ST et 10 visualisations de test |
+| [`examples/`](skills/codesys-wago/examples/) | 12 exemples ST et 10 visualisations de test |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 applications complètes, banc de test, 4 visualisations |
 | [`benchmark/`](benchmark/) | Comparaison avec et sans le skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Interface des blocs WAGO installés, lue dans CODESYS |

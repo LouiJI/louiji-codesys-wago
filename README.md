@@ -5,7 +5,7 @@
 <a href="README.fr.md"><img src="assets/img/lang-fr.svg" alt="Français"></a>
 </p>
 
-<p align="center"><b>Skill for AI agents: WAGO block selection, ST code, CODESYS V3.5 build and simulation</b></p>
+<p align="center"><b>Building automation on WAGO: lighting, blinds, HVAC, access, energy<br>Skill for AI agents: block selection, ST code, CODESYS V3.5 build and simulation</b></p>
 
 <p align="center">
 <img src="assets/img/b-codesys.svg" alt="CODESYS V3.5">
@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
+<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#building">Building</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
 
 Describe an automation need: the agent picks the WAGO library and block, writes the ST code and checks that it fits the controller.
 
@@ -26,10 +26,10 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>130</h3>block cards,<br>73 run in simulation</td>
+<td align="center" width="200"><h3>240</h3>block cards,<br>183 run in simulation</td>
 <td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
 <td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
-<td align="center" width="200"><h3>10</h3>ST examples,<br>simulated</td>
+<td align="center" width="200"><h3>12</h3>ST examples,<br>simulated</td>
 </tr>
 </table>
 
@@ -61,7 +61,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 | Block selection, ST code, diagnosis | ✅ | ✅ | ✅ |
 | BC100, CC100, PFC200 compatibility | ✅ | ✅ | ✅ |
 | Visualization and cybersecurity advice | ✅ | ✅ | ✅ |
-| Exact pins of the installed blocks | 130 cards | ✅ | ✅ |
+| Exact pins of the installed blocks | 240 cards | ✅ | ✅ |
 | Build and error fixing | ❌ | ❌ | ✅ |
 | Simulation tests | ❌ | ❌ | ✅ |
 | Visualization generation | ❌ | ❌ | ✅ |
@@ -130,6 +130,8 @@ File location and other MCP clients: [bridge documentation](https://github.com/j
 **4. Ask**
 
 ```text
+Air handling unit, hot and cold coils, wheel, 2 fans on drives, frost protection. FB, tests, then simulate.
+Vehicle airlock with two barriers: badge, ground loops, light beams, opening on fire alarm.
 PFC200, 2 pumps, duty changeover every 24 h, standby pump on fault. Write the FB and the tests, then simulate.
 BC100, Modbus TCP meter, FC3, 10 registers, MQTT publishing. Give the blocks and the code.
 C32 on the aData input of FbPublishMQTT_2: cause and fix.
@@ -142,6 +144,19 @@ need ─> block ─> ST ─> build ─> simulation ─> code + proof
 ```
 
 The agent checks the pins or lists those to check, states the level of proof (compiled, simulated, bench, site) and does not act on a real controller without an explicit request.
+
+## Building
+
+| Trade | Functions covered by the cards | Tested ST code |
+| --- | --- | --- |
+| **Lighting** | Push button, dimming, constant light, presence, daylight, scenes, movable walls, stairwell, RGB, DALI | `FB_LightZone`, `PRG_StairLight` |
+| **Blinds** | Priorities, slats, wind by facade, frost, dusk, heating and cooling support, SMI | `FB_Shutter` |
+| **Air handling** | Sequence cooling / recovery / heating, 1 to 3-speed and FC fans, VAV, dampers, plate, wheel and glycol recovery, frost, filters, night cooling | `FB_AirHandling` |
+| **Heating, cooling** | Heating curve, 2-boiler cascade, hot water, legionella, mixing circuits, start optimization, chilled water setpoint | `FB_BoilerRoom`, `FB_HeatingCircuit` |
+| **Pumps, redundancy** | Duty changeover, standby on fault, running hours, exercise run | `FB_TwoPumps` |
+| **Access** | Vehicle barrier, airlock with two interlocked barriers | `FB_Barrier`, `FB_BarrierAirlock` |
+| **Energy** | Modbus, M-Bus, 750-494 / 495, French Linky meter, daily and monthly totals, MQTT | `FB_EnergyLog` |
+| **Schedules** | Weekly, special periods, French public holidays, summer time | Cards |
 
 ## Applications
 
@@ -174,6 +189,33 @@ Test bench and use: [`examples/applications/`](skills/codesys-wago/examples/appl
 | [`FB_Alarm`](skills/codesys-wago/examples/FB_Alarm.st) | Delay, acknowledgement, return to normal (6 cases) | [png](assets/screens/alarm.png) |
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Access rights, limits, maximum step change, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication established, lost, restored | [png](assets/screens/watchdog.png) |
+| [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Travel, obstacle, blocked arm, motor protection, inconsistent limit switches, emergency opening | |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire, forced barrier, restart after a power cut | |
+
+**Sequence of the barrier airlock.** A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    s0: 0 idle
+    s10: 10 entry open
+    s15: 15 entry closes, empty
+    s20: 20 entry closes
+    s30: 30 waits for release
+    s40: 40 exit open
+    s50: 50 exit closes
+    [*] --> s0
+    s0 --> s10: request A or B
+    s0 --> s30: vehicle inside
+    s10 --> s20: inside, loop free
+    s10 --> s15: nobody, tWait
+    s15 --> s0: closed switch
+    s15 --> s20: vehicle inside
+    s20 --> s30: closed switch
+    s30 --> s40: xExitOk
+    s40 --> s50: gone for 1 s
+    s50 --> s0: closed switch
+```
 
 Checked in simulation, not machine safety functions. Visualizations: [how to rebuild them](skills/codesys-wago/examples/demo/README.md).
 
@@ -208,16 +250,32 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Domain | Cards | Examples |
 | --- | :-: | --- |
-| Lighting, blinds, weather | 18 | `FbLatchingRelay` `FbDimDoubleButton` `FbMacroConstantLightControl` `FbSunshadeActuator` `FbWindAlarm` `FbCalculateSunriseSunset` |
-| HVAC | 39 | `FbHeatingCharacteristics` `FbPIDController` `FbPump` `FbFan_2Level` `FbModulatingBoiler` `FbDHWController` `FbPlateHeatExchanger` |
-| Signals, counters, time schedules | 7 | `Fu2Point` `FbHysteresis` `FbImpulseCounter` `FbOperatingHours_01` `FbScheduleWeekly` |
-| Buses, sensors, energy | 32 | `FbMbMasterTcp` `FbDaliMaster` `FbDPT_Bool_pro` `FbMBusHeat` `FbSMI_Move_Pos` `FbEnoceanF60201_RockerSwitch_2_Rocker` `FbGENIbusMagna3_Pump` `FbAC_Compact_495` |
-| Network, files, system | 18 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_Writer_01` `FbDatalogger` `FbMySql_Execute` `Fb_DB_ReadWrite` |
-| WAGO France | 16 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbHttpsGet` `FbNTPconfig` |
+| Lighting, blinds, weather | 35 | `FbLatchingRelay` `FbDimDoubleButton` `FbMacroConstantLightControl` `FbLightControl_02_Segments` `FbSunshadeActuator` `FbWindAlarm` |
+| HVAC | 62 | `FbSequenceController` `FbPIDController` `FbFan_FC` `FbVolumeFlowRegulator` `FbRotaryHeatExchanger` `FbHeatingCharacteristics` `FbDHWController` `FbModulatingBoiler` `FbRedundancyUnits` |
+| Analog values, control elements, test signals | 41 | `Fu4Point` `FbLowPassFilterAI` `Fb_PID_01` `Fb_PWM_01` `FbHysteresis` `FbImpulseCounter` `FbSEQ_GEN` |
+| Dates and schedules | 23 | `FbMultipleScheduleWeekly` `FbSpecialPeriod` `FuIsDaylightSavingTimeEU` `FuIsActiveTime` `FuWeekdayOfMonth` |
+| Buses, sensors, energy | 32 | `FbMbMasterTcp` `FbDaliMaster` `FbDPT_Bool_pro` `FbMBusHeat` `FbSMI_Move_Pos` `FbGENIbusMagna3_Pump` `FbAC_Compact_495` |
+| Network, files, text, colour | 31 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_ParseAndModify` `FbDatalogger` `FbMySql_Execute` `FuTEMP_to_RGB` |
+| WAGO France | 16 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbNTPconfig` |
 
-73 cards also say what the block did in simulation, such as a fan that goes to bypass without raising its fault, or a frozen wind sensor that gives no alarm. The other 57 need a module, a bus, a server or files: their call is compiled only. `FbCalculateSunPosition` and `FbCalculateSunriseSunset` give wrong values in simulation: check them on the controller.
+**183 of the 240 cards give the behaviour observed in simulation.** Some gaps between what a pin name suggests and what the block does:
 
-Cards: [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). All block names: [`library-index.md`](skills/codesys-wago/references/library-index.md).
+| Block | Observed | What to do |
+| --- | --- | --- |
+| `FbFan_FC`, `FbPumpFC` | `xErrorFC` → bypass after `tBypassDelay`, automatic return, `xErrorFan` / `xErrorPump` stay FALSE | Build the alarm from the drive contact |
+| `FbStartStop` | Restarts by itself when `xSystemError` clears | Latch the fault first: `FbCollectiveMalfunction` |
+| `FbValveAndPump` | Pump on while the valve is above 3 %, `xEnablePump` FALSE included | `xEnablePumpViaEnableAndValve := TRUE` |
+| `FbSequenceCooling` | 100 % at `rX1`, 0 % at `rX2`: full cooling while `rY` is 0 | Release the valve with the run signal |
+| `FbSequenceHeating` | `xErrorSequence` does not close the valve | Force the output on a fault |
+| `FbPIDController2PIDSets` | `rDeviation` acts in % of the setpoint | Compute it from the setpoint |
+| `FbLowPassFilter` | Beyond a limit, output = `rDefaultValue`, 0 by default | Set a safe substitute value |
+| `FbWindAlarm` | Frozen sensor: `xError`, no `xWindAlarm` | Raise the shades on either |
+| `FbCalculatedSupplyTemperature` | Ramp in K per minute: 41 min from 30 to 71 °C | Adapt `rStepRangeRamp` |
+| `Fu10Point` | Extrapolates beyond the last point | `LIMIT` on the input |
+
+The other 57 blocks need a module, a bus, a server or files: their call is compiled only. `FbCalculateSunPosition`, `FbCalculateSunriseSunset`, `FbSunshadeSlatTracking` and `FbWeekend` give a wrong result in simulation: check them on the controller.
+
+Cards: [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-building.md`](skills/codesys-wago/references/blocks-building.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). All block names: [`library-index.md`](skills/codesys-wago/references/library-index.md).
 
 ## Compatibility
 
@@ -244,6 +302,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Need → library → block table |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 cards: pins, compiled call, observed behaviour, pitfalls |
 | [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 cards: compiled call, observed behaviour for 50 of them, pitfalls |
+| [`references/blocks-building.md`](skills/codesys-wago/references/blocks-building.md) | 110 building cards: lighting, blinds, air handling, heating, control, dates. All built and simulated |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 libraries (1873 blocks and functions) and 42 WAGO France libraries, entry block of each |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 libraries × 3 controllers, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Memory, RETAIN, I/O, specifics of each controller |
@@ -252,7 +311,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`references/visualization.md`](skills/codesys-wago/references/visualization.md) | Page structure, alarms, access rights, WebVisu |
 | [`references/security.md`](skills/codesys-wago/references/security.md) | Security advisories, hardening, protocols, audit |
 | [`references/working-method.md`](skills/codesys-wago/references/working-method.md) | Method: scope, minimal change, proof |
-| [`examples/`](skills/codesys-wago/examples/) | 10 ST examples and 10 test visualizations |
+| [`examples/`](skills/codesys-wago/examples/) | 12 ST examples and 10 test visualizations |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
 | [`benchmark/`](benchmark/) | Comparison with and without the skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO blocks, read in CODESYS |
