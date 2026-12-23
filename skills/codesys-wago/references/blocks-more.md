@@ -1,6 +1,6 @@
 # More block cards
 
-96 cards that complete `blocks.md`: what the block does, a call that builds, and what to watch for. In our own words, from the calls and the documentation read locally.
+98 cards that complete `blocks.md`: what the block does, a call that builds, and what to watch for. In our own words, from the calls and the documentation read locally.
 
 **Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. **Nothing here was run**, except the cards with a "Seen" line: no simulation of these calls, no module connected. For other controllers see `compatibility.md`. Only the useful pins are shown.
 
@@ -267,6 +267,7 @@ WagoAppBuildingHVAC. Outside temperature damped by the building inertia.
 VAR fbDamped : WagoAppBuildingHVAC.FbDampedTemperature; typDamped : WagoAppBuildingHVAC.typConfigDampedTemperature; END_VAR
 fbDamped(rTemperature := rOutside, typConfigParameters := typDamped, rDampedTemperature => rDamped);
 ```
+**Seen in simulation:** starts at the actual temperature. One value every `tTimeSlot / bBuffersize`, plus two task cycles: nothing over an hour, but 10 s in 10 values gave one value every 1.11 s with a 50 ms task.
 
 ### FbAveragedOutsideTemperature
 WagoAppBuildingHVAC. Mean outside temperature over several days, for the season change.
@@ -361,6 +362,14 @@ fbRoom(rRoomTemperature := rRoom, xComfortStandby := xComfortOn, xNightMode := x
 ```
 **Watch:** Outputs in percent and in 0..32767.
 
+
+### FbAverageMovingFilter
+WagoAppControlSuite. Moving average, one sample for each call. **Not reliable in version 1.0.2.2.**
+```
+VAR fbAvg : WagoAppControlSuite.FbAverageMovingFilter; xReset : BOOL; END_VAR
+IF xSample THEN fbAvg(rIn := rValue, wCount := 5, xReset := xReset, rY => rAverage); END_IF
+```
+**Seen in simulation**, with `wCount` 5 and a constant input of 10: 0, then 15 at the start, and about ten samples to follow a step. **Watch:** write the average in plain ST, with an array of samples and an index.
 
 ### FbTemperatureControlContinous_01
 WagoAppControlSuite. Temperature controller with auto-tuning and a continuous output.
@@ -695,7 +704,7 @@ WagoAppScheduler. Complete schedule: weekly, special periods, holidays, party mo
 VAR fbSched : WagoAppScheduler.FbScheduler; fbHoliday : WagoAppScheduler.FbPublicHoliday; typSched : WagoAppScheduler.typScheduler; END_VAR
 fbSched(dtActualDateTime := dtNow, oPublicHoliday := fbHoliday, typConfigParameters := typSched, xSwitch => xOccupied, rSwitchValue => rValue);
 ```
-**Watch:** `oPublicHoliday` takes the instance of `FbPublicHoliday`.
+**Watch:** `oPublicHoliday` takes the instance of `FbPublicHoliday`. **Seen in simulation:** a special period with `xYearly`, 1 July to 31 August, weekends only, never switched on. For a season, use `FbScheduleWeekly` and test the month with `WagoAppTime.FuMonth(datDate := DT_TO_DATE(dtNow))`.
 
 
 ### Fb_DB_ReadWrite
@@ -842,6 +851,14 @@ fbContact(xEnable := TRUE, wRawCurrent := wCurrent, wRawVoltage := wVoltage, eMo
 xNotWatching := fbContact.eIntruderState = WagoAppIntruderDetection_FR.enum_IntruderState.eUnknown;
 ```
 **Seen in simulation:** with `rRp` or `rRs` left at 0, the state stays `eUnknown`: **no detection at all, and no error**. With both set and after a learning step with the contact closed, closed, open and wire break are detected. **Watch:** report `xNotWatching` as a fault. The learned value goes into `rResistanceClose`: keep it in RETAIN. The loop needs its supply voltage: at 9 V the block reported a wire break.
+
+### FbRectangleAdvanced
+WagoAppMath_FR. Square wave with separate on and off times.
+```
+VAR fbRect : WagoAppMath_FR.FbRectangleAdvanced; END_VAR
+fbRect(rMaxAmplitude := 30.0, rMinAmplitude := 10.0, tTimeOn := T#2S, tTimeOff := T#2S, rOutput => rWave);
+```
+**Seen in simulation:** 2 s at each level, starts high. **Watch:** in `FbRectangle`, `tPeriod` is the full cycle: 2 s gives 1 s at each level, although its description says that each level lasts `tPeriod`.
 
 ### FbCustomWaveFromArray
 WagoAppMath_FR. Plays an array of values in a loop.

@@ -34,7 +34,7 @@ Understand, keep it small, touch little, prove it. Details in `references/workin
 | Request | Read |
 | --- | --- |
 | "How do I do X?", which library or block | `references/solutions.md` |
-| Pins, a call that builds and pitfalls of a block | one of 128 cards: `grep -n "^### " references/blocks*.md`, then read that card only |
+| Pins, a call that builds and pitfalls of a block | one of 130 cards: `grep -n "^### " references/blocks*.md`, then read that card only |
 | Any other block: which library has it, uncommon buses, sensors, meters | `references/library-index.md`: `grep -i "<word>"`, do not read it whole |
 | Will it build on this controller | `references/compatibility.md` |
 | Moving a project to a newer CODESYS version | `references/compatibility.md`, last section |
@@ -105,4 +105,16 @@ When the user describes a need rather than a block:
 3. Check `references/compatibility.md`.
 4. Give one recommended solution: library, block, hardware needed, a short compilable program, and what to set on site. Mention an alternative only when it is a real choice.
 5. Prefer the WAGO block when it covers the need. Write your own when it does not, or when the user needs to read and maintain every line.
-6. Test the logic, then list what only the real installation can prove.
+6. Prove the behaviour as below, then list what only the real installation can prove.
+
+## Prove it before you deliver
+
+**With a CODESYS connection, never deliver code after the build alone.** Simulate it, unless the block needs a module, a bus or a server. A library block that builds is not a proof either: some do nothing until a field is set.
+
+1. **Turn the request into checks before running anything.** One line for each statement: start-up from zero, each condition, each duration, each fault, the return to normal, the limits, the sign and unit of each value. Write the expected number, computed from the request and not from the code.
+2. **Write a test program in the scratch project** that calls the code, drives its inputs on a time line and keeps the first check that fails. The PLC measures, not the test tool: see `references/st-and-tests.md`. Shorten long durations through a variable.
+3. **Run it, read every check.** An output that never moved, or a status that stays unknown or empty, is a failure.
+4. **Correct and run again until all pass.** When the block does not do what the request says and no setting changes it, write that part in plain ST.
+5. **Report** a short table: what was asked, expected, seen. Name what was not tested and why. Leave the test program out of the delivered code, or in a folder of its own.
+
+Without a connection, give the list of checks with the code and say that nothing was run.

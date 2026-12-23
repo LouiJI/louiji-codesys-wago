@@ -26,7 +26,7 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>128</h3>fiches de blocs,<br>appel compilé</td>
+<td align="center" width="200"><h3>130</h3>fiches de blocs,<br>appel compilé</td>
 <td align="center" width="200"><h3>121</h3>bibliothèques indexées,<br>dont 42 WAGO France</td>
 <td align="center" width="200"><h3>4</h3>applications complètes,<br>avec visualisation</td>
 <td align="center" width="200"><h3>10</h3>exemples ST<br>simulés</td>
@@ -35,19 +35,22 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 ## Résultat
 
-Dix demandes sur des blocs WAGO **tirés au sort**. Deux questions : le programme compile-t-il, et fait-il le travail ? Seules 4 demandes sur 10 peuvent être simulées sans matériel.
+**Est-ce que ça compile ?** Dix demandes sur des blocs WAGO tirés au sort, souvent rares. Programmes qui compilent du premier jet :
 
-| | Compilent du premier jet | Font le travail en simulation |
+| Sans skill | Skill seul | Skill + broches lues dans CODESYS | Skill + pont |
+| :-: | :-: | :-: | :-: |
+| 0 / 10 | 2 / 10 | **10 / 10** | 9 / 10, puis 10 / 10 après une correction |
+
+**Est-ce que ça fait le travail ?** Dix autres demandes, tirées au sort parmi les blocs simulables, jugées par un [banc de test](benchmark/bench-4.st) écrit avant toute réponse. Skill, broches et pont :
+
+| | Compilent | Font le travail |
 | --- | :-: | :-: |
-| Sans skill, sans accès web | 0 / 10 | 0 / 4 |
-| Skill seul | 2 / 10 | 1 / 4 |
-| **Skill + broches lues dans CODESYS** | **10 / 10** | 1 / 4 |
-| Skill + pont | 9 / 10, puis 10 / 10 après une correction | 2 / 4 |
+| Premier jet | 10 / 10 | 7 / 10 |
+| **Après simulation et correction par l'agent** | 10 / 10 | **10 / 10** |
 
-- **Un programme qui compile n'est pas terminé.** Trois des quatre programmes d'alarme qui compilaient ne détectaient jamais rien, sans aucune erreur. Ce que ces tests ont montré est maintenant dans les fiches.
-
-- Sur des blocs plus courants, le skill seul atteint 5 / 10 et 6 / 10, contre 1 / 10 sans lui.
-- Un seul passage par cas. Aucun agent n'a simulé ses programmes, même avec le pont : demander un test en simulation.
+- **Un programme qui compile n'est pas terminé.** Avec le pont, le skill demande maintenant à l'agent de simuler son code avant de le livrer. Sans le pont, testez-le vous-même.
+- Sur des blocs plus rares, sans simulation, seuls 0 à 2 programmes sur les 4 testables faisaient le travail.
+- Un seul passage par cas : un ordre de grandeur, pas une statistique. Rien n'a été testé sur un automate réel.
 
 [Méthode, demandes et résultats précédents](benchmark/README.md)
 
@@ -58,7 +61,7 @@ Dix demandes sur des blocs WAGO **tirés au sort**. Deux questions : le programm
 | Choix du bloc, code ST, diagnostic | ✅ | ✅ | ✅ |
 | Compatibilité BC100, CC100, PFC200 | ✅ | ✅ | ✅ |
 | Conseil visualisation et cybersécurité | ✅ | ✅ | ✅ |
-| Broches exactes de la version installée | 128 fiches | ✅ | ✅ |
+| Broches exactes de la version installée | 130 fiches | ✅ | ✅ |
 | Compilation et correction des erreurs | ❌ | ❌ | ✅ |
 | Tests en simulation | ❌ | ❌ | ✅ |
 | Génération des visualisations | ❌ | ❌ | ✅ |
@@ -236,7 +239,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`SKILL.md`](skills/codesys-wago/SKILL.md) | Point d'entrée, règles de travail, routage vers les références |
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Table besoin → bibliothèque → bloc |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 fiches : broches, appel compilé, comportement observé, pièges |
-| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 96 fiches : appel compilé, pièges |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 fiches : appel compilé, pièges |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 bibliothèques (1873 blocs et fonctions) et 42 bibliothèques WAGO France, bloc d'entrée de chacune |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 bibliothèques × 3 automates, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Mémoire, RETAIN, E/S, particularités par automate |

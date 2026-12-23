@@ -68,6 +68,18 @@ IF xOn AND NOT xWasOn THEN udiMinRestMs := MIN(udiMinRestMs, TIME_TO_UDINT(TIME(
 xWasOn := xOn;
 ```
 
+A test program that judges by itself, one check for each statement of the request:
+
+```
+IF NOT xInit THEN xInit := TRUE; tStart := TIME(); END_IF
+rSec := TIME_TO_REAL(TIME() - tStart) / 1000;
+fbUnderTest(xIn := rSec > 1 AND rSec < 20, xOut => xOut);           // the time line of the inputs
+IF rSec > 11.2 AND rSec < 19.8 AND NOT xOut THEN Fail(1); END_IF    // here: on after a delay of 10 s
+IF rSec < 10.8 AND xOut THEN Fail(2); END_IF                      // Fail(n) keeps the first n that fails
+```
+
+Leave a margin of a few cycles around each edge. Check also that the test can fail: change one value and run it once.
+
 5. Report passed, failed and not testable. A failed test is explained, not dropped.
 
 ### With codesys-mcp-toolkit

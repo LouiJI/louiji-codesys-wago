@@ -26,7 +26,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>128</h3>block cards,<br>compiled call</td>
+<td align="center" width="200"><h3>130</h3>block cards,<br>compiled call</td>
 <td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
 <td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
 <td align="center" width="200"><h3>10</h3>ST examples,<br>simulated</td>
@@ -35,19 +35,22 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 ## Results
 
-Ten requests on WAGO blocks **drawn at random**. Two questions: does the program build, and does it do the job? Only 4 of the 10 can be simulated without hardware.
+**Does it build?** Ten requests on WAGO blocks drawn at random, many of them rare. Programs that build at the first draft:
 
-| | Build at the first draft | Do the job in simulation |
+| No skill | Skill alone | Skill + pins read in CODESYS | Skill + bridge |
+| :-: | :-: | :-: | :-: |
+| 0 / 10 | 2 / 10 | **10 / 10** | 9 / 10, then 10 / 10 after one correction |
+
+**Does it do the job?** Ten other requests, drawn at random among the blocks that can be simulated, judged by a [test bench](benchmark/bench-4.st) written before any answer. Skill, pins and bridge:
+
+| | Build | Do the job |
 | --- | :-: | :-: |
-| No skill, no web access | 0 / 10 | 0 / 4 |
-| Skill alone | 2 / 10 | 1 / 4 |
-| **Skill + pins read in CODESYS** | **10 / 10** | 1 / 4 |
-| Skill + bridge | 9 / 10, then 10 / 10 after one correction | 2 / 4 |
+| First draft | 10 / 10 | 7 / 10 |
+| **After the agent has simulated and corrected it** | 10 / 10 | **10 / 10** |
 
-- **A program that builds is not finished.** Three of the four alarm programs that built never detected anything, without any error. What these tests showed is now in the cards.
-
-- On more common blocks, the skill alone reached 5 / 10 and 6 / 10, against 1 / 10 without it.
-- One run for each case. No agent simulated its programs, the ones with the bridge neither: ask for a simulation test.
+- **A program that builds is not finished.** With the bridge, the skill now asks the agent to simulate its code before delivering it. Without the bridge, test it yourself.
+- On rarer blocks, without simulation, only 0 to 2 programs of the 4 that can be tested did the job.
+- One run for each case: an order of magnitude, not a statistic. Nothing was tested on a real controller.
 
 [Method, requests and earlier results](benchmark/README.md)
 
@@ -58,7 +61,7 @@ Ten requests on WAGO blocks **drawn at random**. Two questions: does the program
 | Block selection, ST code, diagnosis | ✅ | ✅ | ✅ |
 | BC100, CC100, PFC200 compatibility | ✅ | ✅ | ✅ |
 | Visualization and cybersecurity advice | ✅ | ✅ | ✅ |
-| Exact pins of the installed version | 128 cards | ✅ | ✅ |
+| Exact pins of the installed version | 130 cards | ✅ | ✅ |
 | Build and error fixing | ❌ | ❌ | ✅ |
 | Simulation tests | ❌ | ❌ | ✅ |
 | Visualization generation | ❌ | ❌ | ✅ |
@@ -236,7 +239,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`SKILL.md`](skills/codesys-wago/SKILL.md) | Entry point, working rules, routing to the references |
 | [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Need → library → block table |
 | [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 cards: pins, compiled call, observed behaviour, pitfalls |
-| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 96 cards: compiled call, pitfalls |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 98 cards: compiled call, pitfalls |
 | [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 libraries (1873 blocks and functions) and 42 WAGO France libraries, entry block of each |
 | [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 libraries × 3 controllers, migration 3.5.22.10 → 3.5.22.60 |
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Memory, RETAIN, I/O, specifics of each controller |

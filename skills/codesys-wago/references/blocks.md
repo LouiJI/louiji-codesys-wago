@@ -1,6 +1,6 @@
 # Block cards
 
-32 common WAGO blocks: what they do, the pins that matter, a call that builds, and what to watch for. 96 more are in `blocks-more.md`. Written from tests and in our own words. This is not the vendor documentation, and pins left out are not listed as such.
+32 common WAGO blocks: what they do, the pins that matter, a call that builds, and what to watch for. 98 more are in `blocks-more.md`. Written from tests and in our own words. This is not the vendor documentation, and pins left out are not listed as such.
 
 **Conditions.** Every call was compiled on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the versions given below. **Seen** means observed in simulation. Bus and meter blocks were compiled only: no module was connected. For other controllers see `compatibility.md`. Pins can change between versions, so compile on the target.
 
@@ -58,7 +58,7 @@ fbConst(xPresence := xPresence, rSensorLightLevel := rLux,
 **Seen:** 100 lx with presence reaches 100 %; when presence ends the light goes off at once. **Watch:** put `FbPresenceSensor` in front to hold the presence. It waits `tDelayAutoSwitchOn` (10 s) before switching on: this is not a fault. A manual command suspends the control for `tTimeToDisableManual` (15 min).
 
 ### FbPresenceSensor
-Holds a presence signal. `xSensorSignal`, `xManualOccupancy`, `tHoldingTime` (2 min), output `xPresence`, remaining time in `tElapsedTime`.
+Holds a presence signal. `xSensorSignal`, `xManualOccupancy`, `tHoldingTime` (2 min), output `xPresence`. `tElapsedTime` counts **up** from the moment the detector drops, although its comment says time left: the time left is `tHoldingTime - tElapsedTime`.
 ```
 fbPresence(xSensorSignal := xDetector, tHoldingTime := T#10M, xPresence => xPresence);
 ```
@@ -122,7 +122,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
     xV_Belt := xFlowOk, typConfigParameters := typFan, xQuit := xQuit,
     dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
 ```
-Settings: `tStartUpPeriod` 5 s without monitoring, `tPressureVariation` 5 s.
+Settings: `tStartUpPeriod` 5 s without monitoring, `tPressureVariation` 5 s. The check of `xContactor`, set by `xAuxiliaryContact`, has a fixed delay of about 1 s: for another delay, use a `TON` of your own and feed `xMotorProtection`.
 **Seen:** loss of flow stops the fan and stays until `xQuit`. **Watch:** if the request is still there, **acknowledging restarts the fan immediately**. Warn the operator, or drop the request on a fault.
 
 ### FbAntifreezeAir

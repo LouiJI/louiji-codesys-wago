@@ -1,6 +1,6 @@
 # From need to WAGO library
 
-Block names were seen in the library documentation or in an installed library. 128 blocks have a card with a compiled call: `grep -n "^### " references/blocks*.md`. For the others, confirm the pins as described in `SKILL.md` before writing code. The 79 WAGO libraries and the 42 of WAGO France are listed with their block names in `library-index.md`. "BC100: no" means that the block tested did not compile there: see compatibility.md.
+Block names were seen in the library documentation or in an installed library. 130 blocks have a card with a compiled call: `grep -n "^### " references/blocks*.md`. For the others, confirm the pins as described in `SKILL.md` before writing code. The 79 WAGO libraries and the 42 of WAGO France are listed with their block names in `library-index.md`. "BC100: no" means that the block tested did not compile there: see compatibility.md.
 
 ## Complete applications
 
