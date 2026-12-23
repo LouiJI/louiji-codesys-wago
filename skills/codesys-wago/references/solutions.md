@@ -9,7 +9,7 @@ Block names were seen in the library documentation or in an installed library. 1
 | Two boilers, heating curve, circuit pump, safety chain | `examples/applications/FB_BoilerRoom.st` |
 | Air handling unit: damper, fans, cooling, recovery, heating, frost, fire | `examples/applications/FB_AirHandling.st` |
 | Office or classroom light: presence, constant light, buttons, DALI | `examples/applications/FB_LightZone.st` |
-| Meter: day, month, peak, records kept during a network cut, MQTT | `examples/applications/FB_EnergyLog.st` |
+| Meter: day, month, peak, records kept during a network outage, MQTT | `examples/applications/FB_EnergyLog.st` |
 
 ## Building
 
@@ -42,7 +42,7 @@ Block names were seen in the library documentation or in an installed library. 1
 | Single room | WagoAppBuildingHVAC | `Fb2PointSingleRoomController`, `FbPIDSingleRoomController` |
 | Generic PID, auto-tuning | WagoAppControlSuite | `Fb_PID_01`, `FbTemperatureControlPWM_01`, `FbAutoTuneControlPWM_01` |
 
-Own code, small and readable: `examples/FB_TwoPumps.st` (changeover, takeover on fault), `examples/FB_AnalogInput.st` (scaling, filter, sensor fault), `examples/FB_Alarm.st` (delay, acknowledgement).
+Own code, small and readable: `examples/FB_TwoPumps.st` (changeover, standby pump on fault), `examples/FB_AnalogInput.st` (scaling, filter, sensor fault), `examples/FB_Alarm.st` (delay, acknowledgement).
 
 WagoAppBuildingHVAC_BACnet is documented as not thread-safe: call its blocks from a single task.
 

@@ -7,7 +7,7 @@ Four function blocks to start a plant from, with a test bench and four screens. 
 | `FB_BoilerRoom.st` | two boilers, heating curve, circuit pump, safety chain | 5 |
 | `FB_AirHandling.st` | damper, fans, cooling, recovery, heating, frost, fire | 6 |
 | `FB_LightZone.st` | presence, constant light, buttons, daylight | 4 |
-| `FB_EnergyLog.st` | day, month, peak, records kept during a network cut | 5 |
+| `FB_EnergyLog.st` | day, month, peak, records kept during a network outage | 5 |
 | `PRG_Apps.st` | test bench: plays the field with short times | |
 | `PRG_AppsBus.st` | DALI, 750-494 meter and MQTT around the blocks | built only |
 

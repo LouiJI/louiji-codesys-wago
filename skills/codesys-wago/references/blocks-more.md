@@ -14,7 +14,7 @@ Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
 - In-out pins refuse constants, `TRUE` included: C39 when missing, C41 when a constant is given.
 - In a project with many `_FR` libraries the build also asked for `WagoVisuIcons` 1.1.0.8, not installed. The calls had no error. The library that asks for it was not found. See `compatibility.md`.
 
-## Lighting, shades, weather
+## Lighting, blinds, weather
 
 ### FbDimDoubleButton
 WagoAppBuilding. Dimmer with two buttons, up and down. A short press switches, a long press dims.
@@ -761,7 +761,7 @@ IF NOT fbConvert.xError THEN rEnergy := fbConvert.rValue; END_IF
 ## WAGO France (`_FR` libraries)
 
 ### FbPermut2Pumps
-WagoAppPermut2Pumps_FR. Changeover of two pumps by running time, takeover on fault.
+WagoAppPermut2Pumps_FR. Changeover of two pumps by running time, standby pump on fault.
 ```
 VAR fbPermut : WagoAppPermut2Pumps_FR.FbPermut2Pumps; END_VAR
 fbPermut(xEnable := xOn, xErrorP1 := xFault1, xErrorP2 := xFault2, xForcingP1 := xForce1, xForcingP2 := xForce2,
