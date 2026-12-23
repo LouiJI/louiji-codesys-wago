@@ -1,0 +1,853 @@
+{
+ "version": 1,
+ "screens": [
+  {
+   "name": "BoilerRoom",
+   "title": "Boiler room",
+   "subtitle": "FB_BoilerRoom",
+   "theme": "light",
+   "icon": "heater",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Apps.fbBoilers.xAlarm",
+      "text": "Alarm",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Apps.fbBoilers.xFrost",
+      "text": "Frost protection",
+      "tone": "warn",
+      "icon": "temperature"
+     },
+     {
+      "on": "PRG_Apps.fbBoilers.xPump",
+      "text": "Heating",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Stopped",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      3,
+      3
+     ],
+     "title": "Supply",
+     "value": "PRG_Apps.rBoSupply",
+     "decimals": 1,
+     "unit": "°C",
+     "icon": "temperature"
+    },
+    {
+     "type": "value",
+     "at": [
+      4,
+      1,
+      3,
+      3
+     ],
+     "title": "Setpoint",
+     "value": "PRG_Apps.fbBoilers.rSetpoint",
+     "decimals": 1,
+     "unit": "°C",
+     "icon": "settings"
+    },
+    {
+     "type": "value",
+     "at": [
+      7,
+      1,
+      3,
+      3
+     ],
+     "title": "Outside",
+     "value": "PRG_Apps.rBoOutside",
+     "decimals": 0,
+     "unit": "°C",
+     "icon": "temperature"
+    },
+    {
+     "type": "value",
+     "at": [
+      10,
+      1,
+      3,
+      3
+     ],
+     "title": "Lead boiler",
+     "value": "PRG_Apps.fbBoilers.usiLead",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "status",
+     "at": [
+      1,
+      4,
+      4,
+      3
+     ],
+     "title": "Plant",
+     "items": [
+      {
+       "label": "Boiler 1",
+       "on": "PRG_Apps.fbBoilers.xBoiler1",
+       "tone": "accent"
+      },
+      {
+       "label": "Boiler 2",
+       "on": "PRG_Apps.fbBoilers.xBoiler2",
+       "tone": "accent"
+      },
+      {
+       "label": "Pump",
+       "on": "PRG_Apps.fbBoilers.xPump",
+       "tone": "accent"
+      }
+     ]
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "title": "Locked",
+     "items": [
+      {
+       "label": "Boiler 1",
+       "on": "PRG_Apps.fbBoilers.xLock1",
+       "tone": "alarm"
+      },
+      {
+       "label": "Boiler 2",
+       "on": "PRG_Apps.fbBoilers.xLock2",
+       "tone": "alarm"
+      },
+      {
+       "label": "Safety chain",
+       "on": "PRG_Apps.fbBoilers.xSafetyLock",
+       "tone": "alarm"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      4,
+      4,
+      3
+     ],
+     "title": "Request",
+     "items": [
+      {
+       "label": "Start",
+       "variable": "PRG_Apps.xBoEnable",
+       "action": "set"
+      },
+      {
+       "label": "Stop",
+       "variable": "PRG_Apps.xBoEnable",
+       "action": "reset"
+      },
+      {
+       "label": "Reset",
+       "variable": "PRG_Apps.xBoQuit",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      7,
+      4,
+      2
+     ],
+     "title": "Boiler 1",
+     "items": [
+      {
+       "label": "Fault",
+       "variable": "PRG_Apps.xBoFault1",
+       "action": "set"
+      },
+      {
+       "label": "Repaired",
+       "variable": "PRG_Apps.xBoFault1",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      5,
+      7,
+      4,
+      2
+     ],
+     "title": "Safety chain",
+     "items": [
+      {
+       "label": "Trip",
+       "variable": "PRG_Apps.xBoSafety",
+       "action": "reset"
+      },
+      {
+       "label": "Healthy",
+       "variable": "PRG_Apps.xBoSafety",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      7,
+      4,
+      2
+     ],
+     "title": "Supply sensor",
+     "items": [
+      {
+       "label": "Fault",
+       "variable": "PRG_Apps.xBoSupFault",
+       "action": "set"
+      },
+      {
+       "label": "Repaired",
+       "variable": "PRG_Apps.xBoSupFault",
+       "action": "reset"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AirHandling",
+   "title": "Air handling",
+   "subtitle": "FB_AirHandling",
+   "theme": "light",
+   "icon": "machine",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Apps.fbAir.xFireLock",
+      "text": "Fire",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Apps.fbAir.xFrostLock",
+      "text": "Frost",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Apps.fbAir.xAlarm",
+      "text": "Alarm",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Apps.fbAir.xSupplyFan",
+      "text": "Running",
+      "tone": "accent",
+      "icon": "play"
+     },
+     {
+      "on": "PRG_Apps.fbAir.xDamper",
+      "text": "Damper opening",
+      "tone": "warn",
+      "icon": "valve"
+     }
+    ],
+    "idle": {
+     "text": "Stopped",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      3,
+      3
+     ],
+     "title": "Supply air",
+     "value": "PRG_Apps.rAhSupply",
+     "decimals": 1,
+     "unit": "°C",
+     "icon": "temperature"
+    },
+    {
+     "type": "value",
+     "at": [
+      4,
+      1,
+      3,
+      3
+     ],
+     "title": "Cooling",
+     "value": "PRG_Apps.fbAir.rCooling",
+     "decimals": 0,
+     "unit": "%",
+     "icon": "valve"
+    },
+    {
+     "type": "value",
+     "at": [
+      7,
+      1,
+      3,
+      3
+     ],
+     "title": "Heat recovery",
+     "value": "PRG_Apps.fbAir.rRecovery",
+     "decimals": 0,
+     "unit": "%",
+     "icon": "machine"
+    },
+    {
+     "type": "value",
+     "at": [
+      10,
+      1,
+      3,
+      3
+     ],
+     "title": "Heating",
+     "value": "PRG_Apps.fbAir.rHeating",
+     "decimals": 0,
+     "unit": "%",
+     "icon": "heater"
+    },
+    {
+     "type": "status",
+     "at": [
+      1,
+      4,
+      4,
+      3
+     ],
+     "title": "Plant",
+     "items": [
+      {
+       "label": "Damper",
+       "on": "PRG_Apps.fbAir.xDamper",
+       "tone": "accent"
+      },
+      {
+       "label": "Fans",
+       "on": "PRG_Apps.fbAir.xSupplyFan",
+       "tone": "accent"
+      },
+      {
+       "label": "Heating pump",
+       "on": "PRG_Apps.fbAir.xHeatingPump",
+       "tone": "accent"
+      }
+     ]
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "title": "Faults",
+     "items": [
+      {
+       "label": "Damper",
+       "on": "PRG_Apps.fbAir.xDamperFault",
+       "tone": "alarm"
+      },
+      {
+       "label": "Fan",
+       "on": "PRG_Apps.fbAir.xFanFault",
+       "tone": "alarm"
+      },
+      {
+       "label": "Filter",
+       "on": "PRG_Apps.fbAir.xFilterAlarm",
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      4,
+      4,
+      3
+     ],
+     "title": "Request",
+     "items": [
+      {
+       "label": "Start",
+       "variable": "PRG_Apps.xAhEnable",
+       "action": "set"
+      },
+      {
+       "label": "Stop",
+       "variable": "PRG_Apps.xAhEnable",
+       "action": "reset"
+      },
+      {
+       "label": "Reset",
+       "variable": "PRG_Apps.xAhQuit",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      7,
+      4,
+      2
+     ],
+     "title": "Frost thermostat",
+     "items": [
+      {
+       "label": "Trip",
+       "variable": "PRG_Apps.xAhNoFrost",
+       "action": "reset"
+      },
+      {
+       "label": "Healthy",
+       "variable": "PRG_Apps.xAhNoFrost",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      5,
+      7,
+      4,
+      2
+     ],
+     "title": "Fan feedback",
+     "items": [
+      {
+       "label": "Lost",
+       "variable": "PRG_Apps.xAhFanStop",
+       "action": "set"
+      },
+      {
+       "label": "Back",
+       "variable": "PRG_Apps.xAhFanStop",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      7,
+      4,
+      2
+     ],
+     "title": "Fire contact",
+     "items": [
+      {
+       "label": "Trip",
+       "variable": "PRG_Apps.xAhNoFire",
+       "action": "reset"
+      },
+      {
+       "label": "Healthy",
+       "variable": "PRG_Apps.xAhNoFire",
+       "action": "set"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "LightZone",
+   "title": "Light zone",
+   "subtitle": "FB_LightZone",
+   "theme": "light",
+   "icon": "power",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Apps.fbLight.xOn",
+      "text": "Light on",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Stopped",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Level",
+     "value": "PRG_Apps.fbLight.rLevel",
+     "decimals": 0,
+     "unit": "%",
+     "icon": "power"
+    },
+    {
+     "type": "value",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "Light on the desk",
+     "value": "PRG_Apps.rLzLux",
+     "decimals": 0,
+     "unit": "lx",
+     "icon": "info"
+    },
+    {
+     "type": "value",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "State (0 off, 1 auto, 2 manual, 3 standby)",
+     "value": "PRG_Apps.fbLight.usiState",
+     "decimals": 0,
+     "icon": "info"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      6,
+      2
+     ],
+     "title": "Presence",
+     "items": [
+      {
+       "label": "Comes in",
+       "variable": "PRG_Apps.xLzPresence",
+       "action": "set"
+      },
+      {
+       "label": "Leaves",
+       "variable": "PRG_Apps.xLzPresence",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      7,
+      4,
+      6,
+      2
+     ],
+     "title": "Button",
+     "items": [
+      {
+       "label": "Brighter",
+       "variable": "PRG_Apps.xLzUp",
+       "action": "set"
+      },
+      {
+       "label": "Darker",
+       "variable": "PRG_Apps.xLzDown",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      1,
+      6,
+      6,
+      3
+     ],
+     "title": "Daylight",
+     "unit": "lx",
+     "min": 0,
+     "max": 1000,
+     "step": 100,
+     "variable": "PRG_Apps.rLzDaylight"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      7,
+      6,
+      6,
+      3
+     ],
+     "title": "Central",
+     "items": [
+      {
+       "label": "Off",
+       "variable": "PRG_Apps.xLzOff",
+       "action": "set"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Energy",
+   "title": "Energy",
+   "subtitle": "FB_EnergyLog",
+   "theme": "light",
+   "icon": "energy",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Apps.fbEnergy.xMeterAlarm",
+      "text": "Meter lost",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Apps.fbEnergy.xPeakAlarm",
+      "text": "Peak power",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Apps.xEnOnline",
+      "text": "Online",
+      "tone": "ok",
+      "icon": "check"
+     }
+    ],
+    "idle": {
+     "text": "Stopped",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      3,
+      3
+     ],
+     "title": "Today",
+     "value": "PRG_Apps.fbEnergy.lrDay",
+     "decimals": 1,
+     "unit": "kWh",
+     "icon": "energy"
+    },
+    {
+     "type": "value",
+     "at": [
+      4,
+      1,
+      3,
+      3
+     ],
+     "title": "This month",
+     "value": "PRG_Apps.fbEnergy.lrMonth",
+     "decimals": 1,
+     "unit": "kWh",
+     "icon": "energy"
+    },
+    {
+     "type": "value",
+     "at": [
+      7,
+      1,
+      3,
+      3
+     ],
+     "title": "Mean of the period",
+     "value": "PRG_Apps.fbEnergy.rMean",
+     "decimals": 1,
+     "unit": "kW",
+     "icon": "power"
+    },
+    {
+     "type": "value",
+     "at": [
+      10,
+      1,
+      3,
+      3
+     ],
+     "title": "Peak of the month",
+     "value": "PRG_Apps.fbEnergy.rPeak",
+     "decimals": 1,
+     "unit": "kW",
+     "icon": "power"
+    },
+    {
+     "type": "value",
+     "at": [
+      1,
+      4,
+      4,
+      3
+     ],
+     "title": "Records waiting",
+     "value": "PRG_Apps.fbEnergy.uiWaiting",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "value",
+     "at": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "title": "Delivered",
+     "value": "PRG_Apps.udiEnDelivered",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      4,
+      4,
+      3
+     ],
+     "title": "Peak alarm",
+     "items": [
+      {
+       "label": "Reset",
+       "variable": "PRG_Apps.xEnQuit",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      1,
+      7,
+      4,
+      2
+     ],
+     "title": "Power",
+     "unit": "kW",
+     "min": 0,
+     "max": 60,
+     "step": 6,
+     "variable": "PRG_Apps.rEnPower"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      5,
+      7,
+      4,
+      2
+     ],
+     "title": "Server",
+     "items": [
+      {
+       "label": "Connect",
+       "variable": "PRG_Apps.xEnOnline",
+       "action": "set"
+      },
+      {
+       "label": "Cut",
+       "variable": "PRG_Apps.xEnOnline",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      7,
+      4,
+      2
+     ],
+     "title": "Meter",
+     "items": [
+      {
+       "label": "Lost",
+       "variable": "PRG_Apps.xEnValid",
+       "action": "reset"
+      },
+      {
+       "label": "Back",
+       "variable": "PRG_Apps.xEnValid",
+       "action": "set"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

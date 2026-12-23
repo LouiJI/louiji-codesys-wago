@@ -1,0 +1,1400 @@
+{
+ "version": 1,
+ "screens": [
+  {
+   "name": "Eclairage",
+   "title": "Éclairage",
+   "subtitle": "PRG_Light",
+   "theme": "light",
+   "icon": "power",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Light.xLamp",
+      "text": "Allumé",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Éteint",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "status",
+     "at": [
+      1,
+      1,
+      6,
+      3
+     ],
+     "title": "Sortie",
+     "items": [
+      {
+       "label": "Lampe allumée",
+       "on": "PRG_Light.xLamp",
+       "tone": "accent",
+       "off": "Lampe éteinte"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      7,
+      1,
+      6,
+      3
+     ],
+     "title": "À essayer",
+     "text": "Appui : la lampe change d’état. Tout éteindre : elle reste éteinte."
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      4,
+      4
+     ],
+     "title": "Bouton-poussoir",
+     "items": [
+      {
+       "label": "Appuyer",
+       "variable": "PRG_Demo.xLiPress",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      5,
+      4,
+      8,
+      4
+     ],
+     "title": "Commandes centrales",
+     "items": [
+      {
+       "label": "Tout allumer",
+       "variable": "PRG_Demo.xLiAllOn",
+       "action": "set"
+      },
+      {
+       "label": "Tout éteindre",
+       "variable": "PRG_Demo.xLiAllOff",
+       "action": "set"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Volet",
+   "title": "Volet",
+   "subtitle": "FB_Shutter",
+   "theme": "light",
+   "icon": "process",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.xShLock",
+      "text": "Verrouillé",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Demo.fbShutter.xCmdUp",
+      "text": "Montée",
+      "tone": "accent",
+      "icon": "play"
+     },
+     {
+      "on": "PRG_Demo.fbShutter.xCmdDown",
+      "text": "Descente",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Arrêté",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Position estimée",
+     "value": "PRG_Demo.fbShutter.rPosition",
+     "unit": "%",
+     "decimals": 0
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "État",
+     "items": [
+      {
+       "label": "Position connue",
+       "on": "PRG_Demo.fbShutter.xPositionKnown",
+       "tone": "ok",
+       "off": "Position inconnue"
+      },
+      {
+       "label": "Relais montée",
+       "on": "PRG_Demo.fbShutter.xCmdUp",
+       "tone": "accent"
+      },
+      {
+       "label": "Relais descente",
+       "on": "PRG_Demo.fbShutter.xCmdDown",
+       "tone": "accent"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "Démarrages moteur",
+     "value": "PRG_Demo.fbShutter.udiStarts",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      5,
+      2
+     ],
+     "title": "Commandes",
+     "items": [
+      {
+       "label": "Monter",
+       "variable": "PRG_Demo.xShUp",
+       "action": "set"
+      },
+      {
+       "label": "Stop",
+       "variable": "PRG_Demo.xShStop",
+       "action": "set"
+      },
+      {
+       "label": "Descendre",
+       "variable": "PRG_Demo.xShDown",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      6,
+      4,
+      4,
+      2
+     ],
+     "title": "Position voulue",
+     "variable": "PRG_Demo.rShSet",
+     "min": 0,
+     "max": 100,
+     "step": 10,
+     "unit": "%"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      10,
+      4,
+      3,
+      2
+     ],
+     "title": "Lancer",
+     "items": [
+      {
+       "label": "Y aller",
+       "variable": "PRG_Demo.xShGo",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      6,
+      5,
+      2
+     ],
+     "title": "Verrou",
+     "items": [
+      {
+       "label": "Verrouiller",
+       "variable": "PRG_Demo.xShLock",
+       "action": "set"
+      },
+      {
+       "label": "Libérer",
+       "variable": "PRG_Demo.xShLock",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      6,
+      6,
+      7,
+      2
+     ],
+     "title": "À essayer",
+     "text": "Montée complète d’abord : la position devient connue."
+    }
+   ]
+  },
+  {
+   "name": "Modbus",
+   "title": "Modbus",
+   "subtitle": "FB_ModbusTcpRead",
+   "theme": "light",
+   "icon": "info",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.fbRead.xFault",
+      "text": "Défaut de liaison",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Demo.fbRead.xValid",
+      "text": "Données valides",
+      "tone": "ok",
+      "icon": "check"
+     },
+     {
+      "on": "PRG_Demo.xMbEnable",
+      "text": "Connexion",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Arrêté",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "status",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Liaison",
+     "items": [
+      {
+       "label": "Données valides",
+       "on": "PRG_Demo.fbRead.xValid",
+       "tone": "ok",
+       "off": "Pas de données valides"
+      },
+      {
+       "label": "Défaut",
+       "on": "PRG_Demo.fbRead.xFault",
+       "tone": "alarm"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "Lectures réussies",
+     "value": "PRG_Demo.fbRead.udiGood",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "value",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "Lectures en échec",
+     "value": "PRG_Demo.fbRead.udiBad",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      6,
+      4
+     ],
+     "title": "Lecture",
+     "items": [
+      {
+       "label": "Démarrer",
+       "variable": "PRG_Demo.xMbEnable",
+       "action": "set"
+      },
+      {
+       "label": "Arrêter",
+       "variable": "PRG_Demo.xMbEnable",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      7,
+      4,
+      6,
+      4
+     ],
+     "title": "À essayer",
+     "text": "Aucun serveur ici : le défaut est normal. Il prouve que la panne est vue."
+    }
+   ]
+  },
+  {
+   "name": "Consigne",
+   "title": "Consigne",
+   "subtitle": "FB_HmiSetpoint",
+   "theme": "light",
+   "icon": "settings",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.xSpNoRight",
+      "text": "Refusé : pas de droit",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Demo.xSpRange",
+      "text": "Refusé : hors limites",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Demo.xSpStep",
+      "text": "Refusé : écart",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Demo.xSpOk",
+      "text": "Acceptée",
+      "tone": "ok",
+      "icon": "check"
+     }
+    ],
+    "idle": {
+     "text": "En attente",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Consigne active",
+     "value": "PRG_Demo.rSpActive",
+     "unit": "°C",
+     "decimals": 1,
+     "icon": "temperature"
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "Réponse",
+     "items": [
+      {
+       "label": "Acceptée",
+       "on": "PRG_Demo.xSpOk",
+       "tone": "ok"
+      },
+      {
+       "label": "Pas de droit",
+       "on": "PRG_Demo.xSpNoRight",
+       "tone": "warn"
+      },
+      {
+       "label": "Hors 15 à 28 °C",
+       "on": "PRG_Demo.xSpRange",
+       "tone": "warn"
+      },
+      {
+       "label": "Écart de plus de 5 °C",
+       "on": "PRG_Demo.xSpStep",
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "Refus",
+     "value": "PRG_Demo.fbSet.udiRejected",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      1,
+      4,
+      4,
+      2
+     ],
+     "title": "Consigne demandée",
+     "variable": "PRG_Demo.rSpRequest",
+     "min": 10,
+     "max": 35,
+     "step": 1,
+     "unit": "°C"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      5,
+      4,
+      3,
+      2
+     ],
+     "title": "Validation",
+     "items": [
+      {
+       "label": "Appliquer",
+       "variable": "PRG_Demo.xSpApply",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      8,
+      4,
+      5,
+      2
+     ],
+     "title": "Droits",
+     "items": [
+      {
+       "label": "Autoriser",
+       "variable": "PRG_Demo.xSpAllowed",
+       "action": "set"
+      },
+      {
+       "label": "Interdire",
+       "variable": "PRG_Demo.xSpAllowed",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      1,
+      6,
+      12,
+      2
+     ],
+     "title": "À essayer",
+     "text": "Appliquer sans droit, puis avec. Demander 30 °C, puis un écart de plus de 5 °C."
+    }
+   ]
+  },
+  {
+   "name": "Liaison",
+   "title": "Liaison",
+   "subtitle": "FB_CommWatchdog",
+   "theme": "light",
+   "icon": "info",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.fbDog.xAlive",
+      "text": "Liaison perdue",
+      "tone": "alarm",
+      "icon": "fault",
+      "invert": true
+     }
+    ],
+    "idle": {
+     "text": "Liaison vivante",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "status",
+     "at": [
+      1,
+      1,
+      6,
+      3
+     ],
+     "title": "État",
+     "items": [
+      {
+       "label": "Liaison vivante",
+       "on": "PRG_Demo.fbDog.xAlive",
+       "tone": "ok",
+       "off": "Liaison perdue"
+      },
+      {
+       "label": "Coupure simulée",
+       "on": "PRG_Demo.xDogCut",
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      7,
+      1,
+      6,
+      3
+     ],
+     "title": "Compteur reçu",
+     "value": "PRG_Demo.uiDogCounter",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      6,
+      4
+     ],
+     "title": "Câble",
+     "items": [
+      {
+       "label": "Couper",
+       "variable": "PRG_Demo.xDogCut",
+       "action": "set"
+      },
+      {
+       "label": "Rétablir",
+       "variable": "PRG_Demo.xDogCut",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      7,
+      4,
+      6,
+      4
+     ],
+     "title": "À essayer",
+     "text": "Couper : la perte est signalée après 3 s."
+    }
+   ]
+  },
+  {
+   "name": "Pompes",
+   "title": "Pompes",
+   "subtitle": "FB_TwoPumps",
+   "theme": "light",
+   "icon": "pump",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.fbPumps.xNoPump",
+      "text": "Aucune pompe",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Demo.fbPumps.xPump1",
+      "text": "Pompe 1 en marche",
+      "tone": "accent",
+      "icon": "play"
+     },
+     {
+      "on": "PRG_Demo.fbPumps.xPump2",
+      "text": "Pompe 2 en marche",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Arrêté",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "status",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Pompes",
+     "items": [
+      {
+       "label": "Pompe 1",
+       "on": "PRG_Demo.fbPumps.xPump1",
+       "tone": "accent"
+      },
+      {
+       "label": "Pompe 2",
+       "on": "PRG_Demo.fbPumps.xPump2",
+       "tone": "accent"
+      },
+      {
+       "label": "Aucune disponible",
+       "on": "PRG_Demo.fbPumps.xNoPump",
+       "tone": "alarm"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "Pompe choisie",
+     "value": "PRG_Demo.fbPumps.usiDuty",
+     "decimals": 0,
+     "icon": "pump"
+    },
+    {
+     "type": "value",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "Permutations",
+     "value": "PRG_Demo.udiPuChanges",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      6,
+      2
+     ],
+     "title": "Demande",
+     "items": [
+      {
+       "label": "Marche",
+       "variable": "PRG_Demo.xPuRequest",
+       "action": "set"
+      },
+      {
+       "label": "Arrêt",
+       "variable": "PRG_Demo.xPuRequest",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      7,
+      4,
+      6,
+      2
+     ],
+     "title": "À essayer",
+     "text": "Permutation toutes les 15 s de marche, repos de 2 s."
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      6,
+      6,
+      2
+     ],
+     "title": "Défaut pompe 1",
+     "items": [
+      {
+       "label": "Défaut",
+       "variable": "PRG_Demo.xPuFault1",
+       "action": "set"
+      },
+      {
+       "label": "Réparée",
+       "variable": "PRG_Demo.xPuFault1",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      7,
+      6,
+      6,
+      2
+     ],
+     "title": "Défaut pompe 2",
+     "items": [
+      {
+       "label": "Défaut",
+       "variable": "PRG_Demo.xPuFault2",
+       "action": "set"
+      },
+      {
+       "label": "Réparée",
+       "variable": "PRG_Demo.xPuFault2",
+       "action": "reset"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Analogique",
+   "title": "Analogique",
+   "subtitle": "FB_AnalogInput",
+   "theme": "light",
+   "icon": "level",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.fbAnalog.xFault",
+      "text": "Défaut capteur",
+      "tone": "alarm",
+      "icon": "fault"
+     }
+    ],
+    "idle": {
+     "text": "Mesure valide",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Valeur utilisée",
+     "value": "PRG_Demo.fbAnalog.rValue",
+     "unit": "%",
+     "decimals": 1
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "État",
+     "items": [
+      {
+       "label": "Défaut capteur",
+       "on": "PRG_Demo.fbAnalog.xFault",
+       "tone": "alarm",
+       "off": "Capteur correct"
+      },
+      {
+       "label": "Fil coupé (simulé)",
+       "on": "PRG_Demo.xAiWire",
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "À essayer",
+     "text": "Fil coupé : valeur gardée 3 s, puis repli à 5 %."
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      1,
+      4,
+      6,
+      4
+     ],
+     "title": "Signal du capteur",
+     "variable": "PRG_Demo.rAiSensor",
+     "min": 0,
+     "max": 100,
+     "step": 10,
+     "unit": "%"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      7,
+      4,
+      6,
+      4
+     ],
+     "title": "Fil du capteur",
+     "items": [
+      {
+       "label": "Couper",
+       "variable": "PRG_Demo.xAiWire",
+       "action": "set"
+      },
+      {
+       "label": "Rétablir",
+       "variable": "PRG_Demo.xAiWire",
+       "action": "reset"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Alarme",
+   "title": "Alarme",
+   "subtitle": "FB_Alarm",
+   "theme": "light",
+   "icon": "alarm",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.xAlActive",
+      "text": "À acquitter",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "PRG_Demo.xAlGone",
+      "text": "Disparue",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Demo.xAlAcked",
+      "text": "Acquittée",
+      "tone": "warn",
+      "icon": "check"
+     }
+    ],
+    "idle": {
+     "text": "Normal",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "status",
+     "at": [
+      1,
+      1,
+      8,
+      3
+     ],
+     "title": "État",
+     "items": [
+      {
+       "label": "Présente, non acquittée",
+       "on": "PRG_Demo.xAlActive",
+       "tone": "alarm"
+      },
+      {
+       "label": "Présente, acquittée",
+       "on": "PRG_Demo.xAlAcked",
+       "tone": "warn"
+      },
+      {
+       "label": "Disparue, non acquittée",
+       "on": "PRG_Demo.xAlGone",
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "Nombre d’apparitions",
+     "value": "PRG_Demo.fbAlarm.udiCount",
+     "decimals": 0,
+     "icon": "count"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      5,
+      4
+     ],
+     "title": "Défaut simulé",
+     "items": [
+      {
+       "label": "Provoquer",
+       "variable": "PRG_Demo.xAlCondition",
+       "action": "set"
+      },
+      {
+       "label": "Supprimer",
+       "variable": "PRG_Demo.xAlCondition",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      6,
+      4,
+      3,
+      4
+     ],
+     "title": "Opérateur",
+     "items": [
+      {
+       "label": "Acquitter",
+       "variable": "PRG_Demo.xAlAck",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      9,
+      4,
+      4,
+      4
+     ],
+     "title": "À essayer",
+     "text": "L’alarme arrive après 2 s. La supprimer sans acquitter : elle reste visible."
+    }
+   ]
+  },
+  {
+   "name": "Chauffage",
+   "title": "Chauffage",
+   "subtitle": "FB_HeatingCircuit",
+   "theme": "light",
+   "icon": "heater",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.fbHeat.xFrost",
+      "text": "Protection antigel",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_Demo.fbHeat.xPump",
+      "text": "Chauffe",
+      "tone": "accent",
+      "icon": "play"
+     },
+     {
+      "on": "PRG_Demo.fbHeat.xSummer",
+      "text": "Arrêt été",
+      "tone": "neutral",
+      "icon": "stop"
+     }
+    ],
+    "idle": {
+     "text": "Arrêté",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Consigne de départ",
+     "value": "PRG_Demo.fbHeat.rSupplySetpoint",
+     "unit": "°C",
+     "decimals": 1,
+     "icon": "temperature"
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "État",
+     "items": [
+      {
+       "label": "Pompe",
+       "on": "PRG_Demo.fbHeat.xPump",
+       "tone": "accent"
+      },
+      {
+       "label": "Antigel",
+       "on": "PRG_Demo.fbHeat.xFrost",
+       "tone": "warn"
+      },
+      {
+       "label": "Été",
+       "on": "PRG_Demo.fbHeat.xSummer",
+       "tone": "neutral"
+      },
+      {
+       "label": "Plancher chauffant",
+       "on": "PRG_Demo.xHeFloor",
+       "tone": "neutral",
+       "off": "Radiateurs"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "À essayer",
+     "text": "Arrêter à 0 °C : antigel. Sonde en panne : calcul à 0 °C."
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      1,
+      4,
+      4,
+      2
+     ],
+     "title": "Température extérieure",
+     "variable": "PRG_Demo.rHeOutside",
+     "min": -20,
+     "max": 30,
+     "step": 1,
+     "unit": "°C"
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      5,
+      4,
+      4,
+      2
+     ],
+     "title": "Consigne ambiance",
+     "variable": "PRG_Demo.rHeRoom",
+     "min": 15,
+     "max": 25,
+     "step": 1,
+     "unit": "°C"
+    },
+    {
+     "type": "buttons",
+     "at": [
+      9,
+      4,
+      4,
+      2
+     ],
+     "title": "Chauffage",
+     "items": [
+      {
+       "label": "Marche",
+       "variable": "PRG_Demo.xHeEnable",
+       "action": "set"
+      },
+      {
+       "label": "Arrêt",
+       "variable": "PRG_Demo.xHeEnable",
+       "action": "reset"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      6,
+      6,
+      2
+     ],
+     "title": "Émetteur",
+     "items": [
+      {
+       "label": "Radiateurs",
+       "variable": "PRG_Demo.xHeFloor",
+       "action": "reset"
+      },
+      {
+       "label": "Plancher",
+       "variable": "PRG_Demo.xHeFloor",
+       "action": "set"
+      }
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      7,
+      6,
+      6,
+      2
+     ],
+     "title": "Sonde extérieure",
+     "items": [
+      {
+       "label": "En panne",
+       "variable": "PRG_Demo.xHeFault",
+       "action": "set"
+      },
+      {
+       "label": "Réparée",
+       "variable": "PRG_Demo.xHeFault",
+       "action": "reset"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Escalier",
+   "title": "Escalier",
+   "subtitle": "PRG_StairLight",
+   "theme": "light",
+   "icon": "power",
+   "login": false,
+   "size": "1280x720",
+   "grid": [
+    12,
+    8
+   ],
+   "machine": {
+    "states": [
+     {
+      "on": "PRG_Demo.xStWarning",
+      "text": "Préavis d’extinction",
+      "tone": "warn",
+      "icon": "warning"
+     },
+     {
+      "on": "PRG_StairLight.xLamp",
+      "text": "Allumé",
+      "tone": "accent",
+      "icon": "play"
+     }
+    ],
+    "idle": {
+     "text": "Éteint",
+     "tone": "neutral",
+     "icon": "stop"
+    }
+   },
+   "widgets": [
+    {
+     "type": "value",
+     "at": [
+      1,
+      1,
+      4,
+      3
+     ],
+     "title": "Niveau de lumière",
+     "value": "PRG_StairLight.rLevel",
+     "unit": "%",
+     "decimals": 0
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      1,
+      4,
+      3
+     ],
+     "title": "État",
+     "items": [
+      {
+       "label": "Lampe",
+       "on": "PRG_StairLight.xLamp",
+       "tone": "accent"
+      },
+      {
+       "label": "Préavis",
+       "on": "PRG_Demo.xStWarning",
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "at": [
+      9,
+      1,
+      4,
+      3
+     ],
+     "title": "À essayer",
+     "text": "12 s d’éclairage, dont 4 s de préavis à 30 %."
+    },
+    {
+     "type": "buttons",
+     "at": [
+      1,
+      4,
+      12,
+      4
+     ],
+     "title": "Bouton-poussoir",
+     "items": [
+      {
+       "label": "Appuyer",
+       "variable": "PRG_Demo.xStPress",
+       "action": "set"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

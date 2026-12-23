@@ -1,0 +1,3 @@
+# GitHub has no Structured Text language and takes .st for Smalltalk.
+# Pascal is the closest for syntax colouring.
+*.st linguist-language=Pascal

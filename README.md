@@ -1,0 +1,288 @@
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/img/title-dark.svg"><img src="assets/img/title-light.svg" alt="codesys-wago" width="700"></picture></p>
+
+<p align="center">
+<a href="README.md"><img src="assets/img/lang-en-on.svg" alt="English"></a>&nbsp;
+<a href="README.fr.md"><img src="assets/img/lang-fr.svg" alt="Français"></a>
+</p>
+
+<p align="center"><b>Skill for AI agents: WAGO block selection, ST code, CODESYS V3.5 build and simulation</b></p>
+
+<p align="center">
+<img src="assets/img/b-codesys.svg" alt="CODESYS V3.5">
+<img src="assets/img/b-wago.svg" alt="BC100, CC100, PFC">
+<a href="https://github.com/johannesPettersson80/codesys-mcp-toolkit"><img src="assets/img/b-mcp-en.svg" alt="codesys-mcp-toolkit"></a>
+<a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
+</p>
+
+<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
+
+Describe an automation need: the agent picks the WAGO library and block, writes the ST code and checks that it fits the controller. With the [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit) bridge, it builds, fixes and simulates in CODESYS by itself.
+
+<p align="center"><img src="assets/demo-en.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm and FB_HeatingCircuit in simulation" width="820"></p>
+<p align="center"><sub>Four examples of the repository. Values read from the CODESYS simulation, faster playback, screens in French.</sub></p>
+
+<table align="center">
+<tr>
+<td align="center" width="200"><h3>126</h3>block cards,<br>compiled call</td>
+<td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
+<td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
+<td align="center" width="200"><h3>10</h3>ST examples,<br>simulated</td>
+</tr>
+</table>
+
+## Results
+
+Programs that build **at the first draft**, with no compiler at hand:
+
+| | First 10 requests (32 cards) | 10 new requests (122 cards) |
+| --- | :-: | :-: |
+| No skill, no web access | 1 / 10 | 1 / 10 |
+| This repository | 5 / 10 | 6 / 10 |
+| This repository + local WAGO documentation | not tested | 10 / 10 |
+
+One run for each case, different requests in each column. [Method and reservations](benchmark/README.md).
+
+## Quick start
+
+**1. Install the skill**
+
+```bash
+git clone https://github.com/LouiJI/louiji-codesys-wago.git
+mkdir -p ~/.claude/skills
+cp -r louiji-codesys-wago/skills/codesys-wago ~/.claude/skills/
+```
+
+<details>
+<summary>PowerShell</summary>
+
+```powershell
+git clone https://github.com/LouiJI/louiji-codesys-wago.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude\skills\"
+```
+
+</details>
+
+Claude app: zip `skills/codesys-wago` and import it as a skill, if the plan and organization allow it.
+
+**2. Add the CODESYS bridge** (optional, recommended)
+
+| | Skill only | Skill + bridge |
+| --- | :-: | :-: |
+| Block selection, ST code, diagnosis | ✅ | ✅ |
+| BC100, CC100, PFC200 compatibility | ✅ | ✅ |
+| Visualization and cybersecurity advice | ✅ | ✅ |
+| Build and error fixing | ❌ | ✅ |
+| Simulation tests | ❌ | ✅ |
+| Visualization generation | ❌ | ✅ |
+
+<details>
+<summary><b>Install the bridge</b></summary>
+
+Required: Windows, CODESYS V3.5 with the Scripting add-on (tested with 3.5.22.10), Node.js ≥ 20 and the WAGO Devices and Libraries package of the target controller. Bridge tested in version 2.16.1.
+
+```bash
+npm install -g @codesys/mcp-toolkit
+```
+
+```json
+{
+  "mcpServers": {
+    "codesys": {
+      "command": "codesys-mcp-tool",
+      "args": ["--workspace", "C:\\PLC\\Projects"]
+    }
+  }
+}
+```
+
+File location and other MCP clients: [bridge documentation](https://github.com/johannesPettersson80/codesys-mcp-toolkit#quick-start).
+
+</details>
+
+> [!WARNING]
+> The bridge modifies and saves the open project. Work on a copy or under version control.
+
+**3. Ask**
+
+```text
+PFC200, 2 pumps, 24 h changeover, takeover on fault. Write the FB and the tests, then simulate.
+BC100, Modbus TCP meter, FC3, 10 registers, MQTT publishing. Give the blocks and the code.
+C32 on the aData input of FbPublishMQTT_2: cause and fix.
+```
+
+```text
+need ─> block ─> ST ─> build ─> simulation ─> code + proof
+                 ^      │         │
+                 └──────┴─ error ─┘
+```
+
+The agent does not invent pins, states the level of proof (compiled, simulated, bench, site) and does not act on a real controller without an explicit request.
+
+## Applications
+
+Four plants ready to adapt, 20 scenarios checked in simulation.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st"><img src="assets/screens/app-boilers.png" alt="FB_BoilerRoom"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st">Boiler room</a></b><br>2 boilers in sequence, heating curve, pump, safety chain</td>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_AirHandling.st"><img src="assets/screens/app-air.png" alt="FB_AirHandling"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_AirHandling.st">Air handling unit</a></b><br>Damper, fans, cooling, recovery, heating, frost, fire</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_LightZone.st"><img src="assets/screens/app-light.png" alt="FB_LightZone"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_LightZone.st">Light zone</a></b><br>Presence, constant light, buttons, DALI</td>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_EnergyLog.st"><img src="assets/screens/app-energy.png" alt="FB_EnergyLog"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_EnergyLog.st">Energy log</a></b><br>Day, month, peak, buffer during a network cut, MQTT</td>
+</tr>
+</table>
+
+Test bench and use: [`examples/applications/`](skills/codesys-wago/examples/applications/). DALI, 750-494 meter and MQTT connection: [`PRG_AppsBus.st`](skills/codesys-wago/examples/applications/PRG_AppsBus.st), built only.
+
+## Examples
+
+| File | Checked in simulation | Screen |
+| --- | --- | :-: |
+| [`PRG_Light`](skills/codesys-wago/examples/PRG_Light.st) | Toggle, hold, central commands | [png](assets/screens/light.png) |
+| [`PRG_StairLight`](skills/codesys-wago/examples/PRG_StairLight.st) | Warning at 30 %, restart during the warning | [png](assets/screens/stairs.png) |
+| [`FB_HeatingCircuit`](skills/codesys-wago/examples/FB_HeatingCircuit.st) | Heating curve, summer stop, frost, sensor fault (5 cases) | [png](assets/screens/heating.png) |
+| [`FB_ModbusTcpRead`](skills/codesys-wago/examples/FB_ModbusTcpRead.st) | Error path only (closed port) | [png](assets/screens/modbus.png) |
+| [`FB_Shutter`](skills/codesys-wago/examples/FB_Shutter.st) | Position, lock, motor rest ≥ 502 ms | [png](assets/screens/shutter.png) |
+| [`FB_TwoPumps`](skills/codesys-wago/examples/FB_TwoPumps.st) | Changeover, takeover, mutual exclusion, rest ≥ 554 ms (8 cases) | [png](assets/screens/pumps.png) |
+| [`FB_AnalogInput`](skills/codesys-wago/examples/FB_AnalogInput.st) | Scaling, filter, fault, replacement (6 cases) | [png](assets/screens/analog.png) |
+| [`FB_Alarm`](skills/codesys-wago/examples/FB_Alarm.st) | Delay, acknowledgement, going away (6 cases) | [png](assets/screens/alarm.png) |
+| [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Rights, limits, largest step, NaN | [png](assets/screens/setpoint.png) |
+| [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Alive, lost, back | [png](assets/screens/watchdog.png) |
+
+Checked in simulation, not machine safety functions. Visualizations: [how to rebuild them](skills/codesys-wago/examples/demo/README.md).
+
+<details>
+<summary><b>Extract: pump selection in FB_TwoPumps</b></summary>
+
+```pascal
+usiNext := usiDuty;
+IF usiDuty = 1 AND xFault1 AND NOT xFault2 THEN
+    usiNext := 2;
+ELSIF usiDuty = 2 AND xFault2 AND NOT xFault1 THEN
+    usiNext := 1;
+ELSIF tRun >= tChangeover AND NOT xFault1 AND NOT xFault2 THEN
+    usiNext := 3 - usiDuty;
+END_IF
+```
+
+</details>
+
+## Block cards
+
+Each card gives the use, a call that builds and the pitfalls. Example, `FbFan_1Level`:
+
+```pascal
+fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
+    xV_Belt := xFlowOk, typConfigParameters := typFan, xQuit := xQuit,
+    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
+```
+
+- **Observed:** loss of flow → stop, `xErrorFan` held until a rising edge of `xQuit`.
+- **Pitfall:** `xEnableFan` still TRUE → immediate restart on acknowledgement.
+
+| Domain | Cards | Examples |
+| --- | :-: | --- |
+| Lighting, shades, weather | 18 | `FbLatchingRelay` `FbDimDoubleButton` `FbMacroConstantLightControl` `FbSunshadeActuator` `FbWindAlarm` `FbCalculateSunriseSunset` |
+| HVAC | 38 | `FbHeatingCharacteristics` `FbPIDController` `FbPump` `FbFan_2Level` `FbModulatingBoiler` `FbDHWController` `FbPlateHeatExchanger` |
+| Signals, counters, schedules | 6 | `Fu2Point` `FbHysteresis` `FbImpulseCounter` `FbOperatingHours_01` `FbScheduleWeekly` |
+| Buses, sensors, energy | 32 | `FbMbMasterTcp` `FbDaliMaster` `FbDPT_Bool_pro` `FbMBusHeat` `FbSMI_Move_Pos` `FbEnoceanF60201_RockerSwitch_2_Rocker` `FbGENIbusMagna3_Pump` `FbAC_Compact_495` |
+| Network, files, system | 18 | `FbHTTPs_Get_2` `FbSmtpSendMail` `Fb_JSON_Writer_01` `FbDatalogger` `FbMySql_Execute` `Fb_DB_ReadWrite` |
+| WAGO France | 14 | `FbTeleInfoBasic` `FbFilPilote` `FbPermut2Pumps` `FbCommandOpenVPN` `FbHttpsGet` `FbNTPconfig` |
+
+Cards: [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). All block names: [`library-index.md`](skills/codesys-wago/references/library-index.md).
+
+## Compatibility
+
+One block per library, built with code generation under CODESYS 3.5.22.10.
+
+| Libraries | BC100<br>750-8001 | CC100<br>751-9301 | PFC200<br>750-8212 |
+| --- | :-: | :-: | :-: |
+| Building, BuildingHVAC, Scheduler | ✅ | ✅ | ✅ |
+| PlcModbus, DALI, KNX_02, M_Bus, MP_Bus, SMI | ✅ | ✅ | ✅ |
+| Cloud (MQTT), JSON | ✅ | ✅ | ✅ |
+| Teleinfo_FR, FilPilote_FR | ✅ | ✅ | ✅ |
+| HTTP, Mail, FTP, SNMP (manager), ConfigTool | ❌ | ✅ | ✅ |
+
+Extract. PFC100: not built. [25 libraries, versions and causes of the failures](skills/codesys-wago/references/compatibility.md).
+
+## Reference
+
+<details>
+<summary><b>Repository contents</b></summary>
+
+| Item | Description |
+| --- | --- |
+| [`SKILL.md`](skills/codesys-wago/SKILL.md) | Entry point, working rules, routing to the references |
+| [`references/solutions.md`](skills/codesys-wago/references/solutions.md) | Need → library → block table |
+| [`references/blocks.md`](skills/codesys-wago/references/blocks.md) | 32 cards: pins, compiled call, observed behaviour, pitfalls |
+| [`references/blocks-more.md`](skills/codesys-wago/references/blocks-more.md) | 94 cards: compiled call, pitfalls |
+| [`references/library-index.md`](skills/codesys-wago/references/library-index.md) | 79 libraries (1873 blocks and functions) and 42 WAGO France libraries, entry block of each |
+| [`references/compatibility.md`](skills/codesys-wago/references/compatibility.md) | 25 libraries × 3 controllers, migration 3.5.22.10 → 3.5.22.60 |
+| [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Memory, RETAIN, I/O, specifics of each controller |
+| [`references/commissioning.md`](skills/codesys-wago/references/commissioning.md) | IP, boot application, firmware, backup, LEDs, faults |
+| [`references/st-and-tests.md`](skills/codesys-wago/references/st-and-tests.md) | ST conventions, compiler error codes, simulation tests |
+| [`references/visualization.md`](skills/codesys-wago/references/visualization.md) | Page structure, alarms, access rights, WebVisu |
+| [`references/security.md`](skills/codesys-wago/references/security.md) | Advisories, hardening, protocols, review |
+| [`references/working-method.md`](skills/codesys-wago/references/working-method.md) | Method: scope, minimal change, proof |
+| [`examples/`](skills/codesys-wago/examples/) | 10 ST examples and 10 test visualizations |
+| [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
+| [`benchmark/`](benchmark/) | Comparison with and without the skill |
+| [`scripts/wago_docs.py`](skills/codesys-wago/scripts/wago_docs.py) | Local search in the WAGO documentation |
+
+</details>
+
+<details>
+<summary><b>Order used to check a block interface</b></summary>
+
+1. with the bridge: `get_signature`, pins of the installed version;
+2. card in `blocks.md` or `blocks-more.md`;
+3. local documentation, with `wago_docs.py show <block>`;
+4. otherwise, code marked "not compiled" with the pins to check.
+
+</details>
+
+<details>
+<summary><b>Search in a local WAGO documentation</b></summary>
+
+`wago_docs.py` searches a local documentation folder. No WAGO or CODESYS documentation is distributed in this repository.
+
+| Command | Effect |
+| --- | --- |
+| `setup <folder>` | Stores the folder in `~/.codesys-wago.json` |
+| `pack` | Copies the library documentation into the installed skill, for private use |
+| `find <words>` | Finds a block by need |
+| `show <block> [--example]` | Shows the interface of a block |
+| `lib <name> [--all]` | Lists the content of a library |
+| `libs [filter]` | Lists the documented libraries |
+| `grep <pattern> [--file F]` | Searches `.txt`, `.md`, `.html`, `.pdf` |
+
+```bash
+python skills/codesys-wago/scripts/wago_docs.py setup "C:/docs/wago"
+python skills/codesys-wago/scripts/wago_docs.py show FbLatchingRelay
+```
+
+- Library files expected: `<Library>_v<version>_Complete_Documentation`, as `.txt` or `.md`.
+- `pack`: the copy is then read without `setup`, also where the original folder is out of reach. `references/local/` is ignored by git and must not be redistributed.
+- PDF: needs `pdftotext` or `pypdf`.
+- `grep` leaves out files marked internal or confidential when the marking is readable as text. `--include-internal` includes them.
+
+</details>
+
+<details>
+<summary><b>Data and privacy</b></summary>
+
+- `wago_docs.py`: reads the configured folder or the private copy in the skill, no network connection.
+- The excerpts found are passed to the agent in use, like any file it reads.
+- `codesys-mcp-toolkit`: third-party project, see its [Safety section](https://github.com/johannesPettersson80/codesys-mcp-toolkit#safety).
+
+</details>
+
+## Contributing
+
+Issues and pull requests: fixes, block cards, build results for other controllers. Give the CODESYS, package and library versions. Do not submit vendor documentation, customer projects or confidential material.
+
+## License
+
+[MIT](LICENSE), excluding WAGO and CODESYS software and documentation. Unofficial project, not affiliated with WAGO or the CODESYS Group; trademarks belong to their owners. `FB_Shutter` is inspired by [HomeAutomation.CoDeSys3](https://github.com/MichielVanwelsenaere/HomeAutomation.CoDeSys3) (MIT), original code.

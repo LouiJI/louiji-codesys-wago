@@ -1,0 +1,32 @@
+# Vendor documentation and customer material must never be committed
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*_Complete_Documentation.txt
+final_wago.txt
+/docs/
+/Source/
+/private/
+
+# Pins extracted from local vendor documentation
+skills/codesys-wago/references/local/
+
+# CODESYS projects and build files
+*.project
+*.projectarchive
+*.library
+*.compiled-library*
+*.package
+*.opt
+*.bootinfo*
+*.app
+*.crc
+
+# Tools
+.codesys-wago.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

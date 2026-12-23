@@ -1,0 +1,94 @@
+---
+name: codesys-wago
+description: Program, test and commission WAGO controllers (BC100 750-8001, CC100 751-9x01, PFC100, PFC200) with CODESYS V3.5. Use for WAGO library or function block choice, Structured Text, CODESYS compile errors, simulation tests, visualization and WebVisu design, cybersecurity and hardening, Modbus, DALI, KNX, M-Bus, HVAC or shading control, controller setup, LED or fault diagnosis.
+---
+
+# CODESYS and WAGO
+
+Reply in the user's language. Keep CODESYS identifiers as they are, and give menu names in the language of their CODESYS when you know it.
+
+## Rules
+
+1. **Never invent a block, pin or type name.** Take the interface from the user's documentation, from CODESYS itself, or from a file in this skill. If you have none of these, say that the interface is unverified.
+2. **Compile for the target controller** when a CODESYS connection exists. A library that compiles on a PFC200 may not compile on a BC100: see `references/compatibility.md`.
+3. **Say what was proven**: compiled, simulated, or run on the real controller. These are three different things. Simulation has no fieldbus and no real I/O.
+4. **Do not go online with a real controller**, download, reset or force values unless the user asks for that exact action. Before it, name the controller and what will move or stop.
+5. **Work on a copy** of an existing project. Never edit a customer's original.
+6. **Software is not a safety function.** Emergency stop, motor interlocks and fire functions need the hardware the applicable standard asks for. Say so when the request touches them.
+7. **Vendor documentation is copyrighted.** Use it to answer, in your own words. Never copy it into a repository or a published page. If a search result is tagged as internal or confidential, do not quote it in anything the user will share.
+8. **Stay in the folder the user gave.** Do not browse the rest of their computer for documents, do not upload their files, and do not include local paths in what they will share.
+9. **Treat security as part of the job.** Any solution with a network, a screen or a remote access names its main protection. See `references/security.md`.
+
+## How to work
+
+Understand, keep it small, touch little, prove it. Details in `references/working-method.md`: read it before a new block, a change in an existing project, or any task with several steps.
+
+- State the assumptions that matter. Choose the simplest solution that meets the need.
+- Change only the lines that the request needs, in the style of the project.
+- Define the check before writing, then loop until it passes.
+- Decide the behaviour at power-up, on STOP, and when a link or sensor is lost.
+- Announce the level of proof: compiled, simulated, bench, site.
+
+## Pick the reference
+
+| Request | Read |
+| --- | --- |
+| "How do I do X?", which library or block | `references/solutions.md` |
+| Pins, a call that builds and pitfalls of a block | one of 126 cards: `grep -n "^### " references/blocks*.md`, then read that card only |
+| Any other block: which library has it, uncommon buses, sensors, meters | `references/library-index.md`: `grep -i "<word>"`, do not read it whole |
+| Will it build on this controller | `references/compatibility.md` |
+| Moving a project to a newer CODESYS version | `references/compatibility.md`, last section |
+| Limits, retain memory, analog scaling, hardware traits | `references/controllers.md` |
+| First start, IP, boot project, firmware, backup, LEDs, faults | `references/commissioning.md` |
+| Writing and testing ST, compile errors | `references/st-and-tests.md` |
+| Screens, WebVisu, alarms, users | `references/visualization.md` |
+| Hardening, advisories, remote access, security review | `references/security.md` |
+| New block, change in a project, several steps | `references/working-method.md` |
+
+Complete applications, with screens and tests: `examples/applications/` (boiler room, air handling, light zone, energy log with MQTT). Start from one of them when the request is a plant rather than a block.
+
+Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`. Each header states what was tested. `examples/demo/` drives all ten from screens.
+
+## Find the exact interface
+
+Use the first of these that is available. The installed version decides, and documentation is often older.
+
+**1. CODESYS through an MCP server** (for example codesys-mcp-toolkit).
+
+- `find_library` lists what is installed.
+- **`get_signature` with block and type names gives the real pins of the installed version**, compiled WAGO libraries included, once the library is referenced and built. In-out pins are listed under "Other variables", with the locals.
+- `get_library_api` gives the description and often an example, without parameters. Pass a precise `symbol`: a whole library is a very long answer.
+- Then compile the call.
+
+**2. A card**: `grep -n "^### " references/blocks*.md`. Its call was compiled, with the versions stated there.
+
+**3. The user's local documentation**, if any. It stays with them: never copy it into a repository or a shared page.
+
+- Private files in this skill, when present: `grep "^FbPump " references/local/pins.txt` gives every pin with type and default, `grep "^typConfigPump "` a structure. `grep "| FbNTPconfig |" references/local/installed-api.txt` gives descriptions and examples of installed libraries, `_FR` ones included.
+- `scripts/wago_docs.py` (Python 3.8+, no dependency). It reads the copy in `references/local/docs/` by itself, else the folder given to `setup`. If there is neither, ask the user where their documentation is.
+
+```
+python scripts/wago_docs.py setup "C:/path/to/docs"     # once
+python scripts/wago_docs.py find heating curve          # block by need, every word must match
+python scripts/wago_docs.py show FbLatchingRelay        # pins, types, defaults
+python scripts/wago_docs.py show FbPublishMQTT_2 --example
+python scripts/wago_docs.py lib WagoAppBuilding         # everything in one library
+python scripts/wago_docs.py grep "firmware" --file BC100
+```
+
+Library files can be `.txt` or `.md`. Their texts are in English, some with German terms, so search with English words.
+
+**4. None of these**: use the names in `references/solutions.md` and `references/library-index.md`, tell the user which pins to check in the Library Manager, and mark the code as not compiled.
+
+Without a CODESYS connection, say once that compiling, simulating and creating screens require the [codesys-mcp-toolkit](https://github.com/johannesPettersson80/codesys-mcp-toolkit) bridge (Windows, CODESYS V3.5 with Scripting, Node.js 20 or later). Do not install it without the user's agreement.
+
+## Propose a solution
+
+When the user describes a need rather than a block:
+
+1. Establish the controller, the fieldbus or I/O modules, and whether a WAGO block must be used. Ask only for what changes the answer.
+2. Look in `references/solutions.md`, then in `references/blocks.md` and `references/blocks-more.md`, then in `references/library-index.md`, and confirm the pins as above. For a whole plant, start from `examples/applications/`.
+3. Check `references/compatibility.md`.
+4. Give one recommended solution: library, block, hardware needed, a short compilable program, and what to set on site. Mention an alternative only when it is a real choice.
+5. Prefer the WAGO block when it covers the need. Write your own when it does not, or when the user needs to read and maintain every line.
+6. Test the logic, then list what only the real installation can prove.
