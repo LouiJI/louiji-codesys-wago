@@ -4,10 +4,10 @@ Four native CODESYS visualizations, 1920 x 1080, each driven by a block of this 
 
 | Screen | Block | What it shows | Video |
 | --- | --- | --- | --- |
-| [`vehicle-airlock`](vehicle-airlock/) | `FB_BarrierAirlock` | Arms, vehicles, lights, ground loops, beams, sequence | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-en.mp4) |
-| [`boiler-room`](boiler-room/) | `FB_BoilerRoom` | Flames, water flow, heating curve, outside weather, faults | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-en.mp4) |
-| [`air-handling`](air-handling/) | `FB_AirHandling` | Cut-away unit: dampers, fans, wheel, coils, air paths and their temperatures | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-en.mp4) |
-| [`office-floor`](office-floor/) | `FB_LightZone`, `FB_Shutter` | Three zones: light, daylight, blinds, presence, one simulated day in 96 s | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-en.mp4) |
+| [`vehicle-airlock`](vehicle-airlock/) | `FB_BarrierAirlock` | Arms, vehicles, lights, ground loops, beams, sequence | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-en.mp4) |
+| [`boiler-room`](boiler-room/) | `FB_BoilerRoom` | Flames, water flow, heating curve, outside weather, faults | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-en.mp4) |
+| [`air-handling`](air-handling/) | `FB_AirHandling` | Cut-away unit: dampers, fans, wheel, coils, air paths and their temperatures | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-en.mp4) |
+| [`office-floor`](office-floor/) | `FB_LightZone`, `FB_Shutter` | Three zones: light, daylight, blinds, presence, one simulated day in 96 s | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-en.mp4) |
 
 ![Air handling unit](../assets/video/air-handling-en.webp)
 

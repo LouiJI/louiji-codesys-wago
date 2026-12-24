@@ -23,12 +23,12 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4"><img src="assets/video/vehicle-airlock-fr.webp" alt="Sas véhicules"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4">▶ Sas véhicules</a></b><br>Une voiture traverse, puis ouverture d’urgence avec un fourgon dans le sas</td>
-<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-fr.mp4"><img src="assets/video/boiler-room-fr.webp" alt="Chaufferie"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-fr.mp4">▶ Chaufferie</a></b><br>Démarrage à froid, défaut brûleur, relève, sonde de départ coupée</td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4"><img src="assets/video/vehicle-airlock-fr.webp" alt="Sas véhicules"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4">▶ Sas véhicules</a></b><br>Une voiture traverse, puis ouverture d’urgence avec un fourgon dans le sas</td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4"><img src="assets/video/boiler-room-fr.webp" alt="Chaufferie"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4">▶ Chaufferie</a></b><br>Démarrage à froid, défaut brûleur, relève, sonde de départ coupée</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-fr.mp4"><img src="assets/video/air-handling-fr.webp" alt="Centrale de traitement d’air"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-fr.mp4">▶ Centrale de traitement d’air</a></b><br>Démarrage, froid dehors, antigel, redémarrage</td>
-<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-fr.mp4"><img src="assets/video/office-floor-fr.webp" alt="Étage de bureaux"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-fr.mp4">▶ Étage de bureaux</a></b><br>Une journée entière : lumière, soleil, nuages, stores, nuit</td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4"><img src="assets/video/air-handling-fr.webp" alt="Centrale de traitement d’air"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4">▶ Centrale de traitement d’air</a></b><br>Démarrage, froid dehors, antigel, redémarrage</td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4"><img src="assets/video/office-floor-fr.webp" alt="Étage de bureaux"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4">▶ Étage de bureaux</a></b><br>Une journée entière : lumière, soleil, nuages, stores, nuit</td>
 </tr>
 </table>
 <p align="center"><sub>Cliquer sur une image pour la vidéo, 30 s. Dessiné à partir de toutes les valeurs de la page, enregistrées dix fois par seconde dans la simulation CODESYS, lecture deux fois plus rapide.</sub></p>
@@ -46,13 +46,13 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 
 | Projet | Contenu | Contrôlé en simulation CODESYS |
 | --- | --- | --- |
-| **[Sas véhicules](screens/vehicle-airlock/)** | Écran isométrique de `FB_BarrierAirlock` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4) | Opérateur aléatoire, 96 actions |
-| **[Chaufferie](screens/boiler-room/)** | Écran isométrique de `FB_BoilerRoom` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-fr.mp4) | Opérateur aléatoire, 90 actions |
-| **[Centrale de traitement d’air](screens/air-handling/)** | Écran isométrique de `FB_AirHandling` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-fr.mp4) | Opérateur aléatoire, 102 actions |
-| **[Étage de bureaux](screens/office-floor/)** | Écran isométrique de `FB_LightZone` et `FB_Shutter` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-fr.mp4) | Opérateur aléatoire, 401 actions |
+| **[Sas véhicules](screens/vehicle-airlock/)** | Écran isométrique de `FB_BarrierAirlock` · [vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4) | Opérateur aléatoire, 96 actions |
+| **[Chaufferie](screens/boiler-room/)** | Écran isométrique de `FB_BoilerRoom` · [vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4) | Opérateur aléatoire, 90 actions |
+| **[Centrale de traitement d’air](screens/air-handling/)** | Écran isométrique de `FB_AirHandling` · [vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4) | Opérateur aléatoire, 102 actions |
+| **[Étage de bureaux](screens/office-floor/)** | Écran isométrique de `FB_LightZone` et `FB_Shutter` · [vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4) | Opérateur aléatoire, 401 actions |
 | **[Historique d’événements](screens/FB_EventLog.st)** | `FB_EventLog` : 200 événements datés, pages, filtre alarmes, fichier CSV | Dates, filtre, fichier relu |
 | **[4 applications](#applications)** | Chaufferie, traitement d’air, zone d’éclairage, énergie avec MQTT | 20 scénarios |
-| **[13 exemples ST](#exemples)** | Pompes, volet, alarme, Modbus, barrières, consigne... · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/demo-fr.mp4) | Chacun ses cas |
+| **[13 exemples ST](#exemples)** | Pompes, volet, alarme, Modbus, barrières, consigne... · [vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/demo-fr.mp4) | Chacun ses cas |
 | **[240 fiches de blocs](#fiches-de-blocs)** | Blocs WAGO : appel qui compile, comportement observé, pièges | 183 testées, 48 sans leur matériel |
 | **[`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py)** | Lit les interfaces de tous les blocs WAGO installés dans votre CODESYS | 330 bibliothèques lues |
 | **[`build_screen.py`](screens/build_screen.py)** | Crée un écran complet dans votre projet, en 1 à 2 minutes | 4 écrans, 2 langues |
@@ -140,8 +140,8 @@ Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/
 
 ## Exemples
 
-<p align="center"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/demo-fr.mp4"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></a></p>
-<p align="center"><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/demo-fr.mp4">▶ Voir la vidéo</a></b></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/demo-fr.mp4"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></a></p>
+<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/demo-fr.mp4">▶ Voir la vidéo</a></b></p>
 <p align="center"><sub>Quatre exemples du dépôt. Valeurs lues dans la simulation CODESYS, lecture accélérée.</sub></p>
 
 | Fichier | Vérifié en simulation | Visu |
@@ -157,7 +157,7 @@ Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Droits d'accès, limites, variation maximale, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication établie, perdue, rétablie | [png](assets/screens/watchdog.png) |
 | [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Course, obstacle, bras bloqué, protection moteur, fins de course incohérents, ouverture d'urgence | |
-| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, alarme feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4) |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, alarme feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4) |
 | [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infini, hors plage, valeur de repli, régulateur en aval non perturbé | |
 
 Vérifiés en simulation, sans fonction de sécurité machine. Visualisations : [reconstruction](skills/codesys-wago/examples/demo/README.md).
