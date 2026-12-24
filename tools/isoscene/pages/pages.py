@@ -157,7 +157,7 @@ def boilers():
     p.text(RX + 180, 42, RW - 200, 22, T("extérieur → départ", "outside → supply"), 9.5, DIM, "RIGHT")
     p.circle(RX + 60, 262, 7, ORANGE, A(0xFFFFFF), lw=2, move=["iDotX", "iDotY"], hide="NOT xRunCurve")
     p.value(RX + 20, 296, RW - 40, T("Consigne de départ", "Supply setpoint"), "%.1f °C", "fbRoom.rSetpoint", ORANGE, 12)
-    p.value(RX + 20, 328, RW - 40, T("Température de départ", "Supply temperature"), "%s", "sSupply", size=12)
+    p.value(RX + 20, 328, RW - 40, T("Température de départ", "Supply temperature"), "%s °C", "sSupply", size=12)
     p.bar(RX + 20, 366, RW - 40, "iPxSupply", ORANGE, 12)
     p.rect(RX + 19, 361, 3, 22, A(0xFFFFFF), move=["iPxSet", None])
     p.text(RX + 20, 392, RW - 40, 24, T("Trait blanc : consigne. Bande de 6 K autour", "White line: setpoint. Band of 6 K around it"), 9.5, DIM)

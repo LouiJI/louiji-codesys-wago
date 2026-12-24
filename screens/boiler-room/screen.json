@@ -70,7 +70,7 @@
 {"kind": "rect", "x": 1512, "y": 296, "w": 226, "h": 24, "fill": null, "line": null, "text": {"fr": "Consigne de départ", "en": "Supply setpoint"}, "font": ["Segoe UI", 12, false, 4287865784], "align": "LEFT"},
 {"kind": "rect", "x": 1694, "y": 296, "w": 182, "h": 24, "fill": null, "line": null, "text": "%.1f °C", "font": ["Segoe UI Semibold", 12.5, false, 4294677052], "align": "RIGHT", "textvar": "PRG_BoilerScene.fbRoom.rSetpoint"},
 {"kind": "rect", "x": 1512, "y": 328, "w": 226, "h": 24, "fill": null, "line": null, "text": {"fr": "Température de départ", "en": "Supply temperature"}, "font": ["Segoe UI", 12, false, 4287865784], "align": "LEFT"},
-{"kind": "rect", "x": 1694, "y": 328, "w": 182, "h": 24, "fill": null, "line": null, "text": "%s", "font": ["Segoe UI Semibold", 12.5, false, 4293587191], "align": "RIGHT", "textvar": "PRG_BoilerScene.sSupply"},
+{"kind": "rect", "x": 1694, "y": 328, "w": 182, "h": 24, "fill": null, "line": null, "text": "%s °C", "font": ["Segoe UI Semibold", 12.5, false, 4293587191], "align": "RIGHT", "textvar": "PRG_BoilerScene.sSupply"},
 {"kind": "round", "x": 1512, "y": 366, "w": 364, "h": 12, "fill": 4280430660, "line": null, "radius": 6},
 {"kind": "rect", "x": 1512, "y": 366, "w": 1, "h": 12, "fill": 4294677052, "line": null, "grow": "PRG_BoilerScene.iPxSupply"},
 {"kind": "rect", "x": 1511, "y": 361, "w": 3, "h": 22, "fill": 4294967295, "line": null, "move": ["PRG_BoilerScene.iPxSet", null]},

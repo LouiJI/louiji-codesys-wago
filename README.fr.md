@@ -14,15 +14,24 @@
 <a href="LICENSE"><img src="assets/img/b-lic-fr.svg" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><a href="#résultat">Résultat</a> · <a href="#démarrage">Démarrage</a> · <a href="#bâtiment">Bâtiment</a> · <a href="#applications">Applications</a> · <a href="#exemples">Exemples</a> · <a href="#écrans-isométriques">Écrans</a> · <a href="#fiches-de-blocs">Fiches</a> · <a href="#compatibilité">Compatibilité</a> · <a href="#référence">Référence</a></p>
+<p align="center"><a href="#projets">Projets</a> · <a href="#écrans-isométriques">Écrans</a> · <a href="#applications">Applications</a> · <a href="#exemples">Exemples</a> · <a href="#démarrage">Démarrage</a> · <a href="#résultat">Résultat</a> · <a href="#bâtiment">Bâtiment</a> · <a href="#fiches-de-blocs">Fiches</a> · <a href="#compatibilité">Compatibilité</a> · <a href="#référence">Référence</a></p>
 
 Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc WAGO, écrit le code ST et vérifie la compatibilité avec l'automate.
 
 - **Avec `codesys_pins.py`**, il connaît l'interface exacte de chaque bloc WAGO installé dans votre CODESYS : nom, type et commentaire de ses entrées et sorties.
 - **Avec le pont MCP [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit)**, il compile, corrige et simule lui-même dans CODESYS.
 
-<p align="center"><img src="assets/airlock-fr.gif" alt="Sas véhicules en vue isométrique : un passage de A vers B" width="900"></p>
-<p align="center"><sub><b><a href="screens/">Sas véhicules</a></b> : visualisation CODESYS native pilotée par <code>FB_BarrierAirlock</code>, <a href="#écrans-isométriques">créée par un seul script</a> avec trois autres écrans.<br>Un passage de A vers B, redessiné à partir de valeurs enregistrées en simulation, lecture accélérée.</sub></p>
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4"><img src="assets/video/vehicle-airlock-fr.webp" alt="Sas véhicules"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4">▶ Sas véhicules</a></b><br>Une voiture traverse, puis ouverture d’urgence avec un fourgon dans le sas</td>
+<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-fr.mp4"><img src="assets/video/boiler-room-fr.webp" alt="Chaufferie"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-fr.mp4">▶ Chaufferie</a></b><br>Démarrage à froid, défaut brûleur, relève, sonde de départ coupée</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-fr.mp4"><img src="assets/video/air-handling-fr.webp" alt="Centrale de traitement d’air"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-fr.mp4">▶ Centrale de traitement d’air</a></b><br>Démarrage, froid dehors, antigel, redémarrage</td>
+<td width="50%" valign="top"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-fr.mp4"><img src="assets/video/office-floor-fr.webp" alt="Étage de bureaux"></a><br><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-fr.mp4">▶ Étage de bureaux</a></b><br>Une journée entière : lumière, soleil, nuages, stores, nuit</td>
+</tr>
+</table>
+<p align="center"><sub>Cliquer sur une image pour la vidéo, 30 s. Dessiné à partir de toutes les valeurs de la page, enregistrées dix fois par seconde dans la simulation CODESYS, lecture deux fois plus rapide.</sub></p>
 
 <table align="center">
 <tr>
@@ -33,27 +42,141 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 </tr>
 </table>
 
-## Résultat
+## Projets
 
-**Est-ce que ça compile ?** Dix demandes sur des blocs WAGO tirés au sort, souvent rares. Programmes qui compilent du premier jet :
+| Projet | Contenu | Contrôlé en simulation CODESYS |
+| --- | --- | --- |
+| **[Sas véhicules](screens/vehicle-airlock/)** | Écran isométrique de `FB_BarrierAirlock` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4) | Opérateur aléatoire, 96 actions |
+| **[Chaufferie](screens/boiler-room/)** | Écran isométrique de `FB_BoilerRoom` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-fr.mp4) | Opérateur aléatoire, 90 actions |
+| **[Centrale de traitement d’air](screens/air-handling/)** | Écran isométrique de `FB_AirHandling` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-fr.mp4) | Opérateur aléatoire, 102 actions |
+| **[Étage de bureaux](screens/office-floor/)** | Écran isométrique de `FB_LightZone` et `FB_Shutter` · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-fr.mp4) | Opérateur aléatoire, 401 actions |
+| **[Historique d’événements](screens/FB_EventLog.st)** | `FB_EventLog` : 200 événements datés, pages, filtre alarmes, fichier CSV | Dates, filtre, fichier relu |
+| **[4 applications](#applications)** | Chaufferie, traitement d’air, zone d’éclairage, énergie avec MQTT | 20 scénarios |
+| **[13 exemples ST](#exemples)** | Pompes, volet, alarme, Modbus, barrières, consigne... · [vidéo](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/demo-fr.mp4) | Chacun ses cas |
+| **[240 fiches de blocs](#fiches-de-blocs)** | Blocs WAGO : appel qui compile, comportement observé, pièges | 183 testées, 48 sans leur matériel |
+| **[`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py)** | Lit les interfaces de tous les blocs WAGO installés dans votre CODESYS | 330 bibliothèques lues |
+| **[`build_screen.py`](screens/build_screen.py)** | Crée un écran complet dans votre projet, en 1 à 2 minutes | 4 écrans, 2 langues |
+| **[`isoscene`](tools/isoscene/)** | Moteur de dessin des images isométriques, en C et Python | Exemple exécuté |
+| **[Comparatif](benchmark/)** | 50 demandes, avec et sans le skill, réponses jugées par un banc | 2 séries sur 5 avec un banc |
 
-| Sans skill | Skill seul | Skill + interfaces lues dans CODESYS | Skill + pont MCP |
-| :-: | :-: | :-: | :-: |
-| 0 / 10 | 2 / 10 | **10 / 10** | 9 / 10, puis 10 / 10 après une correction |
+## Écrans isométriques
 
-**Est-ce que ça fait le travail ?** Dix autres demandes, tirées au sort parmi les blocs simulables, jugées par un [banc de test](benchmark/bench-4.st) écrit avant toute réponse. Skill, interfaces et pont MCP :
+Quatre visualisations CODESYS natives, pilotées par les blocs de ce dépôt. Un seul script les crée dans votre projet, en français ou en anglais, avec historique des événements et droits d'accès.
 
-| | Compilent | Font le travail |
-| --- | :-: | :-: |
-| Premier jet | 10 / 10 | 7 / 10 |
-| **Après simulation et correction par l'agent** | 10 / 10 | **10 / 10** |
+**En installer un.** Sur une copie d'un projet qui a une tâche `MainTask` :
 
-- **Un programme qui compile n'est pas terminé.** Avec le pont, le skill demande maintenant à l'agent de simuler son code avant de le livrer. Sans le pont, testez-le vous-même.
-- Sur des blocs plus rares, sans simulation, seuls 0 à 2 programmes sur les 4 testables faisaient le travail.
-- **Sur des besoins simples, le skill n'aide pas.** Dix demandes du bâtiment dont tous les chiffres sont donnés : 10 / 10 sans le skill, tout en ST simple, 9 / 10 avec. L'échec vient d'une fiche incomplète, corrigée depuis. Le skill demande maintenant du ST simple dans ces cas. Il sert quand la demande passe par un module, un bus, un compteur ou un serveur.
-- Un seul passage par cas : un ordre de grandeur, pas une statistique. Rien n'a été testé sur un automate réel.
+1. `Outils > Script > Exécuter le fichier script`, choisir [`screens/build_screen.py`](screens/build_screen.py), puis l'écran, la langue et la protection. Une à deux minutes. Ni agent ni pont nécessaires.
+2. Activer `En ligne > Simulation`, se connecter, démarrer, ouvrir la page `Visu_...`.
 
-[Méthode, demandes et résultats précédents](benchmark/README.md)
+Les objets de même nom sont remplacés. Avec la protection, les commandes demandent une connexion : les groupes `Operator` et `Maintenance` sont créés vides, ajoutez vos utilisateurs.
+
+**Testé** en simulation CODESYS, un opérateur appuyant sur les boutons au hasard :
+
+| | Durée | Actions | Contrôles | Violations |
+| --- | :-: | :-: | --- | :-: |
+| Sas | 24 min | 96 | deux bras levés hors urgence ou défaut | 0 |
+| Chaufferie | 24 min | 90 | brûleur en marche avec un défaut ou la chaîne de sécurité ouverte, pompe arrêtée, réarmement sans acquittement, plus de 90 °C | 0 |
+| Centrale de traitement d’air | 24 min | 102 | chaud et froid ensemble, ventilateur en marche en incendie ou antigel, départ avant l’ouverture des registres | 0 |
+| Étage de bureaux | 24 min | 401 | montée et descente ensemble, lumière restée allumée dans une zone vide, zone occupée dans le noir | 0 |
+| Bloc du sas, 40 en parallèle | 6,7 h au total | 1337 | deux barrières ouvertes, bras qui descend sur un véhicule, vert sur un bras fermé | 0 |
+
+Non testés : WebVisu, écran tactile, connexion d'un vrai utilisateur, automate réel. Avant un vrai site, remplacer le simulateur par vos entrées et sorties. [Détails](screens/README.md)
+
+Les images sont dessinées par [`isoscene`](tools/isoscene/), un petit moteur en C et Python : utilisez-le pour votre propre installation.
+
+<details>
+<summary><b>Sas : grafcet et feux de signalisation</b></summary>
+
+Une barrière ne s'ouvre que si le fin de course fermé de l'autre est à TRUE, quelle que soit l'étape. `xEmergencyOpen` ouvre les deux.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    s0: 0 repos
+    s10: 10 entrée ouverte
+    s15: 15 entrée se ferme, vide
+    s20: 20 entrée se ferme
+    s30: 30 attente accord
+    s40: 40 sortie ouverte
+    s50: 50 sortie se ferme
+    [*] --> s0
+    s0 --> s10: demande A ou B
+    s0 --> s30: véhicule dedans
+    s10 --> s20: dedans, boucle libre
+    s10 --> s15: personne, tWait
+    s15 --> s0: fin de course fermé
+    s15 --> s20: véhicule dedans
+    s20 --> s30: fin de course fermé
+    s30 --> s40: xExitOk
+    s40 --> s50: parti depuis 1 s
+    s50 --> s0: fin de course fermé
+```
+
+**Feux de signalisation.** Un par barrière, deux faces, tout au rouge au repos.
+
+| Sortie | Face | Vert quand |
+| --- | --- | --- |
+| `xGreenA`, `xGreenB` | Extérieure | entrée autorisée par cette barrière, bras levé |
+| `xGreenInA`, `xGreenInB` | Intérieure | sortie autorisée par cette barrière, bras levé. Les deux en ouverture d'urgence : sortie libre, aucune entrée |
+
+</details>
+
+## Applications
+
+Quatre installations prêtes à adapter, 20 scénarios vérifiés en simulation.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st"><img src="assets/screens/app-boilers.png" alt="FB_BoilerRoom"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st">Chaufferie</a></b><br>2 chaudières en cascade, loi d'eau, pompe, chaîne de sécurité</td>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_AirHandling.st"><img src="assets/screens/app-air.png" alt="FB_AirHandling"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_AirHandling.st">CTA</a></b><br>Registre, ventilateurs, batterie froide, récupération, batterie chaude, antigel, incendie</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_LightZone.st"><img src="assets/screens/app-light.png" alt="FB_LightZone"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_LightZone.st">Éclairage par zone</a></b><br>Présence, éclairement constant, boutons-poussoirs, DALI</td>
+<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_EnergyLog.st"><img src="assets/screens/app-energy.png" alt="FB_EnergyLog"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_EnergyLog.st">Suivi d'énergie</a></b><br>Jour, mois, pointe, tampon pendant une coupure réseau, MQTT</td>
+</tr>
+</table>
+
+Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/examples/applications/). Raccordement DALI, compteur 750-494 et MQTT : [`PRG_AppsBus.st`](skills/codesys-wago/examples/applications/PRG_AppsBus.st), compilé uniquement.
+
+## Exemples
+
+<p align="center"><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/demo-fr.mp4"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></a></p>
+<p align="center"><b><a href="https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/demo-fr.mp4">▶ Voir la vidéo</a></b></p>
+<p align="center"><sub>Quatre exemples du dépôt. Valeurs lues dans la simulation CODESYS, lecture accélérée.</sub></p>
+
+| Fichier | Vérifié en simulation | Visu |
+| --- | --- | :-: |
+| [`PRG_Light`](skills/codesys-wago/examples/PRG_Light.st) | Télérupteur, maintien, commandes centralisées | [png](assets/screens/light.png) |
+| [`PRG_StairLight`](skills/codesys-wago/examples/PRG_StairLight.st) | Préavis d'extinction à 30 %, relance pendant le préavis | [png](assets/screens/stairs.png) |
+| [`FB_HeatingCircuit`](skills/codesys-wago/examples/FB_HeatingCircuit.st) | Loi d’eau, arrêt été, antigel, défaut sonde (5 cas) | [png](assets/screens/heating.png) |
+| [`FB_ModbusTcpRead`](skills/codesys-wago/examples/FB_ModbusTcpRead.st) | Chemin d’erreur uniquement (port fermé) | [png](assets/screens/modbus.png) |
+| [`FB_Shutter`](skills/codesys-wago/examples/FB_Shutter.st) | Position, verrouillage, temps de repos moteur ≥ 502 ms | [png](assets/screens/shutter.png) |
+| [`FB_TwoPumps`](skills/codesys-wago/examples/FB_TwoPumps.st) | Permutation, secours, interverrouillage, temps de repos ≥ 554 ms (8 cas) | [png](assets/screens/pumps.png) |
+| [`FB_AnalogInput`](skills/codesys-wago/examples/FB_AnalogInput.st) | Mise à l'échelle, filtre, défaut, valeur de repli (6 cas) | [png](assets/screens/analog.png) |
+| [`FB_Alarm`](skills/codesys-wago/examples/FB_Alarm.st) | Temporisation, acquittement, retour à la normale (6 cas) | [png](assets/screens/alarm.png) |
+| [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Droits d'accès, limites, variation maximale, NaN | [png](assets/screens/setpoint.png) |
+| [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication établie, perdue, rétablie | [png](assets/screens/watchdog.png) |
+| [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Course, obstacle, bras bloqué, protection moteur, fins de course incohérents, ouverture d'urgence | |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, alarme feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-fr.mp4) |
+| [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infini, hors plage, valeur de repli, régulateur en aval non perturbé | |
+
+Vérifiés en simulation, sans fonction de sécurité machine. Visualisations : [reconstruction](skills/codesys-wago/examples/demo/README.md).
+
+<details>
+<summary><b>Extrait : sélection de la pompe dans FB_TwoPumps</b></summary>
+
+```pascal
+usiNext := usiDuty;
+IF usiDuty = 1 AND xFault1 AND NOT xFault2 THEN
+    usiNext := 2;
+ELSIF usiDuty = 2 AND xFault2 AND NOT xFault1 THEN
+    usiNext := 1;
+ELSIF tRun >= tChangeover AND NOT xFault1 AND NOT xFault2 THEN
+    usiNext := 3 - usiDuty;
+END_IF
+```
+
+</details>
 
 ## Démarrage
 
@@ -147,6 +270,28 @@ besoin ─> bloc ─> ST ─> compilation ─> simulation ─> code + preuve
 
 L'agent vérifie l'interface des blocs ou liste les entrées et sorties à contrôler, annonce le niveau de preuve (compilé, simulé, banc, site) et n'agit pas sur un automate réel sans demande explicite.
 
+## Résultat
+
+**Est-ce que ça compile ?** Dix demandes sur des blocs WAGO tirés au sort, souvent rares. Programmes qui compilent du premier jet :
+
+| Sans skill | Skill seul | Skill + interfaces lues dans CODESYS | Skill + pont MCP |
+| :-: | :-: | :-: | :-: |
+| 0 / 10 | 2 / 10 | **10 / 10** | 9 / 10, puis 10 / 10 après une correction |
+
+**Est-ce que ça fait le travail ?** Dix autres demandes, tirées au sort parmi les blocs simulables, jugées par un [banc de test](benchmark/bench-4.st) écrit avant toute réponse. Skill, interfaces et pont MCP :
+
+| | Compilent | Font le travail |
+| --- | :-: | :-: |
+| Premier jet | 10 / 10 | 7 / 10 |
+| **Après simulation et correction par l'agent** | 10 / 10 | **10 / 10** |
+
+- **Un programme qui compile n'est pas terminé.** Avec le pont, le skill demande maintenant à l'agent de simuler son code avant de le livrer. Sans le pont, testez-le vous-même.
+- Sur des blocs plus rares, sans simulation, seuls 0 à 2 programmes sur les 4 testables faisaient le travail.
+- **Sur des besoins simples, le skill n'aide pas.** Dix demandes du bâtiment dont tous les chiffres sont donnés : 10 / 10 sans le skill, tout en ST simple, 9 / 10 avec. L'échec vient d'une fiche incomplète, corrigée depuis. Le skill demande maintenant du ST simple dans ces cas. Il sert quand la demande passe par un module, un bus, un compteur ou un serveur.
+- Un seul passage par cas : un ordre de grandeur, pas une statistique. Rien n'a été testé sur un automate réel.
+
+[Méthode, demandes et résultats précédents](benchmark/README.md)
+
 ## Bâtiment
 
 | Lot | Fonctions couvertes par les fiches | Code ST testé |
@@ -159,136 +304,6 @@ L'agent vérifie l'interface des blocs ou liste les entrées et sorties à contr
 | **Accès** | Barrière véhicules, sas à deux barrières interverrouillées, [écran isométrique](#écrans-isométriques) | `FB_Barrier`, `FB_BarrierAirlock` |
 | **Énergie** | Modbus, M-Bus, 750-494 / 495, Linky, cumuls jour et mois, MQTT | `FB_EnergyLog` |
 | **Programmes horaires** | Hebdomadaire, périodes spéciales, jours fériés français, heure d'été | Fiches |
-
-## Applications
-
-Quatre installations prêtes à adapter, 20 scénarios vérifiés en simulation.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st"><img src="assets/screens/app-boilers.png" alt="FB_BoilerRoom"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st">Chaufferie</a></b><br>2 chaudières en cascade, loi d'eau, pompe, chaîne de sécurité</td>
-<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_AirHandling.st"><img src="assets/screens/app-air.png" alt="FB_AirHandling"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_AirHandling.st">CTA</a></b><br>Registre, ventilateurs, batterie froide, récupération, batterie chaude, antigel, incendie</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_LightZone.st"><img src="assets/screens/app-light.png" alt="FB_LightZone"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_LightZone.st">Éclairage par zone</a></b><br>Présence, éclairement constant, boutons-poussoirs, DALI</td>
-<td width="50%" valign="top"><a href="skills/codesys-wago/examples/applications/FB_EnergyLog.st"><img src="assets/screens/app-energy.png" alt="FB_EnergyLog"></a><br><b><a href="skills/codesys-wago/examples/applications/FB_EnergyLog.st">Suivi d'énergie</a></b><br>Jour, mois, pointe, tampon pendant une coupure réseau, MQTT</td>
-</tr>
-</table>
-
-Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/examples/applications/). Raccordement DALI, compteur 750-494 et MQTT : [`PRG_AppsBus.st`](skills/codesys-wago/examples/applications/PRG_AppsBus.st), compilé uniquement.
-
-## Exemples
-
-<p align="center"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></p>
-<p align="center"><sub>Quatre exemples du dépôt. Valeurs lues dans la simulation CODESYS, lecture accélérée.</sub></p>
-
-| Fichier | Vérifié en simulation | Visu |
-| --- | --- | :-: |
-| [`PRG_Light`](skills/codesys-wago/examples/PRG_Light.st) | Télérupteur, maintien, commandes centralisées | [png](assets/screens/light.png) |
-| [`PRG_StairLight`](skills/codesys-wago/examples/PRG_StairLight.st) | Préavis d'extinction à 30 %, relance pendant le préavis | [png](assets/screens/stairs.png) |
-| [`FB_HeatingCircuit`](skills/codesys-wago/examples/FB_HeatingCircuit.st) | Loi d’eau, arrêt été, antigel, défaut sonde (5 cas) | [png](assets/screens/heating.png) |
-| [`FB_ModbusTcpRead`](skills/codesys-wago/examples/FB_ModbusTcpRead.st) | Chemin d’erreur uniquement (port fermé) | [png](assets/screens/modbus.png) |
-| [`FB_Shutter`](skills/codesys-wago/examples/FB_Shutter.st) | Position, verrouillage, temps de repos moteur ≥ 502 ms | [png](assets/screens/shutter.png) |
-| [`FB_TwoPumps`](skills/codesys-wago/examples/FB_TwoPumps.st) | Permutation, secours, interverrouillage, temps de repos ≥ 554 ms (8 cas) | [png](assets/screens/pumps.png) |
-| [`FB_AnalogInput`](skills/codesys-wago/examples/FB_AnalogInput.st) | Mise à l'échelle, filtre, défaut, valeur de repli (6 cas) | [png](assets/screens/analog.png) |
-| [`FB_Alarm`](skills/codesys-wago/examples/FB_Alarm.st) | Temporisation, acquittement, retour à la normale (6 cas) | [png](assets/screens/alarm.png) |
-| [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Droits d'accès, limites, variation maximale, NaN | [png](assets/screens/setpoint.png) |
-| [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication établie, perdue, rétablie | [png](assets/screens/watchdog.png) |
-| [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Course, obstacle, bras bloqué, protection moteur, fins de course incohérents, ouverture d'urgence | |
-| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, alarme feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [gif](assets/airlock-fr.gif) |
-| [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infini, hors plage, valeur de repli, régulateur en aval non perturbé | |
-
-Vérifiés en simulation, sans fonction de sécurité machine. Visualisations : [reconstruction](skills/codesys-wago/examples/demo/README.md).
-
-<details>
-<summary><b>Extrait : sélection de la pompe dans FB_TwoPumps</b></summary>
-
-```pascal
-usiNext := usiDuty;
-IF usiDuty = 1 AND xFault1 AND NOT xFault2 THEN
-    usiNext := 2;
-ELSIF usiDuty = 2 AND xFault2 AND NOT xFault1 THEN
-    usiNext := 1;
-ELSIF tRun >= tChangeover AND NOT xFault1 AND NOT xFault2 THEN
-    usiNext := 3 - usiDuty;
-END_IF
-```
-
-</details>
-
-## Écrans isométriques
-
-Quatre visualisations CODESYS natives, pilotées par les blocs de ce dépôt. Un seul script les crée dans votre projet, en français ou en anglais, avec historique des événements et droits d'accès.
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="screens/vehicle-airlock/"><img src="assets/vehicle-airlock-fr.jpg" alt="Sas véhicules"></a><br><b><a href="screens/vehicle-airlock/">Sas véhicules</a></b><br><code>FB_BarrierAirlock</code> : bras, véhicules, feux, boucles, faisceaux, séquence</td>
-<td width="50%" valign="top"><a href="screens/boiler-room/"><img src="assets/boiler-room-fr.jpg" alt="Chaufferie"></a><br><b><a href="screens/boiler-room/">Chaufferie</a></b><br><code>FB_BoilerRoom</code> : brûleurs, circulation, loi d’eau, défauts de sonde</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="screens/air-handling/"><img src="assets/air-handling-fr.jpg" alt="Centrale de traitement d’air"></a><br><b><a href="screens/air-handling/">Centrale de traitement d’air</a></b><br><code>FB_AirHandling</code> : registres, ventilateurs, roue, batteries, températures là où elles sont mesurées</td>
-<td width="50%" valign="top"><a href="screens/office-floor/"><img src="assets/office-floor-fr.jpg" alt="Étage de bureaux"></a><br><b><a href="screens/office-floor/">Étage de bureaux</a></b><br><code>FB_LightZone</code>, <code>FB_Shutter</code> : éclairage et stores par zone, une journée simulée en 96 s</td>
-</tr>
-</table>
-<p align="center"><sub>Pages redessinées à partir de valeurs lues dans la simulation CODESYS.</sub></p>
-
-**En installer un.** Sur une copie d'un projet qui a une tâche `MainTask` :
-
-1. `Outils > Script > Exécuter le fichier script`, choisir [`screens/build_screen.py`](screens/build_screen.py), puis l'écran, la langue et la protection. Une à deux minutes. Ni agent ni pont nécessaires.
-2. Activer `En ligne > Simulation`, se connecter, démarrer, ouvrir la page `Visu_...`.
-
-Les objets de même nom sont remplacés. Avec la protection, les commandes demandent une connexion : les groupes `Operator` et `Maintenance` sont créés vides, ajoutez vos utilisateurs.
-
-**Testé** en simulation CODESYS, un opérateur appuyant sur les boutons au hasard :
-
-| | Durée | Actions | Contrôles | Violations |
-| --- | :-: | :-: | --- | :-: |
-| Sas | 24 min | 96 | deux bras levés hors urgence ou défaut | 0 |
-| Chaufferie | 24 min | 90 | brûleur en marche avec un défaut ou la chaîne de sécurité ouverte, pompe arrêtée, réarmement sans acquittement, plus de 90 °C | 0 |
-| Centrale de traitement d’air | 24 min | 102 | chaud et froid ensemble, ventilateur en marche en incendie ou antigel, départ avant l’ouverture des registres | 0 |
-| Étage de bureaux | 24 min | 401 | montée et descente ensemble, lumière restée allumée dans une zone vide, zone occupée dans le noir | 0 |
-| Bloc du sas, 40 en parallèle | 6,7 h au total | 1337 | deux barrières ouvertes, bras qui descend sur un véhicule, vert sur un bras fermé | 0 |
-
-Non testés : WebVisu, écran tactile, connexion d'un vrai utilisateur, automate réel. Avant un vrai site, remplacer le simulateur par vos entrées et sorties. [Détails](screens/README.md)
-
-Les images sont dessinées par [`isoscene`](tools/isoscene/), un petit moteur en C et Python : utilisez-le pour votre propre installation.
-
-<details>
-<summary><b>Sas : grafcet et feux de signalisation</b></summary>
-
-Une barrière ne s'ouvre que si le fin de course fermé de l'autre est à TRUE, quelle que soit l'étape. `xEmergencyOpen` ouvre les deux.
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    s0: 0 repos
-    s10: 10 entrée ouverte
-    s15: 15 entrée se ferme, vide
-    s20: 20 entrée se ferme
-    s30: 30 attente accord
-    s40: 40 sortie ouverte
-    s50: 50 sortie se ferme
-    [*] --> s0
-    s0 --> s10: demande A ou B
-    s0 --> s30: véhicule dedans
-    s10 --> s20: dedans, boucle libre
-    s10 --> s15: personne, tWait
-    s15 --> s0: fin de course fermé
-    s15 --> s20: véhicule dedans
-    s20 --> s30: fin de course fermé
-    s30 --> s40: xExitOk
-    s40 --> s50: parti depuis 1 s
-    s50 --> s0: fin de course fermé
-```
-
-**Feux de signalisation.** Un par barrière, deux faces, tout au rouge au repos.
-
-| Sortie | Face | Vert quand |
-| --- | --- | --- |
-| `xGreenA`, `xGreenB` | Extérieure | entrée autorisée par cette barrière, bras levé |
-| `xGreenInA`, `xGreenInB` | Intérieure | sortie autorisée par cette barrière, bras levé. Les deux en ouverture d'urgence : sortie libre, aucune entrée |
-
-</details>
 
 ## Fiches de blocs
 

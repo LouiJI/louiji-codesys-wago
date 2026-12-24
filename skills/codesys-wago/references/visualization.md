@@ -129,6 +129,7 @@ Method of the four [isometric screens](https://github.com/LouiJI/louiji-codesys-
 - Variables written by a page: `VAR_INPUT` of the program, so that other code can write them as well.
 - A page that opens over another one (history, details): a filled rectangle with an input action stops the clicks from reaching what is below.
 - Value of a broken sensor: hide it and show dashes. A page that still shows 48.7 °C with the sensor cut misleads.
+- A "°" or an accent in a `STRING` literal (`'$B0C'`) was stored as two UTF-8 bytes. Put units in the text of the element, `%s °C`, and other texts in a `WSTRING`.
 - User groups on a page add the CODESYS login dialogs. With a style that lacks their pictures the build gives about 100 warnings "configured image does not exist": they come from those dialogs.
 - The editor and an MCP bridge share one simulation on a PC: a download from one replaces the program of the other.
 - The editor keeps pictures in memory: after a picture changes under the same name, restart CODESYS.

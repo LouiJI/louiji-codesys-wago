@@ -135,7 +135,7 @@ xFault1 := fbRoom.xLock1 AND (xBlink OR NOT xFail1);
 xFault2 := fbRoom.xLock2 AND (xBlink OR NOT xFail2);
 // Curve picture: outside -15..25 over 320 pixels, supply 20..85 over 150 pixels
 i := REAL_TO_INT(rSupply * 10);
-sSupply := SEL(xProbeSup, CONCAT(INT_TO_STRING(i / 10), CONCAT('.', CONCAT(INT_TO_STRING(i MOD 10), ' $B0C'))), '- - -');
+sSupply := SEL(xProbeSup, CONCAT(INT_TO_STRING(i / 10), CONCAT('.', INT_TO_STRING(i MOD 10))), '- - -');
 iDotX := REAL_TO_INT((SEL(xProbeOut, rOutside, 0) + 15) * 8);
 iDotY := -REAL_TO_INT((LIMIT(20, fbRoom.rSetpoint, 85) - 20) * 150 / 65);
 xRunCurve := fbRoom.rSetpoint > 0;

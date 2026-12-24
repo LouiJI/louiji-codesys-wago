@@ -2,14 +2,14 @@
 
 Four native CODESYS visualizations, 1920 x 1080, each driven by a block of this repository. A simulator plays the plant, so that they run without any hardware.
 
-| | | |
-| --- | --- | --- |
-| [`vehicle-airlock`](vehicle-airlock/) | `FB_BarrierAirlock` | Arms, vehicles, lights, ground loops, beams, sequence |
-| [`boiler-room`](boiler-room/) | `FB_BoilerRoom` | Flames, water flow, heating curve, outside weather, faults |
-| [`air-handling`](air-handling/) | `FB_AirHandling` | Cut-away unit: dampers, fans, wheel, coils, air paths and their temperatures |
-| [`office-floor`](office-floor/) | `FB_LightZone`, `FB_Shutter` | Three zones: light, daylight, blinds, presence, one simulated day in 96 s |
+| Screen | Block | What it shows | Video |
+| --- | --- | --- | --- |
+| [`vehicle-airlock`](vehicle-airlock/) | `FB_BarrierAirlock` | Arms, vehicles, lights, ground loops, beams, sequence | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/vehicle-airlock-en.mp4) |
+| [`boiler-room`](boiler-room/) | `FB_BoilerRoom` | Flames, water flow, heating curve, outside weather, faults | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/boiler-room-en.mp4) |
+| [`air-handling`](air-handling/) | `FB_AirHandling` | Cut-away unit: dampers, fans, wheel, coils, air paths and their temperatures | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/air-handling-en.mp4) |
+| [`office-floor`](office-floor/) | `FB_LightZone`, `FB_Shutter` | Three zones: light, daylight, blinds, presence, one simulated day in 96 s | [mp4](https://github.com/LouiJI/louiji-codesys-wago/blob/main/assets/video/office-floor-en.mp4) |
 
-![Air handling unit](../assets/air-handling-en.jpg)
+![Air handling unit](../assets/video/air-handling-en.webp)
 
 ## Install one in a project
 
@@ -87,11 +87,11 @@ CODESYS 3.5.22.10 in French, 24 December 2026.
 | Script on a CODESYS Control Win V3 x64 project (airlock) | 0 error, 0 warning. Built only |
 | Pages in the online editor, simulation | the four screens in French, the airlock in English, their buttons clicked |
 | Protection | without login the commands are refused, the login dialog opens |
-| History | pages, filter, dates, lines counted in the CSV file |
+| History | pages, filter, dates. CSV file read back: 11 events, right dates, kinds and accents |
 | Random operator, two runs, 24 minutes in all | 689 actions, 0 violation |
 
-The random runs check in each cycle, among others: never both arms up outside an emergency or a fault, no burner with a fault or an open safety chain, no heating with cooling, no fan in a fire or frost, no start before the dampers are open, no reset without acknowledgement, no light left on in an empty zone. The second run used the published programs. In the first one the boiler simulator heated faster and the supply went up to 8 K away from the setpoint.
+The random runs check in each cycle, among others: never both arms up outside an emergency or a fault, no burner with a fault or an open safety chain, no heating with cooling, no fan in a fire or frost, no start before the dampers are open, no reset without acknowledgement, no light left on in an empty zone. The second run used the published programs, except one text: the unit of the supply temperature has since moved from the program to the page. In the first one the boiler simulator heated faster and the supply went up to 8 K away from the setpoint.
 
-**Not tested**: WebVisu in a browser, a panel, a login with a real user, a real controller, the content of the CSV file. The editor clips a few letters online, on some zoom levels.
+**Not tested**: WebVisu in a browser, a panel, a login with a real user, a real controller. The editor clips a few letters online, on some zoom levels.
 
-The pictures of this page are redrawn from values read in the simulation.
+The videos are drawn from every value of the pages, recorded ten times a second in the simulation while a program pressed the buttons.
