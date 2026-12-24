@@ -1,6 +1,6 @@
 # isoscene
 
-Isometric pictures for CODESYS visualizations. The four [screens](../../screens/) are drawn with it.
+Isometric pictures for CODESYS visualizations. The five [screens](../../screens/) are drawn with it.
 
 A scene is described in metres. The engine gives a background, then one transparent picture for each position of a moving part, with its shadow. All of them share the same camera, so the visualization only has to put each picture at its place.
 
@@ -56,6 +56,6 @@ s.finish()                                                  # out/pictures.json:
 | `isoscene.c` | the renderer: a small path tracer, no dependency |
 | `isoscene.py` | scenes, layers, lamps |
 | `screen.py` | the page: cards, buttons, lamps, bars, history. Writes `screen.json` and an HTML preview |
-| `scenes/`, `pages/` | the four screens |
+| `scenes/`, `pages/` | the five screens |
 
 In a visualization, use a fixed picture for each position rather than turning one: CODESYS then has nothing to compute, and the shadow is right. Ten to twenty positions are enough for a barrier or a damper.

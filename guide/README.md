@@ -6,7 +6,9 @@
 
 ## Applications
 
-Four plants ready to adapt, 20 scenarios checked in simulation. [Test bench and use](../skills/codesys-wago/examples/applications/)
+Five plants ready to adapt, 38 scenarios checked in simulation. [`FB_SupplyAirUnit`](../skills/codesys-wago/examples/applications/FB_SupplyAirUnit.st) is made of eight blocks of WagoAppBuildingHVAC, the four others of plain ST. [Test bench and use](../skills/codesys-wago/examples/applications/)
+
+<p align="center"><a href="../screens/supply-air/"><img src="../assets/video/supply-air-en.webp" alt="Workshop supply air, with eight WAGO blocks" width="720"></a></p>
 
 <table>
 <tr>
@@ -336,8 +338,8 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`references/security.md`](../skills/codesys-wago/references/security.md) | Security advisories, hardening, protocols, audit |
 | [`references/working-method.md`](../skills/codesys-wago/references/working-method.md) | Method: scope, minimal change, proof |
 | [`examples/`](../skills/codesys-wago/examples/) | 13 ST examples and 10 test visualizations |
-| [`examples/applications/`](../skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
-| [`screens/`](../screens/) | 4 isometric screens, build script, `FB_EventLog` history block |
+| [`examples/applications/`](../skills/codesys-wago/examples/applications/) | 5 complete applications, 2 test benches, 4 visualizations |
+| [`screens/`](../screens/) | 5 isometric screens, build script, `FB_EventLog` history block |
 | [`tools/isoscene/`](../tools/isoscene/) | Renderer of the screens, and their scenes |
 | [`benchmark/`](../benchmark/) | Comparison with and without the skill |
 | [`scripts/codesys_pins.py`](../skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO blocks, read in CODESYS |

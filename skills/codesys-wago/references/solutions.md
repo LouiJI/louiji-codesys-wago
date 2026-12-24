@@ -8,6 +8,7 @@ Block names were seen in the library documentation or in an installed library. 2
 | --- | --- |
 | Two boilers, heating curve, circuit pump, safety chain | `examples/applications/FB_BoilerRoom.st` |
 | Air handling unit: damper, fans, cooling, recovery, heating, frost, fire | `examples/applications/FB_AirHandling.st` |
+| Supply air unit with the WAGO blocks: damper, filter, fan, heating coil, pump, frost, fire | `examples/applications/FB_SupplyAirUnit.st` |
 | Office or classroom light: presence, constant light, buttons, DALI | `examples/applications/FB_LightZone.st` |
 | Meter: day, month, peak, records kept during a network outage, MQTT | `examples/applications/FB_EnergyLog.st` |
 

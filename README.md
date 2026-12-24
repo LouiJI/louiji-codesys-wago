@@ -24,13 +24,13 @@ A skill is a folder of instructions and knowledge that an AI agent reads. This o
 
 | Topic | Content |
 | --- | --- |
-| **WAGO blocks** | [240 cards](guide/README.md#block-cards): use, a call that builds, pitfalls. 183 give the behaviour seen in simulation |
+| **WAGO blocks** | [240 cards](guide/README.md#block-cards): use, a call that builds, pitfalls. 183 were run in the CODESYS simulation, with the real WAGO libraries |
 | **Choice of the block** | [From the need to the library and block](skills/codesys-wago/references/solutions.md), and an [index of 121 libraries](skills/codesys-wago/references/library-index.md), 42 of them from WAGO France |
 | **Trades** | Lighting, blinds, heating, air handling, pumps, access, energy, schedules |
 | **Buses and network** | Modbus, DALI, KNX, M-Bus, SMI, MP-Bus, MQTT, HTTP, SNMP |
 | **Controllers** | [Limits and I/O](skills/codesys-wago/references/controllers.md), [compatibility](skills/codesys-wago/references/compatibility.md) of 25 libraries, [commissioning and LEDs](skills/codesys-wago/references/commissioning.md) |
 | **CODESYS** | [ST, compile errors, simulation tests](skills/codesys-wago/references/st-and-tests.md), [visualization](skills/codesys-wago/references/visualization.md), [cybersecurity](skills/codesys-wago/references/security.md) |
-| **Code to start from** | [13 examples and 4 applications](guide/README.md#st-examples) |
+| **Code to start from** | [13 examples and 5 applications](guide/README.md#st-examples) |
 
 ### How it works
 
@@ -71,9 +71,26 @@ Review the cybersecurity of this WebVisu.
 
 ## Demos
 
-Four plants written, built and simulated by an AI agent through the bridge, with their CODESYS screens. The blocks are plain ST, without a WAGO library, ready to reuse.
+Five plants written, built and simulated by an AI agent through the bridge, with their CODESYS screens. **The first one uses the real WAGO blocks.** The four others are plain ST and run in any CODESYS project.
 
 **Click a picture: 30 s video**, drawn from the values recorded in the simulation, playback twice as fast.
+
+### Workshop supply air, with eight WAGO blocks
+
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-en.mp4"><img src="assets/video/supply-air-en.webp" alt="Workshop supply air, with eight WAGO blocks" width="820"></a></p>
+
+**[▶ Watch the video](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-en.mp4)** · [`FB_SupplyAirUnit`](skills/codesys-wago/examples/applications/FB_SupplyAirUnit.st) · [screen](screens/supply-air/)
+
+`FbStartStop`, `Fb2PointDamper`, `FbFilterMonitoring`, `FbFan_1Level`, `FbPIDController`, `FbAntifreezeAir`, `FbPump` and `FbCollectiveMalfunction`, from the library WagoAppBuildingHVAC. In the video, start, broken belt, frost, then a NaN on the sensor. The fan waits for the damper, so an acknowledgement never starts it at once. **18 checks out of 18** in the simulation of a PFC200.
+
+```pascal
+fbFan(xEnableSystem := xRelease, xEnableFan := xRelease AND xDamper AND xDamperOpen,
+    xMotorProtection := xFanOk, xV_Belt := xAirFlow,
+    typConfigParameters := typFan, xQuit := fbQuit.Q,
+    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
+fbFrost(xFrostMonitor := xNoFrost, rY_Heating := rController, xQuit := fbQuit.Q,
+    rY => rValve, xFrostAlarmAir => xFrostAlarm);
+```
 
 ### Vehicle airlock
 
@@ -131,7 +148,7 @@ rLevel := LIMIT(rMin, rLevel, 100.0);
 
 **Put a screen in your project**, no agent needed: download the repository, open a copy of your project, then `Tools > Scripting > Execute Script File` and [`build_screen.py`](screens/build_screen.py). One to two minutes. [Steps](screens/README.md)
 
-<sub>Tested in simulation by a random operator: 689 actions, 0 violation. Not tested on a real controller.</sub>
+<sub>The four plain ST plants were also tested in simulation by a random operator: 689 actions, 0 violation. Nothing was tested on a real controller.</sub>
 
 ## Install
 

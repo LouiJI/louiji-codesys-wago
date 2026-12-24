@@ -248,8 +248,8 @@ def main():
     lib = [o for o in app.get_children(False) if o.is_libman][0]
     there = " ".join(str(r.name) for r in lib.references)
     for l in plan["libraries"]:
-        if l not in there:
-            lib.add_library(l + ", * (System)")
+        if l.split(",")[0] not in there:
+            lib.add_library(l if "," in l else l + ", * (System)")
     for n in plan["pous"]:
         add_pou(app, n)
     for n in (VISU, POOL):

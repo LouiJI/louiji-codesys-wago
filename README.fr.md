@@ -24,13 +24,13 @@ Un skill est un dossier d'instructions et de connaissances que lit un agent IA. 
 
 | Sujet | Contenu |
 | --- | --- |
-| **Blocs WAGO** | [240 fiches](guide/README.fr.md#fiches-de-blocs) : usage, appel qui compile, pièges. 183 donnent le comportement vu en simulation |
+| **Blocs WAGO** | [240 fiches](guide/README.fr.md#fiches-de-blocs) : usage, appel qui compile, pièges. 183 ont tourné dans la simulation CODESYS, avec les vraies bibliothèques WAGO |
 | **Choix du bloc** | [Du besoin à la bibliothèque et au bloc](skills/codesys-wago/references/solutions.md), et un [index de 121 bibliothèques](skills/codesys-wago/references/library-index.md), dont 42 WAGO France |
 | **Métiers** | Éclairage, stores, chauffage, traitement d'air, pompes, accès, énergie, programmes horaires |
 | **Bus et réseau** | Modbus, DALI, KNX, M-Bus, SMI, MP-Bus, MQTT, HTTP, SNMP |
 | **Automates** | [Limites et entrées/sorties](skills/codesys-wago/references/controllers.md), [compatibilité](skills/codesys-wago/references/compatibility.md) de 25 bibliothèques, [mise en service et LED](skills/codesys-wago/references/commissioning.md) |
 | **CODESYS** | [ST, erreurs de compilation, tests en simulation](skills/codesys-wago/references/st-and-tests.md), [visualisation](skills/codesys-wago/references/visualization.md), [cybersécurité](skills/codesys-wago/references/security.md) |
-| **Code de départ** | [13 exemples et 4 applications](guide/README.fr.md#exemples-st) |
+| **Code de départ** | [13 exemples et 5 applications](guide/README.fr.md#exemples-st) |
 
 <sub>Les fichiers du skill sont en anglais, l'agent répond dans votre langue.</sub>
 
@@ -73,9 +73,26 @@ Vérifier la cybersécurité de cette WebVisu.
 
 ## Démos
 
-Quatre installations écrites, compilées et simulées par un agent IA via le pont, avec leurs écrans CODESYS. Les blocs sont en ST simple, sans bibliothèque WAGO, prêts à réutiliser.
+Cinq installations écrites, compilées et simulées par un agent IA via le pont, avec leurs écrans CODESYS. **La première utilise les vrais blocs WAGO.** Les quatre autres sont en ST simple et tournent dans n'importe quel projet CODESYS.
 
 **Cliquer sur une image : vidéo de 30 s**, dessinée à partir des valeurs enregistrées dans la simulation, lecture deux fois plus rapide.
+
+### Soufflage d'atelier, avec huit blocs WAGO
+
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4"><img src="assets/video/supply-air-fr.webp" alt="Soufflage d'atelier, avec huit blocs WAGO" width="820"></a></p>
+
+**[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4)** · [`FB_SupplyAirUnit`](skills/codesys-wago/examples/applications/FB_SupplyAirUnit.st) · [écran](screens/supply-air/)
+
+`FbStartStop`, `Fb2PointDamper`, `FbFilterMonitoring`, `FbFan_1Level`, `FbPIDController`, `FbAntifreezeAir`, `FbPump` et `FbCollectiveMalfunction`, de la bibliothèque WagoAppBuildingHVAC. Dans la vidéo, démarrage, courroie cassée, antigel, puis un NaN sur la sonde. Le ventilateur attend le registre : un acquittement ne le relance jamais aussitôt. **18 essais sur 18** dans la simulation d'un PFC200.
+
+```pascal
+fbFan(xEnableSystem := xRelease, xEnableFan := xRelease AND xDamper AND xDamperOpen,
+    xMotorProtection := xFanOk, xV_Belt := xAirFlow,
+    typConfigParameters := typFan, xQuit := fbQuit.Q,
+    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
+fbFrost(xFrostMonitor := xNoFrost, rY_Heating := rController, xQuit := fbQuit.Q,
+    rY => rValve, xFrostAlarmAir => xFrostAlarm);
+```
 
 ### Sas véhicules
 
@@ -133,7 +150,7 @@ rLevel := LIMIT(rMin, rLevel, 100.0);
 
 **Mettre un écran dans votre projet**, sans agent : télécharger le dépôt, ouvrir une copie de votre projet, puis `Outils > Script > Exécuter le fichier script` et [`build_screen.py`](screens/build_screen.py). Une à deux minutes. [Étapes, en anglais](screens/README.md)
 
-<sub>Testé en simulation par un opérateur aléatoire : 689 actions, 0 violation. Non testé sur un automate réel.</sub>
+<sub>Les quatre installations en ST simple ont aussi été testées en simulation par un opérateur aléatoire : 689 actions, 0 violation. Rien n'a été testé sur un automate réel.</sub>
 
 ## Installation
 

@@ -45,7 +45,7 @@ Understand, keep it small, touch little, prove it. Details in `references/workin
 | Hardening, advisories, remote access, security review | `references/security.md` |
 | New block, change in a project, several steps | `references/working-method.md` |
 
-Complete applications, with screens and tests: `examples/applications/` (boiler room, air handling, light zone, energy log with MQTT). Start from one of them when the request is a plant rather than a block.
+Complete applications, with screens and tests: `examples/applications/` (boiler room, air handling, light zone, energy log with MQTT, and a supply air unit made of WAGO blocks). Start from one of them when the request is a plant rather than a block.
 
 Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`, `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`, `examples/FB_RealGuard.st`. Each header states what was tested. `examples/demo/` drives the first ten from screens. Four complete isometric screens (airlock, boiler room, air handling, office floor) are in the repository, outside this skill: https://github.com/LouiJI/louiji-codesys-wago/tree/main/screens. A script builds them in CODESYS, without the bridge.
 

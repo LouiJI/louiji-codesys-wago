@@ -6,7 +6,9 @@
 
 ## Applications
 
-Quatre installations prêtes à adapter, 20 scénarios vérifiés en simulation. [Banc de test et mise en œuvre](../skills/codesys-wago/examples/applications/)
+Cinq installations prêtes à adapter, 38 scénarios vérifiés en simulation. [`FB_SupplyAirUnit`](../skills/codesys-wago/examples/applications/FB_SupplyAirUnit.st) est fait de huit blocs de WagoAppBuildingHVAC, les quatre autres de ST simple. [Banc de test et mise en œuvre](../skills/codesys-wago/examples/applications/)
+
+<p align="center"><a href="../screens/supply-air/"><img src="../assets/video/supply-air-fr.webp" alt="Soufflage d'atelier, avec huit blocs WAGO" width="720"></a></p>
 
 <table>
 <tr>
@@ -336,8 +338,8 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | [`references/security.md`](../skills/codesys-wago/references/security.md) | Avis de sécurité, durcissement, protocoles, audit |
 | [`references/working-method.md`](../skills/codesys-wago/references/working-method.md) | Méthode : périmètre, modification minimale, preuve |
 | [`examples/`](../skills/codesys-wago/examples/) | 13 exemples ST et 10 visualisations de test |
-| [`examples/applications/`](../skills/codesys-wago/examples/applications/) | 4 applications complètes, banc de test, 4 visualisations |
-| [`screens/`](../screens/) | 4 écrans isométriques, script de création, bloc d'historique `FB_EventLog` |
+| [`examples/applications/`](../skills/codesys-wago/examples/applications/) | 5 applications complètes, 2 bancs de test, 4 visualisations |
+| [`screens/`](../screens/) | 5 écrans isométriques, script de création, bloc d'historique `FB_EventLog` |
 | [`tools/isoscene/`](../tools/isoscene/) | Moteur de dessin des écrans, et leurs scènes |
 | [`benchmark/`](../benchmark/) | Comparaison avec et sans le skill |
 | [`scripts/codesys_pins.py`](../skills/codesys-wago/scripts/codesys_pins.py) | Interface des blocs WAGO installés, lue dans CODESYS |

@@ -1,4 +1,4 @@
-"""The four pages. python3 pages.py [name ...]: reads screens/<name>/pictures.json, writes screen.json."""
+"""The five pages. python3 pages.py [name ...]: reads screens/<name>/pictures.json, writes screen.json."""
 import os
 import sys
 
@@ -326,7 +326,73 @@ def floor():
     p.save()
 
 
-ALL = {"vehicle-airlock": airlock, "boiler-room": boilers, "air-handling": air, "office-floor": floor}
+def supply():
+    p = Page(os.path.join(SCREENS, "supply-air"), "PRG_SupplyScene", "Visu_SupplyAir", "SupplyImages",
+             ["FB_RealGuard", "FB_SupplyAirUnit", "FB_EventLog", "PRG_SupplyScene"], ["SysFile", "SysTimeRtc", "WagoAppBuildingHVAC, * (WAGO)"])
+    P = lambda *a: at(748, 632, 79., *a)
+    p.pic("scene")
+    p.pic("damper_0", var="sDamper")
+    p.pic("fan_0", var="sFan")
+    p.pic("heat_1", "NOT xHeat", "sHeat")
+    p.pic("water_0", "NOT xWater", "sWater")
+    for n, v in (("cold", "sCold"), ("warm", "sWarm"), ("blow", "sBlow")):
+        p.pic(n + "_0", "NOT xAir", v)
+    for n, v in (("filter", "fbUnit.xFilterAlarm"), ("frost", "xFrostLamp"), ("fan_fault", "xFanLamp"), ("damper_fault", "xDampLamp"), ("pump_fault", "xPumpLamp"),
+                 ("pump", "xWater"), ("plc_run", "xBlink"), ("plc_fault", "fbUnit.xFault")):
+        p.pic(n, "NOT " + v)
+    for (x, y, z), dx, dy, w, t, f, v in (((-2.3, -6.0, 1.7), -190, -90, 200, T("Air neuf", "Outside air"), "%.1f °C", "rOutside"), ((-1.7, 4.4, 3.4), -30, -150, 210, T("Soufflage", "Supply"), "%s °C", "sSupply"),
+                                          ((-1.05, -2.2, .1), -180, 50, 190, T("Vanne", "Valve"), "%.0f %%", "fbUnit.rValve")):
+        a, b = P(x, y, z)
+        p.rect(a - 1, min(b, b + dy), 2, abs(dy), A(0x6B7C92))
+        p.rect(a + dx, b + dy, w, 34, CARD, EDGE, 17)
+        p.text(a + dx + 16, b + dy, 100, 33, t, 10, MUT)
+        p.text(a + dx + 90, b + dy, w - 106, 33, f, 11.5, align="RIGHT", bold=True, textvar=v)
+    p.header(T("Soufflage d’atelier", "Workshop supply air"), T("Huit blocs de WagoAppBuildingHVAC", "Eight blocks of WagoAppBuildingHVAC"))
+    p.card(RX, 12, RW, 376, T("BLOCS WAGO", "WAGO BLOCKS"))
+    for i, n in enumerate(("FbStartStop", "Fb2PointDamper", "FbFilterMonitoring", "FbFan_1Level", "FbPIDController", "FbAntifreezeAir", "FbPump", "FbCollectiveMalfunction"), 1):
+        y = 50 + (i - 1) * 41
+        p.rect(RX + 10, y, RW - 20, 37, A(0x182332) if i % 2 else A(0x141E2B), None, 8)
+        p.circle(RX + 28, y + 18, 6, TRACK, toggle=["axOn[%d]" % i, GREEN, GREEN])
+        p.circle(RX + 28, y + 18, 6, RED, hide="axFine[%d]" % i)
+        p.text(RX + 44, y, 210, 36, n, 11, bold=True)
+        p.text(RX + 230, y, RW - 250, 36, "%s", 10.5, MUT, "RIGHT", True, textvar="awsBlock[%d]" % i)
+    y = 404
+    p.card(RX, y, RW, 236, T("COMMANDES", "COMMANDS"))
+    p.text(RX + 20, y + 42, 130, 51, T("Consigne", "Setpoint"), 11, MUT)
+    p.tap(RX + 150, y + 42, 56, 52, "−", "xSetDown", size=16, right="Operator")
+    p.text(RX + 206, y + 42, RW - 282, 51, "%.0f °C", 17, align="HCENTER", bold=True, textvar="rSet")
+    p.tap(RX + RW - 76, y + 42, 56, 52, "+", "xSetUp", size=16, right="Operator")
+    p.switch(RX + 20, y + 106, RW - 40, 52, T("Ventilation autorisée", "Ventilation on"), "xEnable", size=12, right="Operator")
+    p.tap(RX + 20, y + 170, RW - 40, 52, T("Acquitter les défauts", "Acknowledge faults"), "xQuit", size=12, right="Maintenance")
+    y = 656
+    p.card(RX, y, RW, 400, T("SIMULATEUR", "SIMULATOR"))
+    grid(p, y + 42, ((p.tap, T("Dehors − 3 °C", "Outside − 3 °C"), "xColder"), (p.tap, T("Dehors + 3 °C", "Outside + 3 °C"), "xWarmer"),
+                     (p.switch, T("Contact incendie", "Fire contact"), "xFire", dict(color=RED)), (p.switch, T("Antigel", "Frost thermostat"), "xFrost", dict(color=RED)),
+                     (p.switch, T("Courroie cassée", "Broken belt"), "xBelt", dict(color=RED)), (p.switch, T("Registre bloqué", "Damper stuck"), "xStuck", dict(color=RED)),
+                     (p.switch, T("Pompe en défaut", "Pump tripped"), "xPumpTrip", dict(color=RED)), (p.switch, T("Moteur en défaut", "Fan motor tripped"), "xFanTrip", dict(color=RED)),
+                     (p.switch, T("Sonde : NaN", "Sensor: NaN"), "xNan", dict(color=AMBER)), (p.switch, T("Encrasser le filtre", "Dirty filter"), "xDirty", dict(color=AMBER))), 60, 69)
+    x = 24
+    p.card(x, BY, 300, BH, T("AIR", "AIR"))
+    p.value(x + 20, BY + 38, 260, T("Registre", "Damper"), "%.0f %%", "rDamper", size=12)
+    p.bar(x + 20, BY + 68, 260, "iPxDamper")
+    p.value(x + 20, BY + 90, 260, T("Ventilateur", "Fan"), "%.0f %%", "rSpinPct", size=12)
+    p.bar(x + 20, BY + 120, 260, "iPxSpin")
+    p.lamp(x + 20, BY + 138, T("Débit d’air", "Air flow"), "xFlow", GREEN)
+    p.lamp(x + 160, BY + 138, T("Incendie", "Fire"), "fbUnit.xFireLock", RED, GREEN)
+    x = 340
+    p.card(x, BY, 344, BH, T("BATTERIE CHAUDE", "HEATING COIL"))
+    p.value(x + 20, BY + 38, 304, T("Régulateur", "Controller"), "%.0f %%", "fbUnit.rController", size=12)
+    p.bar(x + 20, BY + 68, 304, "iPxCtl")
+    p.value(x + 20, BY + 90, 304, T("Vanne", "Valve"), "%.0f %%", "fbUnit.rValve", size=12)
+    p.bar(x + 20, BY + 120, 304, "iPxValve", ORANGE)
+    p.lamp(x + 20, BY + 138, T("Pompe", "Pump"), "fbUnit.xPump", GREEN)
+    p.lamp(x + 180, BY + 138, T("Antigel", "Frost"), "fbUnit.xFrostAlarm", RED, GREEN)
+    p.events(700, BY, 776, BH)
+    p.history()
+    p.save()
+
+
+ALL = {"supply-air": supply, "vehicle-airlock": airlock, "boiler-room": boilers, "air-handling": air, "office-floor": floor}
 if __name__ == "__main__":
     for n in sys.argv[1:] or ALL:
         ALL[n]()

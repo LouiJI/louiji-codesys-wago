@@ -1,9 +1,10 @@
 # Isometric screens
 
-Four native CODESYS visualizations, 1920 x 1080, each driven by a block of this repository. A simulator plays the plant, so that they run without any hardware.
+Five native CODESYS visualizations, 1920 x 1080, each driven by a block of this repository. A simulator plays the plant, so that they run without any hardware.
 
 | Screen | Block | What it shows | Video |
 | --- | --- | --- | --- |
+| [`supply-air`](supply-air/) | `FB_SupplyAirUnit`, eight blocks of WagoAppBuildingHVAC | Workshop with its unit cut open: damper, filter, coil, fan, duct, and the state of each WAGO block | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-en.mp4) |
 | [`vehicle-airlock`](vehicle-airlock/) | `FB_BarrierAirlock` | Arms, vehicles, lights, ground loops, beams, sequence | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-en.mp4) |
 | [`boiler-room`](boiler-room/) | `FB_BoilerRoom` | Flames, water flow, heating curve, outside weather, faults | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-en.mp4) |
 | [`air-handling`](air-handling/) | `FB_AirHandling` | Cut-away unit: dampers, fans, wheel, coils, air paths and their temperatures | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-en.mp4) |
@@ -18,9 +19,9 @@ Four native CODESYS visualizations, 1920 x 1080, each driven by a block of this 
 3. *Tools > Scripting > Execute Script File*, choose [`build_screen.py`](build_screen.py). It asks for the screen, the language (English or French) and whether to protect the commands. One to two minutes.
 4. Turn on *Online > Simulation* **before** logging in, log in, start, open the `Visu_...` page.
 
-The script creates the blocks, the program, the image pool and the page, and calls the program in `MainTask`. **Objects of the same names are replaced.** It does not go online and does not save. The WAGO libraries are not needed: the same script also builds the airlock for a CODESYS Control Win PC controller.
+The script creates the blocks, the program, the image pool and the page, and calls the program in `MainTask`. **Objects of the same names are replaced.** It does not go online and does not save. `supply-air` needs the library WagoAppBuildingHVAC, the script adds it. The four others need no WAGO library: the script also builds the airlock for a CODESYS Control Win PC controller.
 
-Pictures changed and script run again: restart CODESYS, the editor keeps the old ones in memory.
+**Close the page before you run the script again**, or it stops halfway: close the project without saving, open it and run it again. Pictures changed: restart CODESYS, the editor keeps the old ones in memory.
 
 ## Access rights
 
@@ -35,7 +36,7 @@ With protection, the script creates two user groups, `Operator` and `Maintenance
 
 ## Event history
 
-[`FB_EventLog`](FB_EventLog.st), used by the four screens, works in any project: last 200 events with date and time, 12 per page, filter on alarms, optional CSV file.
+[`FB_EventLog`](FB_EventLog.st), used by the five screens, works in any project: last 200 events with date and time, 12 per page, filter on alarms, optional CSV file.
 
 ```pascal
 fbLog(xWrite := xNew, wsText := "Boiler 1 locked", usiKind := 2, xToFile := xToFile);
@@ -58,6 +59,9 @@ fbLog(xWrite := xNew, wsText := "Boiler 1 locked", usiKind := 2, xToFile := xToF
 | Air handling | Outside − 3 °C, several times | wheel to 100 %, then the heating coil |
 | | Frost thermostat | fans off, dampers closed, heating coil at 100 % |
 | | Broken belt | fan fault after 4 s without feedback |
+| Supply air | Broken belt | fan fault after about 2 s, kept until acknowledged, then the damper opens before the fan |
+| | Frost thermostat | fan off, damper closed, valve at 100 %, pump on |
+| | Sensor: NaN | dashes, the valve keeps its position, the control goes on afterwards |
 | Office floor | Meeting, Office | light comes on up to 500 lx, less with more daylight |
 | | Clouds, One hour later | sun protection, dusk, blinds closed at night |
 
@@ -86,9 +90,11 @@ CODESYS 3.5.22.10 in French, 24 December 2026.
 | Script on a new copy of a 750-8212 project, four screens, both languages | 0 error, 0 warning. With protection, about 100 warnings from the login dialogs of CODESYS |
 | Script on a CODESYS Control Win V3 x64 project (airlock) | 0 error, 0 warning. Built only |
 | Pages in the online editor, simulation | the four screens in French, the airlock in English, their buttons clicked |
+| `supply-air` on a 750-8212 project, in French | 0 error, 0 warning. In the online editor: page seen, setpoint, frost and acknowledgement clicked. English texts recorded in simulation, page not built |
+| `FB_SupplyAirUnit` | its test bench [`PRG_SupplyTest`](../skills/codesys-wago/examples/applications/PRG_SupplyTest.st): 18 checks out of 18 |
 | Protection | without login the commands are refused, the login dialog opens |
 | History | pages, filter, dates. CSV file read back: 11 events, right dates, kinds and accents |
-| Random operator, two runs, 24 minutes in all | 689 actions, 0 violation |
+| Random operator, two runs, 24 minutes in all, the four screens without WAGO blocks | 689 actions, 0 violation |
 
 The random runs check in each cycle, among others: never both arms up outside an emergency or a fault, no burner with a fault or an open safety chain, no heating with cooling, no fan in a fire or frost, no start before the dampers are open, no reset without acknowledgement, no light left on in an empty zone. The second run used the published programs, except two texts changed since: the unit of the supply temperature, and the line that says why the office lights are off, checked apart in simulation. In the first one the boiler simulator heated faster and the supply went up to 8 K away from the setpoint.
 

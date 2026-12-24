@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- README reduced to the skill, the four demos with their MP4 video, the installation and the results. The rest moved to `guide/`, in English and French.
+- New plant and isometric screen `supply-air`: `FB_SupplyAirUnit`, made of eight blocks of WagoAppBuildingHVAC, with a test bench of 18 checks, all passed in the simulation of a PFC200. The page shows the state of each WAGO block.
+- `build_screen.py` can add a WAGO library.
+- README reduced to the skill, the demos with their MP4 video, the installation and the results. The rest moved to `guide/`, in English and French.
 - Headers of the block cards brought in line with the cards run without their device.
 - Office floor screen: with the lights off, it now says why (nobody in, daylight enough, or switched off). It said "daylight is enough" in empty, dark offices.
 - Boiler room screen: the unit of the supply temperature is now in the page, a "°" in a `STRING` can show as two characters.
