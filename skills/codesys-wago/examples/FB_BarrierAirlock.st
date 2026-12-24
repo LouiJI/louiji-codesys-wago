@@ -4,6 +4,8 @@
 // restart. Then 40 airlocks at once with random traffic, cut beams, motor faults, blocked arms and fire
 // openings: 6.7 h in all, 1152 passages, 1337 disturbances, no violation (both barriers open, arm coming
 // down on a vehicle, green on a closed arm, airlock stuck). The checks did catch a sabotaged version.
+// The outputs of the inside lights, one per barrier, came later: checked for 10 minutes with the screen
+// of examples/airlock-screen, 18 passages, 5 emergency openings.
 // Needs FB_Barrier. Not a safety function, not a substitute for the safety parts of the barriers.
 // Steps: 0 idle, 10 entry open, 15 nobody came, 20 entry closes, 30 waits for the exit release,
 // 40 exit open, 50 exit closes.
@@ -34,9 +36,10 @@ VAR_OUTPUT
     xDownA : BOOL;
     xUpB : BOOL;
     xDownB : BOOL;
-    xGreenA : BOOL;                     // Traffic light side A, red when FALSE
-    xGreenB : BOOL;
-    xGreenIn : BOOL;                    // Traffic light inside
+    xGreenA : BOOL;                     // Light of barrier A, outside face, red when FALSE
+    xGreenB : BOOL;                     // Light of barrier B, outside face
+    xGreenInA : BOOL;                   // Light of barrier A, inside face
+    xGreenInB : BOOL;                   // Light of barrier B, inside face
     iStep : INT;
     xFault : BOOL;
     xForced : BOOL;                     // A barrier that must be down is not
@@ -135,5 +138,7 @@ xForced := fbForced.Q;
 
 xGreenA := iStep = 10 AND NOT xFromB AND fbA.xIsOpen;
 xGreenB := iStep = 10 AND xFromB AND fbB.xIsOpen;
-xGreenIn := iStep = 40 AND xOpen2;
+// Inside faces: only the exit of this passage. Emergency opening: out by both sides, nobody enters
+xGreenInA := (iStep = 40 AND xFromB AND fbA.xIsOpen) OR (xEmergencyOpen AND fbA.xIsOpen);
+xGreenInB := (iStep = 40 AND NOT xFromB AND fbB.xIsOpen) OR (xEmergencyOpen AND fbB.xIsOpen);
 xFault := fbA.xFault OR fbB.xFault;

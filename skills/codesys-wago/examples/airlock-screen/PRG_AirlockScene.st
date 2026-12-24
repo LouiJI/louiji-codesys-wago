@@ -86,9 +86,10 @@ VAR
     xHideFrontA : BOOL;                 // Arm drawn after the vehicle
     xHideBehindB : BOOL;
     xHideFrontB : BOOL;
-    xRedA : BOOL;
+    xRedA : BOOL;                       // One light per barrier, face shown
     xRedB : BOOL;
-    xRedIn : BOOL;
+    xBadgeA : BOOL;                     // Badge being read
+    xBadgeB : BOOL;
     xMoveLampA : BOOL;
     xMoveLampB : BOOL;
     xFaultLampA : BOOL;
@@ -155,8 +156,8 @@ IF NOT xVehicle THEN
     END_IF
 END_IF
 IF xVehicle THEN
-    xGoIn := SEL(xFromB, fbAirlock.xGreenA, fbAirlock.xGreenB) OR (xFire AND SEL(xFromB, rPosA, rPosB) >= 100);
-    xGoOut := fbAirlock.xGreenIn OR (xFire AND SEL(xFromB, rPosB, rPosA) >= 100);
+    xGoIn := SEL(xFromB, fbAirlock.xGreenA, fbAirlock.xGreenB);
+    xGoOut := SEL(xFromB, fbAirlock.xGreenInB, fbAirlock.xGreenInA);
     IF rS <= -7.9 - rHalf AND NOT xGoIn THEN
         rGoal := -7.9 - rHalf;
     ELSIF rS <= 4.0 - rHalf AND NOT xGoOut THEN
@@ -259,9 +260,12 @@ xHideFrontA := xVehicle AND rY > -4.5;
 xHideBehindA := NOT xHideFrontA;
 xHideFrontB := xVehicle AND rY > 7.5;
 xHideBehindB := NOT xHideFrontB;
-xRedA := NOT fbAirlock.xGreenA;
-xRedB := NOT fbAirlock.xGreenB;
-xRedIn := NOT fbAirlock.xGreenIn;
+// Each light has two faces, the picture shows the one the vehicle looks at: outside face of its
+// entry barrier, inside face of its exit barrier
+xRedA := NOT SEL(xVehicle AND xFromB, fbAirlock.xGreenA, fbAirlock.xGreenInA);
+xRedB := NOT SEL(xVehicle AND NOT xFromB, fbAirlock.xGreenB, fbAirlock.xGreenInB);
+xBadgeA := xVehicle AND NOT xFromB AND rBadge > 0.5 AND rBadge < 1.6;
+xBadgeB := xVehicle AND xFromB AND rBadge > 0.5 AND rBadge < 1.6;
 xCutA := NOT xBeamA;
 xCutB := NOT xBeamB;
 xMoveLampA := (fbAirlock.xUpA OR fbAirlock.xDownA) AND xBlink;
@@ -305,7 +309,7 @@ xWarn := NOT xAlarm AND ((fbAirlock.iStep = 30 AND xHold) OR fbAirlock.iStep = 1
 xRun := NOT xAlarm AND NOT xWarn AND fbAirlock.iStep <> 0;
 IF xFire THEN
     wsState := SEL(usiLang = 1, "Ouverture d’urgence", "Emergency opening");
-    wsHint := SEL(usiLang = 1, "Les deux barrières s’ouvrent, interverrouillage levé", "Both barriers open, interlock released");
+    wsHint := SEL(usiLang = 1, "Sortie libre des deux côtés, entrée au rouge", "Way out on both sides, no entry");
 ELSIF fbAirlock.xFault THEN
     wsState := SEL(usiLang = 1, "Défaut barrière", "Barrier fault");
     wsHint := SEL(usiLang = 1, "Supprimer la cause, puis acquitter", "Remove the cause, then acknowledge");
@@ -340,6 +344,9 @@ CASE fbAirlock.iStep OF
 ELSE
     rowNow := 0;
 END_CASE
+IF xFire THEN
+    rowNow := -1;                       // The sequence is suspended
+END_IF
 FOR i := 0 TO 5 DO
     axRow[i] := i = rowNow;
     axDone[i] := i < rowNow;
