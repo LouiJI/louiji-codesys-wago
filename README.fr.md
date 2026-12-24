@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="assets/img/b-lic-fr.svg" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="docs/README.fr.md">Documentation</a></p>
+<p align="center"><a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="guide/README.fr.md">Documentation</a></p>
 
 Un skill pour agents IA. Décrivez un besoin : l'agent choisit le bloc WAGO, écrit le code ST et vérifie la compatibilité avec le BC100, le CC100 ou le PFC200. Relié à CODESYS, il compile, corrige et simule son code avant de le livrer.
 
@@ -90,9 +90,9 @@ mkdir -p ~/.claude/skills
 cp -r louiji-codesys-wago/skills/codesys-wago ~/.claude/skills/
 ```
 
-**2. L'interface de vos blocs** (recommandé). Dans CODESYS, lancer [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) : il lit les entrées et sorties exactes de chaque bloc WAGO installé. [Marche à suivre](docs/README.fr.md#installation-en-détail)
+**2. L'interface de vos blocs** (recommandé). Dans CODESYS, lancer [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) : il lit les entrées et sorties exactes de chaque bloc WAGO installé. [Marche à suivre](guide/README.fr.md#installation-en-détail)
 
-**3. Le pont CODESYS** (facultatif). Avec [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit), l'agent compile et simule lui-même. Il modifie le projet ouvert : travailler sur une copie. [Marche à suivre](docs/README.fr.md#installation-en-détail)
+**3. Le pont CODESYS** (facultatif). Avec [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit), l'agent compile et simule lui-même. Il modifie le projet ouvert : travailler sur une copie. [Marche à suivre](guide/README.fr.md#installation-en-détail)
 
 Puis demander :
 
@@ -109,7 +109,7 @@ Le skill sert quand la demande passe par un module, un bus ou un serveur. Sur un
 
 ## Pour aller plus loin
 
-- **[Documentation](docs/README.fr.md)** : applications, 13 exemples ST, 240 fiches de blocs, pièges, compatibilité
+- **[Documentation](guide/README.fr.md)** : applications, 13 exemples ST, 240 fiches de blocs, pièges, compatibilité
 - **[Écrans isométriques](screens/README.md)** (en anglais) : installation, droits d'accès, historique, essais
 - **[`isoscene`](tools/isoscene/)** (en anglais) : dessiner votre propre installation
 - **[Changelog](CHANGELOG.md)** (en anglais)

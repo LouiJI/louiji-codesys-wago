@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><a href="#demos">Demos</a> · <a href="#install">Install</a> · <a href="#results">Results</a> · <a href="docs/README.md">Documentation</a></p>
+<p align="center"><a href="#demos">Demos</a> · <a href="#install">Install</a> · <a href="#results">Results</a> · <a href="guide/README.md">Documentation</a></p>
 
 A skill for AI agents. Describe a need: the agent picks the WAGO block, writes the Structured Text and checks that it fits the BC100, CC100 or PFC200. Linked to CODESYS, it builds, corrects and simulates its code before delivering it.
 
@@ -90,9 +90,9 @@ mkdir -p ~/.claude/skills
 cp -r louiji-codesys-wago/skills/codesys-wago ~/.claude/skills/
 ```
 
-**2. The pins of your blocks** (recommended). In CODESYS, run [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py): it reads the exact inputs and outputs of every WAGO block installed. [How to](docs/README.md#installation-in-detail)
+**2. The pins of your blocks** (recommended). In CODESYS, run [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py): it reads the exact inputs and outputs of every WAGO block installed. [How to](guide/README.md#installation-in-detail)
 
-**3. The CODESYS bridge** (optional). With [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit), the agent builds and simulates by itself. It modifies the open project: work on a copy. [How to](docs/README.md#installation-in-detail)
+**3. The CODESYS bridge** (optional). With [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit), the agent builds and simulates by itself. It modifies the open project: work on a copy. [How to](guide/README.md#installation-in-detail)
 
 Then ask:
 
@@ -109,7 +109,7 @@ The skill pays when the request needs a module, a bus or a server. On a simple n
 
 ## More
 
-- **[Documentation](docs/README.md)**: applications, 13 ST examples, 240 block cards, pitfalls, compatibility
+- **[Documentation](guide/README.md)**: applications, 13 ST examples, 240 block cards, pitfalls, compatibility
 - **[Isometric screens](screens/README.md)**: installation, access rights, event history, tests
 - **[`isoscene`](tools/isoscene/)**: draw your own plant
 - **[Changelog](CHANGELOG.md)**
