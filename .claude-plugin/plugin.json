@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "codesys-wago",
+  "description": "WAGO controllers with CODESYS V3.5: block selection, Structured Text, simulation tests, visualization, cybersecurity, commissioning.",
+  "author": { "name": "LouiJI", "url": "https://github.com/LouiJI" },
+  "homepage": "https://github.com/LouiJI/louiji-codesys-wago",
+  "repository": "https://github.com/LouiJI/louiji-codesys-wago",
+  "license": "MIT",
+  "keywords": ["wago", "codesys", "plc", "structured-text", "building-automation", "hvac", "modbus", "dali"]
+}

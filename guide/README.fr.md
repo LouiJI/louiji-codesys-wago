@@ -139,7 +139,13 @@ stateDiagram-v2
 
 Application Claude : **[télécharger `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill)** et l'importer dans les réglages des skills, si l'abonnement et l'organisation le permettent. Pas besoin de git.
 
-Claude Code :
+Claude Code, en plugin (2.1.275 ou plus récent ; avant, `/plugin marketplace add LouiJI/louiji-codesys-wago`, puis `/plugin install codesys-wago@louiji`) :
+
+```text
+/plugin install codesys-wago --marketplace LouiJI/louiji-codesys-wago
+```
+
+Claude Code, en dossier. **À choisir si vous ajoutez l'interface de vos blocs** : elle est écrite dans le dossier du skill, une mise à jour du plugin l'effacerait.
 
 ```bash
 git clone https://github.com/LouiJI/louiji-codesys-wago.git

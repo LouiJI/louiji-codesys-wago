@@ -14,13 +14,98 @@
 <a href="LICENSE"><img src="assets/img/b-lic-fr.svg" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><a href="#le-skill">Le skill</a> · <a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="guide/README.fr.md">Documentation</a></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4"><img src="assets/video/supply-air-fr.webp" alt="Soufflage d'atelier, avec huit blocs WAGO" width="820"></a></p>
 
-Un skill est un dossier d'instructions et de connaissances que lit un agent IA. Celui-ci couvre les automates WAGO (BC100, CC100, PFC200) : 240 fiches de blocs, les pièges vus en simulation et une méthode de travail.
+<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4">▶ Voir la vidéo</a></b> · 30 s · soufflage d'atelier, huit vrais blocs WAGO, simulation CODESYS</p>
 
-## Le skill
+**codesys-wago** est un skill pour les agents IA qui programment des automates WAGO : BC100, CC100, PFC200. Décrivez un besoin. L'agent choisit le bloc WAGO, écrit le code ST, le compile et le simule dans CODESYS. Vous recevez le code **et la preuve qu'il a tourné en simulation**.
 
-### Ce qu'il connaît
+Dix programmes sur des blocs WAGO rares : **aucun** ne compile sans le skill, **dix sur dix** avec lui et l'interface de vos bibliothèques. [Voir les résultats](#résultats)
+
+<p align="center"><a href="#installation">Installation</a> · <a href="#demander">Demander</a> · <a href="#démos">Démos</a> · <a href="#résultats">Résultats</a> · <a href="#ce-quil-connaît">Ce qu'il connaît</a> · <a href="guide/README.fr.md">Documentation</a></p>
+
+## Installation
+
+**Claude Code**, une commande :
+
+```text
+/plugin install codesys-wago --marketplace LouiJI/louiji-codesys-wago
+```
+
+**Application Claude** : [télécharger `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill) et l'importer comme skill.
+
+**Autres agents** : `npx skills add LouiJI/louiji-codesys-wago --skill codesys-wago`, ou copier [`skills/codesys-wago`](skills/codesys-wago) dans le dossier des skills de votre agent.
+
+Deux ajouts changent le résultat :
+
+| | Ce que ça apporte | Nécessite |
+| --- | --- | --- |
+| **Interface de vos blocs**, recommandé | Les entrées et sorties exactes de chaque bloc WAGO installé sur votre poste, lues par [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | CODESYS, et le skill copié en dossier |
+| **[Pont CODESYS](https://github.com/johannesPettersson80/codesys-mcp-toolkit)**, facultatif | L'agent compile et simule lui-même. Il modifie le projet ouvert : travailler sur une copie | CODESYS, Node.js |
+
+[Pas à pas](guide/README.fr.md#installation-en-détail)
+
+## Demander
+
+```text
+Ventilateur de soufflage une vitesse, contrôle de courroie, PFC200. Écrire le code et les tests.
+Deux pompes, permutation toutes les 24 h, secours sur défaut. FB, tests, puis simuler.
+Compteur Modbus TCP sur BC100, 10 registres, envoi MQTT. Quels blocs ?
+Erreur C32 sur l'entrée aData de FbPublishMQTT_2 : cause et correction.
+La LED RUN de mon PFC200 clignote : que veut-elle dire ?
+```
+
+Pour le ventilateur, le skill mène à `FbFan_1Level` et donne l'appel qui compile. Il signale aussi ce que les noms ne disent pas : si la demande est toujours là, acquitter un défaut **relance le ventilateur aussitôt**.
+
+### Comment il travaille
+
+<p align="center"><img src="assets/img/flow-fr.svg" alt="Du besoin au code prouvé : bloc WAGO ou ST simple, interface exacte, code ST, compilation, simulation. Une erreur ou un essai raté ramène au code ST." width="800"></p>
+
+Sans le pont, l'agent donne la liste des essais à faire et précise que rien n'a été exécuté. Ses règles : ne jamais inventer un bloc ou une entrée, dire ce qui est prouvé, ne pas agir sur un automate réel sans demande explicite, laisser les fonctions de sécurité câblées.
+
+## Démos
+
+Cinq installations écrites, compilées et simulées par un agent IA via le pont. Les vidéos sont dessinées à partir des valeurs enregistrées dans la simulation, lecture deux fois plus rapide.
+
+### Avec les blocs WAGO : soufflage d'atelier
+
+[`FB_SupplyAirUnit`](skills/codesys-wago/examples/applications/FB_SupplyAirUnit.st) réunit huit blocs de WagoAppBuildingHVAC : marche-arrêt, registre, filtre, ventilateur, régulateur, antigel, pompe, défauts. L'[écran](screens/supply-air/) montre l'état de chacun. **18 essais sur 18** dans la simulation d'un PFC200, dont une courroie cassée, l'antigel et une sonde invalide.
+
+```pascal
+fbFan(xEnableSystem := xRelease, xEnableFan := xRelease AND xDamper AND xDamperOpen,
+    xMotorProtection := xFanOk, xV_Belt := xAirFlow,
+    typConfigParameters := typFan, xQuit := fbQuit.Q,
+    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
+fbFrost(xFrostMonitor := xNoFrost, rY_Heating := rController, xQuit := fbQuit.Q,
+    rY => rValve, xFrostAlarmAir => xFrostAlarm);
+```
+
+Le ventilateur attend le registre : un acquittement ne le relance jamais aussitôt.
+
+### En ST simple : pour tout projet CODESYS
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4"><img src="assets/video/vehicle-airlock-fr.webp" alt="Sas véhicules"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4">▶ Sas véhicules</a></b> · <a href="screens/vehicle-airlock/">écran</a> · <a href="skills/codesys-wago/examples/FB_BarrierAirlock.st"><code>FB_BarrierAirlock</code></a><br>Deux barrières, jamais ouvertes ensemble sauf en urgence</td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4"><img src="assets/video/boiler-room-fr.webp" alt="Chaufferie"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4">▶ Chaufferie</a></b> · <a href="screens/boiler-room/">écran</a> · <a href="skills/codesys-wago/examples/applications/FB_BoilerRoom.st"><code>FB_BoilerRoom</code></a><br>Deux chaudières en cascade, un défaut brûleur, l'autre prend le relais</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4"><img src="assets/video/air-handling-fr.webp" alt="Centrale de traitement d'air"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4">▶ Centrale de traitement d'air</a></b> · <a href="screens/air-handling/">écran</a> · <a href="skills/codesys-wago/examples/applications/FB_AirHandling.st"><code>FB_AirHandling</code></a><br>Froid, récupération et chaud en séquence, antigel</td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4"><img src="assets/video/office-floor-fr.webp" alt="Étage de bureaux"></a><br><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4">▶ Étage de bureaux</a></b> · <a href="screens/office-floor/">écran</a> · <a href="skills/codesys-wago/examples/applications/FB_LightZone.st"><code>FB_LightZone</code></a> · <a href="skills/codesys-wago/examples/FB_Shutter.st"><code>FB_Shutter</code></a><br>Une journée entière : éclairement constant, présence, stores contre le soleil</td>
+</tr>
+</table>
+
+**Mettre un écran dans votre projet**, sans agent : télécharger le dépôt, ouvrir une copie de votre projet, puis `Outils > Script > Exécuter le fichier script` et [`build_screen.py`](screens/build_screen.py). [Étapes, en anglais](screens/README.md)
+
+<sub>Ces quatre installations ont aussi été testées en simulation par un opérateur aléatoire : 689 actions, 0 violation. Rien n'a été testé sur un automate réel.</sub>
+
+## Résultats
+
+<p align="center"><img src="assets/img/results-fr.svg" alt="Compilent du premier jet : sans skill 0 sur 10, skill seul 2, skill et interfaces 10, skill et pont MCP 9, puis 10 après une correction. Font le travail : premier jet 7 sur 10, après simulation 10. Besoins simples : sans skill 10 sur 10, skill seul 9." width="800"></p>
+
+Le skill sert quand la demande passe par un module, un bus ou un serveur. Sur un besoin simple, il n'aide pas. Un seul passage par cas : un ordre de grandeur. [Méthode et demandes, en anglais](benchmark/README.md)
+
+## Ce qu'il connaît
 
 | Sujet | Contenu |
 | --- | --- |
@@ -33,153 +118,6 @@ Un skill est un dossier d'instructions et de connaissances que lit un agent IA. 
 | **Code de départ** | [13 exemples et 5 applications](guide/README.fr.md#exemples-st) |
 
 <sub>Les fichiers du skill sont en anglais, l'agent répond dans votre langue.</sub>
-
-### Comment il travaille
-
-<p align="center"><img src="assets/img/flow-fr.svg" alt="Du besoin au code prouvé : bloc WAGO ou ST simple, interface exacte, code ST, compilation, simulation. Une erreur ou un essai raté ramène au code ST." width="800"></p>
-
-La compilation et la simulation demandent le pont CODESYS. Sans lui, l'agent donne la liste des essais à faire et précise que rien n'a été exécuté.
-
-### Un exemple
-
-*« Ventilateur de soufflage une vitesse avec contrôle de courroie, sur PFC200. »* Le skill mène à `FbFan_1Level`, bibliothèque WagoAppBuildingHVAC :
-
-```pascal
-fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
-    xV_Belt := xFlowOk, typConfigParameters := typFan, xQuit := xQuit,
-    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
-```
-
-Et à ce que les noms ne disent pas : si la demande est toujours là, acquitter un défaut **relance le ventilateur aussitôt**.
-
-### Ses règles
-
-- **Ne jamais inventer** un bloc, une entrée ou une sortie : le lire, ou dire que ce n'est pas vérifié.
-- **Dire ce qui est prouvé** : compilé, simulé ou essayé sur l'automate.
-- **Ne pas agir sur un automate réel** sans demande explicite, et travailler sur une copie du projet.
-- **Rester simple** : du ST simple quand quelques lignes suffisent.
-- **Un programme n'est pas une fonction de sécurité** : arrêt d'urgence et incendie restent câblés.
-
-### Que lui demander
-
-```text
-Deux pompes, permutation toutes les 24 h, secours sur défaut. FB, tests, puis simuler.
-Compteur Modbus TCP sur BC100, 10 registres, envoi MQTT. Quels blocs ?
-Erreur C32 sur l'entrée aData de FbPublishMQTT_2 : cause et correction.
-Éclairement constant avec présence et DALI, 500 lx.
-La LED RUN de mon PFC200 clignote : que veut-elle dire ?
-Vérifier la cybersécurité de cette WebVisu.
-```
-
-## Démos
-
-Cinq installations écrites, compilées et simulées par un agent IA via le pont, avec leurs écrans CODESYS. **La première utilise les vrais blocs WAGO.** Les quatre autres sont en ST simple et tournent dans n'importe quel projet CODESYS.
-
-**Cliquer sur une image : vidéo de 30 s**, dessinée à partir des valeurs enregistrées dans la simulation, lecture deux fois plus rapide.
-
-### Soufflage d'atelier, avec huit blocs WAGO
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4"><img src="assets/video/supply-air-fr.webp" alt="Soufflage d'atelier, avec huit blocs WAGO" width="820"></a></p>
-
-**[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4)** · [`FB_SupplyAirUnit`](skills/codesys-wago/examples/applications/FB_SupplyAirUnit.st) · [écran](screens/supply-air/)
-
-`FbStartStop`, `Fb2PointDamper`, `FbFilterMonitoring`, `FbFan_1Level`, `FbPIDController`, `FbAntifreezeAir`, `FbPump` et `FbCollectiveMalfunction`, de la bibliothèque WagoAppBuildingHVAC. Dans la vidéo, démarrage, courroie cassée, antigel, puis un NaN sur la sonde. Le ventilateur attend le registre : un acquittement ne le relance jamais aussitôt. **18 essais sur 18** dans la simulation d'un PFC200.
-
-```pascal
-fbFan(xEnableSystem := xRelease, xEnableFan := xRelease AND xDamper AND xDamperOpen,
-    xMotorProtection := xFanOk, xV_Belt := xAirFlow,
-    typConfigParameters := typFan, xQuit := fbQuit.Q,
-    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
-fbFrost(xFrostMonitor := xNoFrost, rY_Heating := rController, xQuit := fbQuit.Q,
-    rY => rValve, xFrostAlarmAir => xFrostAlarm);
-```
-
-### Sas véhicules
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4"><img src="assets/video/vehicle-airlock-fr.webp" alt="Sas véhicules" width="820"></a></p>
-
-**[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4)** · [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) · [écran](screens/vehicle-airlock/)
-
-Deux barrières, jamais ouvertes ensemble sauf en urgence : chacune attend le fin de course fermé de l'autre. Dans la vidéo, une voiture traverse, puis l'ouverture d'urgence lève les deux bras et libère un fourgon. 40 sas en parallèle avec défauts aléatoires, 6,7 h au total : 0 violation.
-
-```pascal
-xCmdA := ((iStep = 10 AND NOT xFromB) OR (iStep = 40 AND xFromB)) AND fbB.xIsClosed;
-xCmdB := ((iStep = 10 AND xFromB) OR (iStep = 40 AND NOT xFromB)) AND fbA.xIsClosed;
-```
-
-### Chaufferie
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4"><img src="assets/video/boiler-room-fr.webp" alt="Chaufferie" width="820"></a></p>
-
-**[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/boiler-room-fr.mp4)** · [`FB_BoilerRoom`](skills/codesys-wago/examples/applications/FB_BoilerRoom.st) · [écran](screens/boiler-room/)
-
-Deux chaudières en cascade sur une loi d'eau. Dans la vidéo, démarrage à froid, défaut brûleur, relève par l'autre chaudière, puis sonde de départ coupée. Un défaut reste mémorisé jusqu'à l'acquittement.
-
-```pascal
-xBoiler1 := NOT xLock1 AND (usiWanted = 2 OR (usiWanted = 1 AND (usiLead = 1 OR xLock2)));
-xBoiler2 := NOT xLock2 AND (usiWanted = 2 OR (usiWanted = 1 AND (usiLead = 2 OR xLock1)));
-```
-
-### Centrale de traitement d'air
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4"><img src="assets/video/air-handling-fr.webp" alt="Centrale de traitement d'air" width="820"></a></p>
-
-**[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/air-handling-fr.mp4)** · [`FB_AirHandling`](skills/codesys-wago/examples/applications/FB_AirHandling.st) · [écran](screens/air-handling/)
-
-Un seul régulateur PI, trois actionneurs en séquence : froid, récupération, chaud. Dans la vidéo, démarrage, froid dehors, antigel, redémarrage. Les ventilateurs attendent l'ouverture des registres.
-
-```pascal
-rY := LIMIT(-100.0, rKp * rError + rInt, 200.0);
-rCooling := LIMIT(0.0, -rY, 100.0);
-rHeating := LIMIT(0.0, rY - 100.0, 100.0);
-```
-
-### Étage de bureaux
-
-<p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4"><img src="assets/video/office-floor-fr.webp" alt="Étage de bureaux" width="820"></a></p>
-
-**[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/office-floor-fr.mp4)** · [`FB_LightZone`](skills/codesys-wago/examples/applications/FB_LightZone.st) · [`FB_Shutter`](skills/codesys-wago/examples/FB_Shutter.st) · [écran](screens/office-floor/)
-
-Trois zones sur une journée entière : éclairement constant à 500 lx, présence, stores contre le soleil. La lumière baisse quand le jour entre.
-
-```pascal
-rLevel := rLevel + LIMIT(-5.0, (rLuxSet - rLux) * rGain, 5.0)
-    * TIME_TO_REAL(tDelta) / 1000.0;
-rLevel := LIMIT(rMin, rLevel, 100.0);
-```
-
-**Mettre un écran dans votre projet**, sans agent : télécharger le dépôt, ouvrir une copie de votre projet, puis `Outils > Script > Exécuter le fichier script` et [`build_screen.py`](screens/build_screen.py). Une à deux minutes. [Étapes, en anglais](screens/README.md)
-
-<sub>Les quatre installations en ST simple ont aussi été testées en simulation par un opérateur aléatoire : 689 actions, 0 violation. Rien n'a été testé sur un automate réel.</sub>
-
-## Installation
-
-**1. Le skill.** [Télécharger `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill) et l'importer dans l'application Claude, ou avec Claude Code :
-
-```powershell
-git clone https://github.com/LouiJI/louiji-codesys-wago.git
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude\skills\"
-```
-
-<sub>Commandes pour Linux et macOS : [guide](guide/README.fr.md#installation-en-détail)</sub>
-
-**2. L'interface de vos blocs** (recommandé). Dans CODESYS, lancer [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) : il lit les entrées et sorties exactes de chaque bloc WAGO installé. [Marche à suivre](guide/README.fr.md#installation-en-détail)
-
-**3. Le pont CODESYS** (facultatif). Avec [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit), l'agent compile et simule lui-même. Il modifie le projet ouvert : travailler sur une copie. [Marche à suivre](guide/README.fr.md#installation-en-détail)
-
-Puis demander :
-
-```text
-Sas véhicules à deux barrières : badge, boucles au sol, photocellules,
-ouverture sur alarme feu. Écrire le FB et les tests, puis simuler.
-```
-
-## Résultats
-
-<p align="center"><img src="assets/img/results-fr.svg" alt="Compilent du premier jet : sans skill 0 sur 10, skill seul 2, skill et interfaces 10, skill et pont MCP 9, puis 10 après une correction. Font le travail : premier jet 7 sur 10, après simulation 10. Besoins simples : sans skill 10 sur 10, skill seul 9." width="800"></p>
-
-Le skill sert quand la demande passe par un module, un bus ou un serveur. Sur un besoin simple, il n'aide pas. Un seul passage par cas : un ordre de grandeur. [Méthode et demandes, en anglais](benchmark/README.md)
 
 ## Pour aller plus loin
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "louiji",
+  "owner": { "name": "LouiJI", "url": "https://github.com/LouiJI" },
+  "description": "WAGO and CODESYS building automation for AI agents.",
+  "plugins": [
+    {
+      "name": "codesys-wago",
+      "source": "./",
+      "description": "WAGO controllers with CODESYS V3.5: block selection, Structured Text, simulation tests, visualization, cybersecurity, commissioning."
+    }
+  ]
+}
