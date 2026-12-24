@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.0.0, 24 December 2026
+
+First numbered version.
+
+**Screens**
+- Four isometric CODESYS screens: vehicle airlock, boiler room, air handling unit, office floor. One script builds them, in English or French.
+- Access rights by user group, event history with dates, filter and CSV file (`FB_EventLog`).
+- `isoscene`, the renderer of the pictures, with its scenes.
+
+**Block cards**
+- 240 cards: 183 with the behaviour seen in simulation, 48 with the reaction when the module, bus or server is missing, 9 compiled only.
+- Corrected: `FbMbMasterSerial`, whose call left out `I_Port`. Without it the first request stops the whole application.
+- Corrected: `FuDifferenceDT` is never negative.
+- Settings named in the cards of `FbFrostAlarm`, `FbLowPassFilter`, `FbLowPassFilterAI`, `FbFan_3Level` and `FbSequenceController`.
+
+**Skill**
+- Plain ST for a simple need, a WAGO block when it brings a module, a bus, a protocol or a long behaviour.
+- A card says what was seen, not more: test the case it does not mention.
+
+**Benchmark**
+- Fifth set, ten simple building needs: 10 / 10 without the skill, 9 / 10 with it. Requests, bench and answers are published.
+
+**Not tested on a real controller.** Neither are WebVisu in a browser and a panel.

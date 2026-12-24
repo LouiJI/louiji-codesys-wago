@@ -474,6 +474,8 @@ WagoAppSMI. SMI master, one instance for each module.
 VAR fbSmi : WagoAppSMI.FbSMI_Master; portSmi : WagoAppSMI.WagoTypesModule_753_163x.I_Module_753_163x; END_VAR
 fbSmi(I_Port := portSmi, bPortSMI := 1);
 ```
+**Seen without its device, in simulation:** no module: `sStatus` "No interface connected".
+
 **Watch:** All SMI blocks in one task.
 
 ### FbSMI_Move_Pos
@@ -482,6 +484,8 @@ WagoAppSMI. Moves an SMI motor to a position in percent.
 VAR fbSmiPos : WagoAppSMI.FbSMI_Move_Pos; END_VAR
 fbSmiPos(bPortSMI := 1, xStart := xStart, bAddress := 1, rPosition := 50.0, xReady => xReady);
 ```
+**Seen without its device, in simulation:** no module: **`xReady` stays TRUE**, only `sStatus` says "No interface connected".
+
 **Watch:** `xStart` works on a rising edge, and a failed command is repeated up to twice. `wGroup` addresses several motors at once.
 
 ### FbMpbusMaster
@@ -490,6 +494,7 @@ WagoAppMP_Bus. MP-Bus master, one instance for each module.
 VAR fbMp : WagoAppMP_Bus.FbMpbusMaster; portMp : WagoAppMP_Bus.WagoTypesModule_750_643.I_Module_750_643; END_VAR
 fbMp(I_Port := portMp, bPortMpBus := 1);
 ```
+**Seen without its device, in simulation:** no module: `sStatus` "Invalid port".
 
 ### FbMpBusDamperAndLinearActuator
 WagoAppMP_Bus. Belimo damper or linear actuator: setpoint, position, sensor value.
@@ -497,6 +502,8 @@ WagoAppMP_Bus. Belimo damper or linear actuator: setpoint, position, sensor valu
 VAR fbMpDamper : WagoAppMP_Bus.FbMpBusDamperAndLinearActuator; END_VAR
 fbMpDamper(xEnable := TRUE, bPortMpBus := 1, bAddress := 1, tCycleTime := T#5S, rPosition := rPos, rOutPosition => rPosFb);
 ```
+**Seen without its device, in simulation:** no module: `xReady` FALSE, position 0, empty `sStatus`.
+
 **Watch:** The actuator address must be set first with `FbMpBusAddressing` or the vendor tool.
 
 ### FbMpBusRoomSensor
@@ -505,6 +512,8 @@ WagoAppMP_Bus. MP-Bus room sensor: temperature, humidity, CO2, VOC.
 VAR fbMpRoom : WagoAppMP_Bus.FbMpBusRoomSensor; END_VAR
 fbMpRoom(xEnable := TRUE, bPortMpBus := 1, bAddress := 2, rTemperature => rRoom, rCO2 => rCo2);
 ```
+**Seen without its device, in simulation:** no module: **0 °C, no sensor fault, `sStatus` "OK"**. Only `xReady` at FALSE tells: do not use the values without it.
+
 **Watch:** Read the fault output of each sensor before using the value.
 
 ### FbMBusMaster
@@ -513,6 +522,7 @@ WagoAppM_Bus. M-Bus master, one instance for each module.
 VAR fbMbus : WagoAppM_Bus.FbMBusMaster; portMbus : WagoAppM_Bus.WagoTypesModule_753_649.I_Module_753_649; END_VAR
 fbMbus(I_Port := portMbus, bPortMBus := 1);
 ```
+**Seen without its device, in simulation:** no module: `sStatus` "Invalid port".
 
 ### FbMBusHeat
 WagoAppM_Bus. Heat meter over M-Bus. `xStart` is set by you and reset by the block.
@@ -523,6 +533,8 @@ IF xNewHeat THEN
     sHeat := fbHeatMeter.typEnergy.sValue;
 END_IF
 ```
+**Seen without its device, in simulation:** no answer: `xStart` stays TRUE for good, `sStatus` "App: busy". Add your own time limit.
+
 **Watch:** Values are texts with a unit and a power of ten (`sPof10`): convert before calculating. Battery meters allow few readings a day.
 
 ### FbMBusWater
@@ -534,6 +546,8 @@ IF xNewWater THEN
     sVolume := fbWaterMeter.typVolume.sValue;
 END_IF
 ```
+**Seen without its device, in simulation:** no answer: `xStart` stays TRUE for good, `sStatus` "OK". Add your own time limit.
+
 **Watch:** Same remarks.
 
 ### FbGateway
@@ -542,6 +556,7 @@ WagoAppEnocean. EnOcean gateway on a serial port. The device blocks refer to it 
 VAR fbRadio : WagoAppEnocean.FbGateway; portRs : WagoAppPlcModbus.WagoTypesCom.I_WagoSysComBase; END_VAR
 fbRadio(I_Port := portRs, bPortEnOcean := 1);
 ```
+**Seen without its device, in simulation:** no port: empty `sStatus`, no error.
 
 ### FbEnoceanF60201_RockerSwitch_2_Rocker
 WagoAppEnocean. EnOcean rocker switch, profile F6-02-01, two rockers.
@@ -549,6 +564,8 @@ WagoAppEnocean. EnOcean rocker switch, profile F6-02-01, two rockers.
 VAR fbRocker : WagoAppEnocean.FbEnoceanF60201_RockerSwitch_2_Rocker; END_VAR
 fbRocker(bPortEnOcean := 1, dwID := dwRocker, xButton_AI => xKeyOn, xButton_AO => xKeyOff);
 ```
+**Seen without its device, in simulation:** no telegram: `xValid` FALSE, `sStatus` "OK".
+
 **Watch:** The pins end with the letter O, not the digit zero: `xButton_AO`. Outputs are TRUE while pressed.
 
 ### FbEnoceanA50205_TempSensor
@@ -557,6 +574,8 @@ WagoAppEnocean. EnOcean temperature sensor, profile A5-02-05.
 VAR fbRadioTemp : WagoAppEnocean.FbEnoceanA50205_TempSensor; END_VAR
 fbRadioTemp(bPortEnOcean := 1, dwID := dwTempId, tTimeOut := T#60M, xValid => xTempOk, rTemperature => rRadioTemp);
 ```
+**Seen without its device, in simulation:** no telegram: **20.0 °C from the first cycle**, `xValid` FALSE, then `sStatus` "Timeout" after `tTimeOut`. A plausible value that was never measured: test `xValid`.
+
 **Watch:** `xValid` falls after `tTimeOut` without telegram: use it.
 
 ### FbEnoceanA51401_Window_DoorSensor
@@ -565,6 +584,7 @@ WagoAppEnocean. EnOcean window or door contact, profile A5-14-01. State in `typW
 VAR fbWindow : WagoAppEnocean.FbEnoceanA51401_Window_DoorSensor; END_VAR
 fbWindow(bPortEnOcean := 1, dwID := dwWindowId);
 ```
+**Seen without its device, in simulation:** no telegram: `xValid` FALSE, `sStatus` "OK".
 
 ### FbGenibusMaster
 WagoAppSerial_GENIbus. GENIbus master for Grundfos pumps, RS-485.
@@ -572,6 +592,7 @@ WagoAppSerial_GENIbus. GENIbus master for Grundfos pumps, RS-485.
 VAR fbGeni : WagoAppSerial_GENIbus.FbGenibusMaster; portRs : WagoAppPlcModbus.WagoTypesCom.I_WagoSysComBase; END_VAR
 fbGeni(I_Port := portRs, bPortGENIbus := 1);
 ```
+**Seen without its device, in simulation:** no port: `sStatus` "No interface connected", `xCOM_PORT_IS_OPEN` FALSE.
 
 ### FbGENIbusMagna3_Pump
 WagoAppSerial_GENIbus. Grundfos MAGNA3: values, and control when `xReadOnly` is FALSE. Values are structures with `rValue` and a unit text.
@@ -580,6 +601,8 @@ VAR fbMagna : WagoAppSerial_GENIbus.FbGENIbusMagna3_Pump; END_VAR
 fbMagna(xEnable := TRUE, bPortGENIbus := 1, bAddress := 231, xReadOnly := TRUE, xAlarm => xPumpAlarm);
 rHead := fbMagna.typPump_Head.rValue;
 ```
+**Seen without its device, in simulation:** no port: **`sStatus` "OK", `xAlarm` FALSE**. Watch `xCOM_PORT_IS_OPEN` of the master and the age of the values.
+
 **Watch:** 231 is the default address. The documentation counts addresses in two ways, 1 to 32 and 231 upwards: check on site. `xReadOnly` puts the pump in local mode.
 
 ### FbThiesMaster
@@ -588,6 +611,8 @@ WagoSolThies. Modbus master for Thies sensors.
 VAR fbThies : WagoSolThies.FbThiesMaster; portRs : WagoAppPlcModbus.WagoTypesCom.I_WagoSysComBase; END_VAR
 fbThies(I_Port := portRs, bPortThies := 1, udiBaudrate := 9600);
 ```
+**Seen without its device, in simulation:** no port: `xIsConnected` FALSE and an error text in `sStatus`.
+
 **Watch:** Other Modbus devices can not share this master.
 
 ### FbThiesClimaSensorUS
@@ -596,6 +621,8 @@ WagoSolThies. Thies Clima Sensor US: wind, temperature, humidity, pressure.
 VAR fbStation : WagoSolThies.FbThiesClimaSensorUS; typStation : WagoSolThies.typThiesClimaSensorUS; END_VAR
 fbStation(bPortThies := 1, bSlaveAddress := 1, tCycleTime := T#5S, typThiesClimaSensorUS => typStation);
 ```
+**Seen without its device, in simulation:** no port: `xBusy` stays TRUE, `sStatus` "Invalid parameter(s)".
+
 **Watch:** Each value has its own error flag.
 
 ### FbDaliMaster
@@ -604,6 +631,8 @@ WagoAppDALI. DALI master, one instance for each module or port.
 VAR fbDali : WagoAppDALI.FbDaliMaster; portDali : WagoAppDALI.WagoTypesModule_753_647.I_Port_753_647; END_VAR
 fbDali(bPortDALI := 1, I_Port := portDali);
 ```
+**Seen without its device, in simulation:** no module: empty `sStatus`. The other DALI blocks give the message.
+
 **Watch:** All other DALI blocks find it by `bPortDALI`.
 
 ### FbDaliSwitchOnOff
@@ -612,6 +641,8 @@ WagoAppDALI. Switches a DALI address or group.
 VAR fbDaliOnOff : WagoAppDALI.FbDaliSwitchOnOff; typGroup1 : WagoAppDALI.typBallast := (bAddress := 1, xIsGroup := TRUE, bPortDALI := 1); END_VAR
 fbDaliOnOff(typBallast := typGroup1, xOn := xOn, xOff := xOff, rActualLevel => rLevel);
 ```
+**Seen without its device, in simulation:** no module: `xReady` FALSE, `sStatus` "Interface to the DALI module is missing".
+
 **Watch:** `typBallast` holds address, group flag and port.
 
 ### FbDaliDimDoubleButton
@@ -620,6 +651,7 @@ WagoAppDALI. DALI dimming with two buttons.
 VAR fbDaliDim2 : WagoAppDALI.FbDaliDimDoubleButton; typGroup1 : WagoAppDALI.typBallast := (bAddress := 1, xIsGroup := TRUE, bPortDALI := 1); typDaliDim : WagoAppDALI.typDimDoubleButton; END_VAR
 fbDaliDim2(typBallast := typGroup1, xOnAndStepUp := xUp, xOffAndStepDown := xDown, typConfigParameters := typDaliDim);
 ```
+**Seen without its device, in simulation:** no module: `sStatus` "Interface to the DALI module is missing", level 0, no error output.
 
 ### FbDaliActualLevelControlGears
 WagoAppDALI. Present level of all control gear on the line, in `aActualLevel`.
@@ -627,6 +659,8 @@ WagoAppDALI. Present level of all control gear on the line, in `aActualLevel`.
 VAR fbDaliLevels : WagoAppDALI.FbDaliActualLevelControlGears; END_VAR
 fbDaliLevels(bPortDALI := 1);
 ```
+**Seen without its device, in simulation:** no module: `xReady` FALSE, `sStatus` "Interface to the DALI module is missing".
+
 **Watch:** Polling a full line takes time and slows the other commands.
 
 ### FbDaliSensorPresence
@@ -635,6 +669,8 @@ WagoAppDALI. Presence from a DALI-2 sensor instance.
 VAR fbDaliPresence : WagoAppDALI.FbDaliSensorPresence; typPresence : WagoAppDALI.typSensor := (bAddress := 0, bInstanceType := 3, bInstanceNumber := 0, bPortDali := 1); END_VAR
 fbDaliPresence(typSensor := typPresence, xPresence => xPresence);
 ```
+**Seen without its device, in simulation:** no module: `xPresence` FALSE, as in an empty room. Only `sStatus` and `xReady` tell the difference.
+
 **Watch:** The instance type and number come from the sensor data sheet.
 
 ### FbAC_Compact_494
@@ -643,6 +679,8 @@ WagoAppPowerMeasurement. Three-phase measurement module 750-494.
 VAR fb494 : WagoAppPowerMeasurement.FbAC_Compact_494; port494 : WagoAppPowerMeasurement.WagoTypesModule_75x_49x.I_Module_75x_494; END_VAR
 fb494(xEnable := TRUE, I_Port := port494, tCycleTime := T#1S, xValid => xPowerOk, rTotalActivePower => rPower, rTotalActiveEnergy => rEnergy);
 ```
+**Seen without its device, in simulation:** no module: `xError`, `xValid` FALSE.
+
 **Watch:** Set the current transformer ratio in the module settings before trusting power values.
 
 ### Fb787_87xGetData
@@ -651,6 +689,8 @@ WagoAppPowerSupply. Reads a WAGO 787-87x UPS over its serial interface: battery,
 VAR fbUps : WagoAppPowerSupply.Fb787_87xGetData; portRs : WagoAppPlcModbus.WagoTypesCom.I_WagoSysComBase; END_VAR
 fbUps(xEnable := TRUE, I_Port := portRs, xReset := xUpsReset, xDataValid => xUpsOk, rVoltageBattery => rBattery, xBufferMode => xOnBattery);
 ```
+**Seen without its device, in simulation:** no port: `xComPortOpen` and `xDataValid` FALSE, values 0, no error output.
+
 **Watch:** `xReset` is an in-out.
 
 ### FbPAC4200
@@ -660,6 +700,8 @@ VAR fbPac : WagoAppEnergyDevices.FbPAC4200; END_VAR
 fbPac(xEnable := TRUE, bUnitID := 1, sHost := '192.168.1.60', wPort := 502, xValid => xPacOk);
 rPacPower := fbPac.typOutputValues.rActivePower_L1;
 ```
+**Seen without its device, in simulation:** nobody listens on the port: `xError`, `xValid` FALSE, values NaN. A NaN blocks the WAGO controllers and filters: guard it.
+
 **Watch:** Values are NaN until the first valid reading: test `xValid`.
 
 
@@ -672,6 +714,8 @@ VAR fbServer : WagoAppPlcModbus.FbMbSimpleServerTcp; END_VAR
 fbServer(xOpen := TRUE, wPort := 502, bUnitId := 1, axDiscreteInputs := axDi, axCoils := axCoil,
     awInputRegisters := awIn, awHoldingRegisters := awHold);
 ```
+**Seen without its device, in simulation:** opens at once and counts its clients, 0 here. Without a client nothing tells a wrong port or a firewall.
+
 **Watch:** The tables are passed directly, without `ADR`. The default port is 2000. There is no access control: restrict it with the firewall.
 
 ### FbHTTPs_Get_2
@@ -681,6 +725,8 @@ VAR fbGet : WagoAppHTTP.FbHTTPs_Get_2; typTls : WagoAppHTTP.WagoTypesCurl.typSSL
 fbGet(pURI := ADR(sUrl), udiURI_Length := INT_TO_UDINT(LEN(sUrl)), pRxBuffer := ADR(sAnswer), udiRxBufferSize := SIZEOF(sAnswer) - 1,
     tTimeout := T#10S, typSSL_Options := typTls, xTrigger := xGet);
 ```
+**Seen without its device, in simulation:** **the first `xTrigger` stops the simulated application.** This block can only be tested on a controller: leave it out of a simulation.
+
 **Watch:** Keep one byte free in the answer for the end of text. Leave `xVerifyPeer` and `xVerifyHost` at TRUE. BC100: no.
 
 ### FbHTTPs_Post_2
@@ -701,6 +747,8 @@ fbMail(sServer := 'smtp.example.com', wPort := 465, sUser := 'plc@example.com', 
     eAuthentication := WagoAppMail.eAuthentication.eLOGIN, eEncryption := WagoAppMail.eEncryption.eSMTPS, tTimeout := T#30S,
     sFrom := 'plc@example.com', sTo := 'service@example.com', sSubject := 'Boiler fault', sMessage := 'See the screen', xTrigger := xMail);
 ```
+**Seen without its device, in simulation:** no server: still `xBusy` 7 s after a trigger with `tTimeout` at 5 s, no error yet.
+
 **Watch:** Do not write the password in the code: load it from a protected file. BC100: no.
 
 ### FbSnmpManager_Get
@@ -709,6 +757,8 @@ WagoAppSNMP. SNMP v1/v2c read of one OID.
 VAR fbSnmp : WagoAppSNMP.FbSnmpManager_Get; END_VAR
 fbSnmp(xExecute := xSnmp, sHost := '192.168.1.70', sOID := '1.3.6.1.2.1.1.3.0', sCommunity := 'public');
 ```
+**Seen without its device, in simulation:** nobody answers: **`xDone` TRUE, `xError` FALSE** within 8 s. Check the data, not only `xDone`.
+
 **Watch:** The community travels in clear text: prefer `FbSnmpManager_Get_V3`. BC100: no.
 
 ### Fb_JSON_Writer_01
@@ -731,6 +781,8 @@ IF rtCheck.Q THEN
 END_IF
 fbExists(xDoesExist => xFound);
 ```
+**Seen without its device, in simulation:** missing file: 3 s later all outputs were FALSE and `eResult` OK. Nothing is left to read: catch `xTerminated` in every cycle.
+
 **Watch:** There is no `xTrigger`: all blocks of WagoAppFileDir start with a method.
 
 ### FbCopyFile
@@ -743,6 +795,8 @@ IF rtCopy.Q THEN
 END_IF
 fbCopy();
 ```
+**Seen without its device, in simulation:** missing source file: 3 s later no `xError`, `eResult` OK. Catch `xTerminated` in every cycle, then check the copy.
+
 **Watch:** Without `xOverwrite` an existing target gives an error.
 
 ### FbDatalogger
@@ -751,6 +805,8 @@ WagoAppDatalogger. CSV log on events or at intervals. Channels and path are in t
 VAR fbLog : WagoAppDatalogger.FbDatalogger; typLog : WagoAppDatalogger.typConfigDatalogger; END_VAR
 fbLog(xActivate := TRUE, xEvent := xLogNow, typConfigParameters := typLog);
 ```
+**Seen without its device, in simulation:** no SD card: `xReady` TRUE, `sStatus` "Cyclic Logging OFF", no error on an event.
+
 **Watch:** The default path is the SD card. Frequent writes wear the flash memory.
 
 ### FbFTPS_FileWrite
@@ -760,6 +816,8 @@ VAR fbFtps : WagoAppFTP.FbFTPS_FileWrite; END_VAR
 fbFtps(sServer := 'ftp.example.com', sUser := 'plc', sPassword := '', sLocalPath := '/home/codesys/log.csv', sRemotePath := '/log.csv',
     xTrigger := xFtps);
 ```
+**Seen without its device, in simulation:** no server, no file: `xError`, `xTrigger` falls.
+
 **Watch:** Do not write the password in the code. BC100: no.
 
 ### FbGetNtpConfig
@@ -768,6 +826,8 @@ WagoAppConfigTool. Reads the time server settings.
 VAR fbNtp : WagoAppConfigTool.FbGetNtpConfig; END_VAR
 fbNtp(xExecute := xNtp, xEnabled => xNtpOn);
 ```
+**Seen without its device, in simulation:** the simulation answers `xDone` with empty settings.
+
 **Watch:** `FbSetNtpConfig` writes them: it changes the controller settings. BC100: no.
 
 ### FbAppLED_SetStatic
@@ -776,6 +836,8 @@ WagoAppAppLED. Colour of a user LED.
 VAR fbLed : WagoAppAppLED.FbAppLED_SetStatic; END_VAR
 fbLed(xEnable := TRUE, eLedID := WagoAppAppLED.WagoTypesAppLED.eLedID.AppLED_1, eLedColor := WagoAppAppLED.WagoTypesAppLED.eLedColor.Green);
 ```
+**Seen without its device, in simulation:** no LED: `xError` and `xBusy` both TRUE.
+
 **Watch:** Which LEDs exist depends on the controller.
 
 ### FbPublicHoliday
@@ -807,6 +869,8 @@ END_VAR
 fbS7(xOpen := TRUE, sIP := '192.168.1.20', wDB_Number := 1, bType := 4, wOffset := 0, wCount := 10,
     xWriteDB := FALSE, bTsap := 0, xTrigger := xTrigger, aReadData := abData);
 ```
+**Seen without its device, in simulation:** nobody answers: `xConnected` FALSE, **no error, and `xTrigger` stays TRUE**. Add your own time limit.
+
 `bType`: 2 byte, 4 word, 6 double word, 8 real. `wOffset` counts bytes, `wCount` counts units of `bType`. Set `xTrigger` once `xConnected`, the block resets it.
 **Watch:** `aReadData` is an in-out of exactly this size. The high byte comes first in S7: swap the bytes. Newer S7 controllers may need access rights set for this protocol and data blocks without optimized access: check on the Siemens side.
 
@@ -822,6 +886,8 @@ END_VAR
 fbLogin(sHost := '192.168.1.30', uiPort := 3306, sUsername := 'plc', sPassword := sPass, sDatabase := 'plant', xTrigger := xLogin);
 fbExecute(aSqlCommand := asSql, xTrigger := xExecute);
 ```
+**Seen without its device, in simulation:** no server: the login says "Try to connect to ..." without an error. A request without login: "Not connected with database, LOGIN before use", `xTrigger` falls.
+
 **Watch:** the statement is an array of texts, put end to end. Call the login block in every cycle, and execute only when `xConnected`. Never build a statement from a text typed on a screen. Give the account the rights it needs and no more. BC100: not tested.
 
 ### FbDmxMaster
@@ -832,6 +898,8 @@ VAR_INPUT portDmx : WagoAppDMX.WagoTypesCom.I_WagoSysDmx; END_VAR
 xOk := WagoAppDMX.FuDmxSetChannel(bPortDmx := 1, iChannel := 1, bValue := bRed);
 fbDmx(I_Port := portDmx, bPortDmx := 1, iNumberOfChannel := 3, xBlackout := FALSE);
 ```
+**Seen without its device, in simulation:** no module: `sStatus` "Invalid Port". `FuDmxSetChannel` returns TRUE all the same.
+
 **Watch:** the port type is `I_WagoSysDmx`, not the usual serial port. It belongs to the DMX module.
 
 ### FbUnitConverter
@@ -846,6 +914,8 @@ typRecord := fbHeatMeter.typEnergy;
 fbConvert(typMBus_Record := typRecord, eUnit := eUnit);
 IF NOT fbConvert.xError THEN rEnergy := fbConvert.rValue; END_IF
 ```
+**Seen without its device, in simulation:** a record filled by hand ("12345", "3", "Wh", to kWh) gave `xError`: the text format it expects was not found. Test it with a real meter.
+
 **Watch:** both inputs are in-out: use variables. Convert once, when `xUpdate` is TRUE.
 
 ## WAGO France (`_FR` libraries)
@@ -868,6 +938,8 @@ WagoAppVPN_FR. Starts, stops and restarts the OpenVPN connection of the controll
 VAR fbVpn : WagoAppVPN_FR.FbCommandOpenVPN; END_VAR
 fbVpn(xEnable := TRUE, xStart := xStartVpn, xStop := xStopVpn, xRestart := xAgain, xGetIP := xAskIp, xState => xVpnOn, sIPAdress => sIp);
 ```
+**Seen without its device, in simulation:** no VPN: `xStart` falls, `xState` FALSE, no error, the reason is in `sStatus`, in French.
+
 **Watch:** The VPN must already be configured. The start pins are in-out.
 
 ### FbEcoWatt
@@ -893,6 +965,7 @@ WagoAppPLCInfos_FR. Order number, firmware, addresses of the controller.
 VAR fbInfo : WagoAppPLCInfos_FR.FbSystemInfo; END_VAR
 fbInfo(xTrigger := xReadInfo, tRefresh := T#1H);
 ```
+**Seen without its device, in simulation:** off a controller: `xError`, `xTrigger` falls, the failed command is in `sStatus`.
 
 ### FbGetMyPublicIP
 WagoAppPLCInfos_FR. Public IP address of the site.
@@ -908,6 +981,7 @@ WagoAppPLCInfos_FR. Reads and writes the time server settings.
 VAR fbNtpFr : WagoAppPLCInfos_FR.FbNTPconfig; END_VAR
 fbNtpFr(xTrigger := xReadNtp, tRefresh := T#1H);
 ```
+**Seen without its device, in simulation:** off a controller: `xError`, `xTrigger` falls, the failed command is in `sStatus`.
 
 ### FbIntesisGateway
 WagoAppIntesisGateway_FR. Air conditioners through an Intesis gateway, Modbus TCP.

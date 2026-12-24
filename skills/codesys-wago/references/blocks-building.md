@@ -75,7 +75,7 @@ rLinear := WagoAppBuilding.FuExponentToLinear(rX := rCurve, rMaxValue := 100.0, 
 ### FbFrostAlarm
 WagoAppBuilding. Icing alarm for shades from rain and temperature.
 ```
-VAR fbFrost : WagoAppBuilding.FbFrostAlarm; typFrost : WagoAppBuilding.typConfigFrostAlarm; END_VAR
+VAR fbFrost : WagoAppBuilding.FbFrostAlarm; typFrost : WagoAppBuilding.typConfigFrostAlarm := (rFrostTemperature := 0.0, rDeiceTemperature := 4.0, tDeicingTime := T#15M); END_VAR
 fbFrost(xRain := xRain, rTemperature := rOutside, typConfigParameters := typFrost, xFrostAlarm => xFrost);
 ```
 **Seen in simulation:** needs rain **and** frost together. Goes `tDeicingTime` after the temperature is above `rDeiceTemperature`.
@@ -198,6 +198,8 @@ fbSeq(xEnable := xRun, rReferenceValue := rSupplySet, rActualValue := rSupply, t
 
 **Watch:** Call it **before** the `FbSequence...` blocks, and give them all the same `typSeq`. Number the sequences from cooling to heating, with ranges that rise. A negative range (0 to -100) is refused: bit 7 of `typSeq.Sequence[n].bStatus`.
 
+**Settings:** two sets of gains, `rKp1` (2.5) with `rTn1` (300 s) and `rKp2` (2.5) with `rTn2` (80 s), `rDeadZone` in K. Which set acts in which sequence was not tested: give both the same values to start.
+
 ### FbSequenceCooling
 WagoAppBuildingHVAC. Cooling part of the sequence.
 ```
@@ -267,7 +269,7 @@ fbSeqDry(xEnable := xRun, rY := rYSeqRh, typConfigParameters := typSeqDry, typSe
 ### FbFan_3Level
 WagoAppBuildingHVAC. Three-speed fan.
 ```
-VAR fbFan3 : WagoAppBuildingHVAC.FbFan_3Level; typFan : WagoAppBuildingHVAC.typConfigFan; END_VAR
+VAR fbFan3 : WagoAppBuildingHVAC.FbFan_3Level; typFan : WagoAppBuildingHVAC.typConfigFan := (tStartUpPeriod := T#5S, tSwitchOverTime := T#2S); END_VAR
 fbFan3(xEnableSystem := xRun, xEnableFan := xReq, xSpeedLevel1 := xLow, xSpeedLevel2 := xMid, xSpeedLevel3 := xHigh,
     xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk, typConfigParameters := typFan, xQuit := xQuit,
     dwOperatingMinutes := dwFanMin, xLevel1 => xK1, xLevel2 => xK2, xLevel3 => xK3, xErrorFan => xFanFault);
@@ -497,7 +499,7 @@ rTemp := WagoAppBuildingHVAC.FuKTY(rKTY := rOhm, rKTY25 := 2000.0);
 ### FbLowPassFilter
 WagoAppBuildingHVAC. First-order filter with limits, alarm and substitute value.
 ```
-VAR fbLp : WagoAppBuildingHVAC.FbLowPassFilter; typLp : WagoAppBuildingHVAC.typConfigLowPassFilter; END_VAR
+VAR fbLp : WagoAppBuildingHVAC.FbLowPassFilter; typLp : WagoAppBuildingHVAC.typConfigLowPassFilter := (tT1 := T#2S, rLowLimitAlarm := 5.0, rHighLimitAlarm := 50.0, tAlarm := T#10S, rDefaultValue := 20.0); END_VAR
 fbLp(rInput := rRaw, typConfigParameters := typLp, rOutput => rFiltered, xAlarm => xLimitAlarm);
 ```
 **Seen in simulation:** time constant as set. After `tAlarm` beyond a limit the **output jumps to `rDefaultValue`**, 0 by default, and the alarm clears by itself. A NaN on the input, even for 2 s, left the output at 0 for good.
@@ -507,7 +509,7 @@ fbLp(rInput := rRaw, typConfigParameters := typLp, rOutput => rFiltered, xAlarm 
 ### FbLowPassFilterAI
 WagoAppBuildingHVAC. The same for the raw word of an analog input, with scaling.
 ```
-VAR fbLpAi : WagoAppBuildingHVAC.FbLowPassFilterAI; typLpAi : WagoAppBuildingHVAC.typConfigLowPassFilterAI := (rMin := 0, rMax := 100); END_VAR
+VAR fbLpAi : WagoAppBuildingHVAC.FbLowPassFilterAI; typLpAi : WagoAppBuildingHVAC.typConfigLowPassFilterAI := (tT1 := T#2S, rMin := 0, rMax := 100); END_VAR
 fbLpAi(wInput := wRaw, typConfigParameters := typLpAi, rOutput => rFiltered, xAlarm => xLimitAlarm);
 ```
 **Seen in simulation:** 16384 settled at 50.0, from 0 at start-up.
@@ -896,11 +898,13 @@ iDayOfYear := WagoAppTime.FuDaysSinceJan01(datDate := datToday);
 **Seen in simulation:** 1 March 2026 gave 60: 1 January is **1**, not 0.
 
 ### FuDifferenceDT
-WagoAppTime. Seconds between two times. `FuDifferenceDATE` gives days.
+WagoAppTime. Seconds between two times. `FuDifferenceDATE` gives days, never negative either.
 ```
 diSeconds := WagoAppTime.FuDifferenceDT(dtDateTime1 := dtNow, dtDateTime2 := dtStart);
 ```
-**Seen in simulation:** first minus second: 86400 for one day.
+**Seen in simulation:** 86400 for one day, **in both orders: the result is never negative**.
+
+**Watch:** compare the two dates first when the sign counts, or subtract in plain ST: `diSeconds := UDINT_TO_DINT(DT_TO_UDINT(dtNow) - DT_TO_UDINT(dtStart));`
 
 ### FuAnyDayOfWeek
 WagoAppTime. Date of a given day in the same week.

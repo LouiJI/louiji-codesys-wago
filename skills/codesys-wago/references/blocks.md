@@ -235,6 +235,8 @@ Bus blocks work in pairs: one master per module, once, and one block per device.
 ### FbMbMasterTcp
 Modbus TCP master. Use `examples/FB_ModbusTcpRead.st`, which handles the trigger, the errors and the counters. **Watch:** `tTimeOut` is 50 ms by default, too short for many devices.
 
+**Seen without its device, in simulation:** nobody listens on the port: `xError`, `xTrigger` falls. `xIsOpen` is TRUE all the same: do not use it as "device present".
+
 ### FbMbMasterSerial
 Modbus RTU master. The port settings are given in the declaration.
 ```
@@ -247,9 +249,11 @@ VAR
     xTrigger : BOOL;
 END_VAR
 
-fbRtu(xConnect := TRUE, tTimeOut := T#200MS, utQuery := utQuery, xTrigger := xTrigger, utResponse := utResponse);
+fbRtu(xConnect := TRUE, I_Port := COM1, tTimeOut := T#200MS, utQuery := utQuery, xTrigger := xTrigger, utResponse := utResponse);
 ```
-**Watch:** add the library **WagoTypesCom**, or the build fails with C46 on the port settings. One master per port: query the slaves in turn, and change `utQuery` only when `xTrigger` has fallen. Check `xError` **and** `utResponse.wError`.
+**Seen without its device, in simulation:** **`I_Port` not connected: `xError` is TRUE, and the first `xTrigger` stops the whole application** (exception, seen twice). The build gives no error or warning.
+
+**Watch:** connect `I_Port` to your serial port. Add the library **WagoTypesCom**, or the build fails with C46 on the port settings. One master per port: query the slaves in turn, and change `utQuery` only when `xTrigger` has fallen. Check `xError` **and** `utResponse.wError`.
 
 ### FbDaliDimSingleButton
 DALI light with one button: short press switches, long press dims.
@@ -263,6 +267,8 @@ END_VAR
 fbDaliMaster(bPortDALI := 1);
 fbDaliDim(typBallast := typGroup, xButton := xButton, rActualLevel => rLevel);
 ```
+**Seen without its device, in simulation:** no module: `sStatus` "Interface to the DALI module is missing", level 0, no error output.
+
 **Watch:** address 0..63 for one ballast, a group with `xIsGroup`, 255 for all. `bPortDALI` counts the DALI modules from left to right and must match the master. Ballasts must be addressed before.
 
 ### FbMBusElectricity
@@ -271,6 +277,8 @@ Reads an electricity meter on M-Bus. Similar blocks exist for heat and water.
 fbMBusMaster(bPortMBus := 1);
 fbMeter(bPortMBus := 1, dwAddress := 5, xStart := xRead, xUpdate => xNewValues);
 ```
+**Seen without its device, in simulation:** no answer: `xStart` stays TRUE for good, `sStatus` "App: busy". Add your own time limit.
+
 Values in `typEnergy`, `typPower`, `typVoltage`, `typCurrent`.
 **Watch:** `xStart` is an in-out: set it, the block resets it after a successful read. Values are **text** with a power of ten and a unit (`sValue`, `sPof10`, `sUnit`): convert them. Read every few minutes, one meter at a time; battery meters limit the number of reads.
 
@@ -295,6 +303,8 @@ psTx^ := '{"t":21.5}';
 fbPub(sTopic := 'site/room1', eQualityOfService := WagoAppCloud.eQualityOfService.QoS1,
     dwSize := INT_TO_DWORD(LEN(psTx^)), aData := aTx, xTrigger := xPublish);
 ```
+**Seen without its device, in simulation:** **no connection: `xTrigger` falls and `xError` stays FALSE.** The message is lost without a sign: watch the connection apart from it.
+
 **Watch:** in version 1.3.5.9 `aData` wants an **array of bytes**. Older documentation shows a pointer, which no longer builds (C32). `xTrigger` is an in-out reset by the block. The connection and the protocol "Native MQTT" are set in the web configuration of the controller, not here. Do not change the buffer while `xBusy`.
 
 ### FbSubscribeMQTT_2
@@ -303,6 +313,8 @@ Receives a topic.
 fbSub(xSubscribe := TRUE, sTopic := 'site/room1/set', aPayloadData := aRx,
     xDataReceived => xNew, dwRxNBytes => dwLength);
 ```
+**Seen without its device, in simulation:** no connection: `xBusy`, no error.
+
 Declared like the publisher, with `aRx : ARRAY[0..199] OF BYTE`.
 **Watch:** same array rule. Use only the first `dwRxNBytes` bytes: the rest is old. Treat a received value as untrusted, `examples/FB_HmiSetpoint.st`. WAGO asks for a background task of 50 ms at most.
 
@@ -313,6 +325,8 @@ Main values of the 3-phase module 750-495.
 ```
 fbPower(xEnable := TRUE, tCycleTime := T#1S, rTotalActivePower => rPowerW, xValid => xValid);
 ```
+**Seen without its device, in simulation:** no module: `xError`, `xValid` FALSE.
+
 Also `rTotalActiveEnergy` (Wh), `aCurrent`, `aVoltage_L_N`, `aPowerFactorPF`, indexed 1..3.
 **Watch:** use the values only when `xValid`. `rSelectedScalingFactor` must match the module, or the energy is wrong by a factor of ten. Without the configuration block of the same library, a library parameter `USE_FBAC_COMPACT_495_STANDALONE` must be TRUE. Current transformer ratio and direction are set in the module.
 

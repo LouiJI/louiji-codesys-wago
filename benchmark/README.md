@@ -1,6 +1,6 @@
 # With and without the skill
 
-Does the skill make a difference? Four sets of ten requests were given to fresh agents running the same model. Each answer was then built as written in CODESYS 3.5.22.10 for a PFC200 750-8212, December 2026. Nobody could compile before answering, except in the case with the bridge.
+Does the skill make a difference? Five sets of ten requests were given to fresh agents running the same model. Each answer was then built as written in CODESYS 3.5.22.10 for a PFC200 750-8212, December 2026. Nobody could compile before answering, except in the case with the bridge.
 
 | First-draft programs that build | Set 1 (32 cards) | Set 2 (122 cards) | Set 3, drawn at random (126 cards) |
 | --- | :-: | :-: | :-: |
@@ -48,6 +48,22 @@ The programs of set 3 that built were then run in the CODESYS simulation, when t
 - The bench checks what the requests say, at a few moments of a 46 s run. It does not see everything: the square wave of the first draft and of the first agent starts high, for instance, and the request does not say which level comes first.
 - The first agent worked about 10 minutes and the second about 13, for the ten programs.
 - These requests are not comparable with set 3: other blocks, more common, and all of them can be simulated.
+
+## Building needs, plain ST or WAGO block (set 5)
+
+[Ten requests](questions-5.md) on needs of the building that the cards cover, judged by [one bench](bench-5.st). Requests and bench were published before any answer. Two fresh agents, no compiler, no simulation, no bridge, no web access. [Their answers](answers-5/), as written.
+
+| | Build | Pass the bench | WAGO blocks used |
+| --- | :-: | :-: | :-: |
+| **No skill** | 10 / 10 | **10 / 10** | 0 |
+| This repository, 240 cards | 10 / 10 | 9 / 10 | 6 |
+
+- **For these needs the skill brought nothing, and cost one failure.** The agent without the skill wrote everything in plain ST with `TON` and `R_TRIG`, because it did not know the pins. A request that states every number can be met that way: conversion, delay, latch, ramp, PI controller.
+- The failure: request 1, `FuDifferenceDT`. The function never gives a negative result, and the card did not say so. The card is corrected.
+- The agent with the skill left out `FbSequenceController`, `FbFrostAlarm` and `FbLowPassFilter` because their cards did not name the settings. They now do.
+- The skill changed after this run: plain ST for a simple need, a WAGO block when it brings a module, a bus, a protocol or a long behaviour, and a warning that a card says only what was seen. Set 5 was not run again with it.
+- Compare with sets 1 to 3: there the request needs a bus, a meter or a server, plain ST is not an answer, and without the pins nothing builds.
+- The bench was checked with a reference program for each request, all pass, and with ten wrong versions: nine are refused. It does not see a changeover of the pumps after 24 minutes instead of 24 hours (request 8).
 
 ## How to read it
 

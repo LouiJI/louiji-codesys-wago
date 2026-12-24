@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#building">Building</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#vehicle-airlock">Airlock</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
+<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#building">Building</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#isometric-screens">Screens</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
 
 Describe an automation need: the agent picks the WAGO library and block, writes the ST code and checks that it fits the controller.
 
@@ -22,11 +22,11 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 - **With the [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit) MCP bridge**, it builds, fixes and simulates in CODESYS by itself.
 
 <p align="center"><img src="assets/airlock-en.gif" alt="Vehicle airlock in isometric view: one passage from A to B" width="900"></p>
-<p align="center"><sub><b><a href="skills/codesys-wago/examples/airlock-screen/README.md">Vehicle airlock</a></b>: native CODESYS visualization driven by <code>FB_BarrierAirlock</code>, <a href="#vehicle-airlock">built by one script</a>.<br>One passage from A to B, redrawn from values recorded in the simulation, faster playback.</sub></p>
+<p align="center"><sub><b><a href="screens/">Vehicle airlock</a></b>: native CODESYS visualization driven by <code>FB_BarrierAirlock</code>, <a href="#isometric-screens">built by one script</a> with three other screens.<br>One passage from A to B, redrawn from values recorded in the simulation, faster playback.</sub></p>
 
 <table align="center">
 <tr>
-<td align="center" width="200"><h3>240</h3>block cards,<br>183 run in simulation</td>
+<td align="center" width="200"><h3>240</h3>block cards,<br>183 run in simulation,<br>48 without their device</td>
 <td align="center" width="200"><h3>121</h3>libraries indexed,<br>42 from WAGO France</td>
 <td align="center" width="200"><h3>4</h3>complete applications,<br>with screens</td>
 <td align="center" width="200"><h3>13</h3>ST examples,<br>simulated</td>
@@ -50,6 +50,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 
 - **A program that builds is not finished.** With the bridge, the skill now asks the agent to simulate its code before delivering it. Without the bridge, test it yourself.
 - On rarer blocks, without simulation, only 0 to 2 programs of the 4 that can be tested did the job.
+- **On simple needs, the skill does not help.** Ten building requests that state every number: 10 / 10 without the skill, all in plain ST, 9 / 10 with it. The failure came from an incomplete card, since corrected. The skill now asks for plain ST in such cases. It pays when the request needs a module, a bus, a meter or a server.
 - One run for each case: an order of magnitude, not a statistic. Nothing was tested on a real controller.
 
 [Method, requests and earlier results](benchmark/README.md)
@@ -65,7 +66,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 | Build and error fixing | ❌ | ❌ | ✅ |
 | Simulation tests | ❌ | ❌ | ✅ |
 | Visualization generation | ❌ | ❌ | ✅ |
-| [Airlock screen](#vehicle-airlock), installed by a script | with CODESYS | ✅ | ✅ |
+| [Isometric screens](#isometric-screens), installed by a script | with CODESYS | ✅ | ✅ |
 | Needs | | CODESYS | CODESYS, Node.js |
 
 **1. Install the skill**
@@ -155,7 +156,7 @@ The agent checks the pins or lists those to check, states the level of proof (co
 | **Air handling** | Sequence cooling / recovery / heating, 1 to 3-speed and FC fans, VAV, dampers, plate, wheel and glycol recovery, frost, filters, night cooling | `FB_AirHandling` |
 | **Heating, cooling** | Heating curve, 2-boiler cascade, hot water, legionella, mixing circuits, start optimization, chilled water setpoint | `FB_BoilerRoom`, `FB_HeatingCircuit` |
 | **Pumps, redundancy** | Duty changeover, standby on fault, running hours, exercise run | `FB_TwoPumps` |
-| **Access** | Vehicle barrier, airlock with two interlocked barriers, [isometric screen](#vehicle-airlock) | `FB_Barrier`, `FB_BarrierAirlock` |
+| **Access** | Vehicle barrier, airlock with two interlocked barriers, [isometric screen](#isometric-screens) | `FB_Barrier`, `FB_BarrierAirlock` |
 | **Energy** | Modbus, M-Bus, 750-494 / 495, French Linky meter, daily and monthly totals, MQTT | `FB_EnergyLog` |
 | **Schedules** | Weekly, special periods, French public holidays, summer time | Cards |
 
@@ -215,11 +216,47 @@ END_IF
 
 </details>
 
-## Vehicle airlock
+## Isometric screens
 
-`FB_BarrierAirlock` handles two barriers in both directions, and `Visu_Airlock` shows them in isometric view: arms, vehicle, traffic lights, loops, light beams, sequence, commands, events. A traffic simulator plays the site.
+Four native CODESYS visualizations, driven by the blocks of this repository. One script builds them in your project, in English or French, with an event history and access rights.
 
-**Sequence.** A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
+<table>
+<tr>
+<td width="50%" valign="top"><a href="screens/vehicle-airlock/"><img src="assets/vehicle-airlock-en.jpg" alt="Vehicle airlock"></a><br><b><a href="screens/vehicle-airlock/">Vehicle airlock</a></b><br><code>FB_BarrierAirlock</code>: arms, vehicles, lights, loops, beams, sequence</td>
+<td width="50%" valign="top"><a href="screens/boiler-room/"><img src="assets/boiler-room-en.jpg" alt="Boiler room"></a><br><b><a href="screens/boiler-room/">Boiler room</a></b><br><code>FB_BoilerRoom</code>: burners, water flow, heating curve, sensor faults</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="screens/air-handling/"><img src="assets/air-handling-en.jpg" alt="Air handling unit"></a><br><b><a href="screens/air-handling/">Air handling unit</a></b><br><code>FB_AirHandling</code>: dampers, fans, wheel, coils, temperatures where they are measured</td>
+<td width="50%" valign="top"><a href="screens/office-floor/"><img src="assets/office-floor-en.jpg" alt="Office floor"></a><br><b><a href="screens/office-floor/">Office floor</a></b><br><code>FB_LightZone</code>, <code>FB_Shutter</code>: light and blinds by zone, one simulated day in 96 s</td>
+</tr>
+</table>
+<p align="center"><sub>Pages redrawn from values read in the CODESYS simulation.</sub></p>
+
+**Install one.** On a copy of a project with a `MainTask` task:
+
+1. `Tools > Scripting > Execute Script File`, choose [`screens/build_screen.py`](screens/build_screen.py), then the screen, the language and the protection. One to two minutes. No agent and no bridge needed.
+2. Turn on `Online > Simulation`, log in, start, open the `Visu_...` page.
+
+Objects of the same names are replaced. With protection, commands need a login: the groups `Operator` and `Maintenance` are created empty, add your users.
+
+**Tested** in the CODESYS simulation, an operator pressing buttons at random:
+
+| | Duration | Actions | Checks | Violations |
+| --- | :-: | :-: | --- | :-: |
+| Airlock | 24 min | 96 | both arms up outside an emergency or a fault | 0 |
+| Boiler room | 24 min | 90 | burner on with a fault or an open safety chain, pump off, reset without acknowledgement, above 90 °C | 0 |
+| Air handling | 24 min | 102 | heating with cooling, fan on in a fire or frost, start before the dampers are open | 0 |
+| Office floor | 24 min | 401 | up and down together, light left on in an empty zone, dark with somebody in it | 0 |
+| Airlock block, 40 at once | 6.7 h in all | 1337 | both barriers open, arm coming down on a vehicle, green on a closed arm | 0 |
+
+Not tested: WebVisu, panel, login with a real user, real controller. Before a real site, replace the simulator by your I/O. [Details](screens/README.md)
+
+The pictures are drawn by [`isoscene`](tools/isoscene/), a small renderer in C and Python: use it for your own plant.
+
+<details>
+<summary><b>Airlock: sequence and traffic lights</b></summary>
+
+A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
 
 ```mermaid
 stateDiagram-v2
@@ -251,21 +288,7 @@ stateDiagram-v2
 | `xGreenA`, `xGreenB` | Outside | entry released by this barrier, arm up |
 | `xGreenInA`, `xGreenInB` | Inside | exit released by this barrier, arm up. Both during an emergency opening: way out free, no entry |
 
-**Install the screen.** On a copy of a project with a `MainTask` task:
-
-1. `Tools > Scripting > Execute Script File`, choose [`build_airlock_screen.py`](skills/codesys-wago/examples/airlock-screen/build_airlock_screen.py). It creates the blocks, the pictures and the visualization in about one minute. No agent and no bridge needed.
-2. Turn on `Online > Simulation`, log in, start, open `Visu_Airlock`.
-
-French by default, English with `LANGUAGE = "en"` in the script. Objects of the same names are replaced.
-
-**Tested** in the CODESYS simulation, with random disturbances:
-
-| | Duration | Passages | Disturbances | Violations |
-| --- | :-: | :-: | :-: | :-: |
-| Block, 40 airlocks at once | 6.7 h in all | 1152 | 1337 | 0 |
-| Block and screen, two-face lights | 10 min | 18 | 69 | 0 |
-
-Not tested: WebVisu, panel, English texts in CODESYS, real controller. Before a real site: limit the emergency opening to a user group and replace the simulator by your I/O. [Details](skills/codesys-wago/examples/airlock-screen/README.md)
+</details>
 
 ## Block cards
 
@@ -307,7 +330,18 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 | `FbCalculatedSupplyTemperature` | Ramp in K per minute: 41 min from 30 to 71 °C | Adapt `rStepRangeRamp` |
 | `Fu10Point` | Extrapolates beyond the last point | `LIMIT` on the input |
 
-The other 57 blocks need a module, a bus, a server or files: their call is compiled only. `FbCalculateSunPosition`, `FbCalculateSunriseSunset`, `FbSunshadeSlatTracking` and `FbWeekend` give a wrong result in simulation: check them on the controller.
+**48 other blocks need a module, a bus or a server.** Their cards say how they react when it is missing, often without any error:
+
+| Block | Device missing | What to do |
+| --- | --- | --- |
+| `FbMbMasterSerial` | `I_Port` not connected: the first `xTrigger` **stops the whole application**. No build warning | Connect `I_Port` |
+| `FbMpBusRoomSensor` | 0 °C, no fault, status "OK" | Use the values only when `xReady` |
+| `FbEnoceanA50205_TempSensor` | 20.0 °C, never measured | Use the value only when `xValid` |
+| `FbPublishMQTT_2` | `xTrigger` falls, `xError` stays FALSE: message lost | Watch the connection apart |
+| `FbSnmpManager_Get` | `xDone` TRUE, `xError` FALSE | Check the data |
+| `FbMBusHeat`, `Fb_DB_ReadWrite` | The trigger stays TRUE for good | Add a time limit |
+
+For the last 9, the call is compiled only. `FbCalculateSunPosition`, `FbCalculateSunriseSunset`, `FbSunshadeSlatTracking` and `FbWeekend` give a wrong result in simulation: check them on the controller.
 
 Cards: [`blocks.md`](skills/codesys-wago/references/blocks.md), [`blocks-building.md`](skills/codesys-wago/references/blocks-building.md), [`blocks-more.md`](skills/codesys-wago/references/blocks-more.md). All block names: [`library-index.md`](skills/codesys-wago/references/library-index.md).
 
@@ -347,7 +381,8 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`references/working-method.md`](skills/codesys-wago/references/working-method.md) | Method: scope, minimal change, proof |
 | [`examples/`](skills/codesys-wago/examples/) | 13 ST examples and 10 test visualizations |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
-| [`examples/airlock-screen/`](skills/codesys-wago/examples/airlock-screen/) | Isometric screen of the vehicle airlock: build script, program, 62 pictures |
+| [`screens/`](screens/) | 4 isometric screens, build script, `FB_EventLog` history block |
+| [`tools/isoscene/`](tools/isoscene/) | Renderer of the screens, and their scenes |
 | [`benchmark/`](benchmark/) | Comparison with and without the skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO blocks, read in CODESYS |
 | [`dist/codesys-wago.skill`](dist/codesys-wago.skill) | The skill in one file, built by [`build-skill.sh`](scripts/build-skill.sh) |

@@ -47,7 +47,7 @@ Understand, keep it small, touch little, prove it. Details in `references/workin
 
 Complete applications, with screens and tests: `examples/applications/` (boiler room, air handling, light zone, energy log with MQTT). Start from one of them when the request is a plant rather than a block.
 
-Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`, `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`, `examples/FB_RealGuard.st`. Each header states what was tested. `examples/demo/` drives the first ten from screens. `examples/airlock-screen/` is a complete isometric screen for the airlock: a script builds it in CODESYS, without the bridge.
+Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`, `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`, `examples/FB_RealGuard.st`. Each header states what was tested. `examples/demo/` drives the first ten from screens. Four complete isometric screens (airlock, boiler room, air handling, office floor) are in the repository, outside this skill: https://github.com/LouiJI/louiji-codesys-wago/tree/main/screens. A script builds them in CODESYS, without the bridge.
 
 ## Find the exact interface
 
@@ -105,8 +105,9 @@ When the user describes a need rather than a block:
 3. Check `references/compatibility.md`.
 4. Give one recommended solution: library, block, hardware needed, a short compilable program, and what to set on site. Mention an alternative only when it is a real choice.
 5. Guard every REAL that comes from a bus or a calculation before a controller or a filter: one NaN blocks them for good. See `examples/FB_RealGuard.st`.
-6. Prefer the WAGO block when it covers the need. Write your own when it does not, or when the user needs to read and maintain every line.
-7. Prove the behaviour as below, then list what only the real installation can prove.
+6. Use the WAGO block when it brings a module, a bus, a protocol, a visualization, or a behaviour that would take many lines. For a conversion, a comparison, a delay, a latch or a simple filter, plain ST with `TON` and `R_TRIG` is shorter, easier to read and has no hidden default. In the last benchmark ten simple needs were met by plain ST, and one failed through a WAGO function.
+7. A card says what was seen, not more. If the request needs a case that the card does not mention (negative value, restart, change in mid-course), test it or write that part yourself.
+8. Prove the behaviour as below, then list what only the real installation can prove.
 
 ## Prove it before you deliver
 
