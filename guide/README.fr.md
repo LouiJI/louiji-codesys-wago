@@ -248,7 +248,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Bloc | Observé | À faire |
 | --- | --- | --- |
-| `FbPIDController`, `FbLowPassFilter` | Un NaN de 2 s bloque la sortie définitivement | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) avant le bloc |
+| `FbPIDController`, `FbLowPassFilter`, `FbCascadeController`, `Fb_PID_01` | Un NaN de 2 s bloque la sortie définitivement | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) avant le bloc |
 | `FbMbMasterSerial` | `I_Port` non raccordé : le premier `xTrigger` **arrête toute l'application** | Raccorder `I_Port` |
 | `FbFan_FC`, `FbPumpFC` | Défaut variateur : bypass, mais `xErrorFan` / `xErrorPump` restent à FALSE | Créer l'alarme depuis le contact du variateur |
 | `FbStartStop` | Redémarre seul quand le défaut disparaît | Mémoriser le défaut avant |
@@ -260,10 +260,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Bloc | Observé | À faire |
 | --- | --- | --- |
-| `FbPIDController`, `FbLowPassFilter`, `FbCascadeController`, `Fb_PID_01` | Un NaN de 2 s → sortie bloquée définitivement, `xEnable` ne la libère pas | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) avant le bloc |
 | `FbModulatingBoiler`, `Fb2LevelBoiler` | `bLeadBoiler` = son propre numéro → allure de base seule ; une cascade câblée ainsi est tombée à 31 °C | Laisser `bLeadBoiler` à 0 |
-| `FbFan_FC`, `FbPumpFC` | `xErrorFC` → bypass après `tBypassDelay`, retour automatique, `xErrorFan` / `xErrorPump` restent à FALSE | Créer l'alarme depuis le contact du variateur |
-| `FbStartStop` | Redémarre seul quand `xSystemError` disparaît | Mémoriser le défaut avant : `FbCollectiveMalfunction` |
 | `FbValveAndPump` | Pompe en marche tant que la vanne dépasse 3 %, même avec `xEnablePump` à FALSE | `xEnablePumpViaEnableAndValve := TRUE` |
 | `FbSequenceCooling` | 100 % à `rX1`, 0 % à `rX2` : plein froid tant que `rY` vaut 0 | Autoriser la vanne par l'ordre de marche |
 | `FbSequenceHeating` | `xErrorSequence` ne ferme pas la vanne | Forcer la sortie sur défaut |
@@ -282,10 +279,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Bloc | Matériel absent | Que faire |
 | --- | --- | --- |
-| `FbMbMasterSerial` | `I_Port` non raccordé : le premier `xTrigger` **arrête toute l'application**. Aucun avertissement à la compilation | Raccorder `I_Port` |
-| `FbMpBusRoomSensor` | 0 °C, aucun défaut, état « OK » | N'utiliser les valeurs que si `xReady` |
 | `FbEnoceanA50205_TempSensor` | 20,0 °C, jamais mesurés | N'utiliser la valeur que si `xValid` |
-| `FbPublishMQTT_2` | `xTrigger` retombe, `xError` reste à FALSE : message perdu | Surveiller la connexion à part |
 | `FbSnmpManager_Get` | `xDone` à TRUE, `xError` à FALSE | Contrôler les données |
 | `FbMBusHeat`, `Fb_DB_ReadWrite` | Le déclenchement reste à TRUE sans fin | Ajouter une limite de temps |
 

@@ -248,7 +248,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Block | Observed | What to do |
 | --- | --- | --- |
-| `FbPIDController`, `FbLowPassFilter` | One NaN for 2 s blocks the output for good | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) before the block |
+| `FbPIDController`, `FbLowPassFilter`, `FbCascadeController`, `Fb_PID_01` | One NaN for 2 s blocks the output for good | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) before the block |
 | `FbMbMasterSerial` | `I_Port` not connected: the first `xTrigger` **stops the whole application** | Connect `I_Port` |
 | `FbFan_FC`, `FbPumpFC` | Drive fault: bypass, but `xErrorFan` / `xErrorPump` stay FALSE | Build the alarm from the drive contact |
 | `FbStartStop` | Restarts by itself when the fault clears | Latch the fault first |
@@ -260,10 +260,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Block | Observed | What to do |
 | --- | --- | --- |
-| `FbPIDController`, `FbLowPassFilter`, `FbCascadeController`, `Fb_PID_01` | One NaN for 2 s → output blocked for good, `xEnable` does not free it | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) before the block |
 | `FbModulatingBoiler`, `Fb2LevelBoiler` | `bLeadBoiler` = own number → base load only; a cascade wired that way fell to 31 °C | Leave `bLeadBoiler` at 0 |
-| `FbFan_FC`, `FbPumpFC` | `xErrorFC` → bypass after `tBypassDelay`, automatic return, `xErrorFan` / `xErrorPump` stay FALSE | Build the alarm from the drive contact |
-| `FbStartStop` | Restarts by itself when `xSystemError` clears | Latch the fault first: `FbCollectiveMalfunction` |
 | `FbValveAndPump` | Pump on while the valve is above 3 %, `xEnablePump` FALSE included | `xEnablePumpViaEnableAndValve := TRUE` |
 | `FbSequenceCooling` | 100 % at `rX1`, 0 % at `rX2`: full cooling while `rY` is 0 | Release the valve with the run signal |
 | `FbSequenceHeating` | `xErrorSequence` does not close the valve | Force the output on a fault |
@@ -282,10 +279,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 
 | Block | Device missing | What to do |
 | --- | --- | --- |
-| `FbMbMasterSerial` | `I_Port` not connected: the first `xTrigger` **stops the whole application**. No build warning | Connect `I_Port` |
-| `FbMpBusRoomSensor` | 0 °C, no fault, status "OK" | Use the values only when `xReady` |
 | `FbEnoceanA50205_TempSensor` | 20.0 °C, never measured | Use the value only when `xValid` |
-| `FbPublishMQTT_2` | `xTrigger` falls, `xError` stays FALSE: message lost | Watch the connection apart |
 | `FbSnmpManager_Get` | `xDone` TRUE, `xError` FALSE | Check the data |
 | `FbMBusHeat`, `Fb_DB_ReadWrite` | The trigger stays TRUE for good | Add a time limit |
 

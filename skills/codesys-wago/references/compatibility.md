@@ -1,6 +1,6 @@
 # Compatibility, tested by compiling
 
-Test conditions: CODESYS V3.5 SP22 Patch 1, December 2026. For Patch 6, see [the last section](#moving-a-project-from-patch-1-to-patch-6). One block per library was declared in a program called by a task, then built **with code generation**. "OK" means that the block compiles for that controller. It does not prove that it runs, nor that every block of the library compiles. Other firmware and package versions can differ, so rebuild on the real target.
+Test conditions: CODESYS V3.5 SP22 Patch 1 (3.5.22.10), December 2026. **It is the version of the tests, not a recommendation**: it is affected by the advisories in `security.md`, which name the fixed versions. For Patch 6, see [the last section](#moving-a-project-from-patch-1-to-patch-6). One block per library was declared in a program called by a task, then built **with code generation**. "OK" means that the block compiles for that controller. It does not prove that it runs, nor that every block of the library compiles. Other firmware and package versions can differ, so rebuild on the real target.
 
 PFC100: not built. Block cards and applications: built on the PFC200 only.
 

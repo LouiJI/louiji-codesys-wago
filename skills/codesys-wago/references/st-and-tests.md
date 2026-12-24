@@ -31,7 +31,7 @@ fbShade(typSunshadePosition := typPos);
 fbPub : WagoAppCloud.FbPublishMQTT_2(WagoAppCloud.eConnectionId.Connection1);
 ```
 
-**`xTrigger` is often an in-out that you set and the block resets.** Set it once, wait for it to fall, then read `xError` and `oStatus`. Do not write FALSE yourself while the job runs. See `examples/FB_ModbusTcpRead.st`.
+**`xTrigger` is often an in-out that you set and the block resets.** Set it once, wait for it to fall, then read `xError` and `oStatus`. Do not write FALSE yourself while the job runs, except to give it up together with the connection, as `examples/FB_ModbusTcpRead.st` does when `xEnable` falls.
 
 `oStatus` is a `WagoSysErrorBase.FbResult`: `oStatus.IsError()`, `oStatus.GetID()`, `oStatus.GetDescription()`.
 
@@ -64,7 +64,7 @@ A bus frame decoded wrong, a meter not read yet or a division 0/0 gives NaN. In 
 
 ## Test in simulation
 
-Simulation runs the logic, timers and many WAGO logic blocks (`FbLatchingRelay` was tested). It has no Kbus, no modules and no fieldbus. Start it only on a test project or a copy.
+Simulation runs the logic, the timers and the WAGO blocks that need no device: 183 of the 240 cards say what was seen there. It has no Kbus, no modules and no fieldbus. Start it only on a test project or a copy.
 
 1. Write the expected behaviour as a list first, including refusals: lock, both buttons, power-up, sensor fault, communication loss.
 2. Shorten durations through inputs (`tTravelUp := T#2S`), never by editing the block.
@@ -77,14 +77,14 @@ IF xOn AND NOT xWasOn THEN udiMinRestMs := MIN(udiMinRestMs, TIME_TO_UDINT(TIME(
 xWasOn := xOn;
 ```
 
-A test program that judges by itself, one check for each statement of the request:
+A test program that judges by itself, one check for each statement of the request. `Fail` is a method of yours, with one line: `IF iFirstFail = 0 THEN iFirstFail := n; END_IF`.
 
 ```
 IF NOT xInit THEN xInit := TRUE; tStart := TIME(); END_IF
 rSec := TIME_TO_REAL(TIME() - tStart) / 1000;
 fbUnderTest(xIn := rSec > 1 AND rSec < 20, xOut => xOut);           // the time line of the inputs
 IF rSec > 11.2 AND rSec < 19.8 AND NOT xOut THEN Fail(1); END_IF    // here: on after a delay of 10 s
-IF rSec < 10.8 AND xOut THEN Fail(2); END_IF                      // Fail(n) keeps the first n that fails
+IF rSec < 10.8 AND xOut THEN Fail(2); END_IF                      // two checks, 1 and 2
 ```
 
 Leave a margin of a few cycles around each edge. Check also that the test can fail: change one value and run it once.

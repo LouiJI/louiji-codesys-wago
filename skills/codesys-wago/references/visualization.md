@@ -20,11 +20,11 @@ Small installations need two or three levels. The same header everywhere: title,
 
 ## Look
 
-- Neutral, light grey background, and quiet equipment. **Bright colour means that something is abnormal.** This is the idea behind ISA-101.
+- Neutral background, light grey in a bright room, dark in a control room, and quiet equipment. **Bright colour means that something is abnormal.** This is the idea behind ISA-101.
 - One meaning per colour in the whole project. For example: red = urgent alarm, amber = warning, blue = manual or forced, grey = no valid data.
 - Never colour alone: add a word, a shape or an icon.
 - A number gets its unit and its context: setpoint, limits, or a short trend. "21.4 °C" says less than "21.4 °C, setpoint 21".
-- Flat drawings. No decorative animation, gradient or turning fan.
+- Flat drawings on the pages used every day. Movement only when it shows a measured state: a fan turns because its feedback says so, never for decoration.
 - Touch areas of at least 10 mm, with space between them. Dangerous actions away from the common ones.
 - Contrast that remains readable in daylight. Test on the real panel.
 - Short labels in the words of the site: "Meeting room 2", not "AHU_02_SP".
@@ -119,7 +119,9 @@ Observed with `hmi_export_codesys` on a French CODESYS SP22:
 
 ## Drawn scenes, isometric or synoptic
 
-Method of the four [isometric screens](https://github.com/LouiJI/louiji-codesys-wago/tree/main/screens), for a page that `hmi_export_codesys` cannot draw. Observed on a French CODESYS SP22, simulation in the editor:
+A scene suits an overview, a demonstration or training. The rules above still hold: movement follows the feedback, a fault stands out, and setpoints and alarms stay readable without the picture.
+
+Method of the five [isometric screens](https://github.com/LouiJI/louiji-codesys-wago/tree/main/screens), for a page that `hmi_export_codesys` cannot draw. Observed on a French CODESYS SP22, simulation in the editor:
 
 - One background picture, then small transparent pictures on top, each with an "invisible" variable. A turning part is a series of pictures (19 for a barrier arm) chosen by a STRING variable `Pool.name`. A moving part has two INT offsets in pixels.
 - Compute names, offsets and visibility in one program. The visualization then holds plain variables only, and the page can be tested without looking at it.

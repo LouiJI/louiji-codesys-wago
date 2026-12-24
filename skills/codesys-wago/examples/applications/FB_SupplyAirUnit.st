@@ -1,5 +1,5 @@
 // Supply air unit built with the WAGO blocks: damper, filter, one-speed fan, heating coil with its pump.
-// Library WagoAppBuildingHVAC, and FB_RealGuard of this repository.
+// Library WagoAppBuildingHVAC, and FB_RealGuard.st of the folder above.
 // Around the blocks, what their cards say: the fault is latched before FbStartStop, the fan waits for
 // the damper, so an acknowledgement never starts it at once, and a NaN never reaches the controller.
 // Tested in the CODESYS simulation of a 750-8212 with PRG_SupplyTest: 18 checks. No real controller.

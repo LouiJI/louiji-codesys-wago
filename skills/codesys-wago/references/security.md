@@ -18,7 +18,7 @@ Snapshot of 23 December 2026:
 | VDE-2026-154, CVSS 8.8 | CODESYS Visualization add-on before 4.11.0.0. A hostile or intercepted controller can run code on the engineering PC | 4.11.0.0, and encrypted online communication |
 | VDE-2026-096, CVSS 8.8 | CC100, PFC100 G2, PFC200 G2, TP600, Edge Controller, WP400 with firmware before 4.10.0. A low-privileged web account can run commands as root | firmware 4.10.0 (FW32) or later |
 
-On that date the WAGO Download Center offered CODESYS up to 3.5.22.30, which is not fixed. The fixed version comes from the CODESYS Store or the CODESYS Installer. Install it next to the old one and test with a copy of a project.
+On that date the WAGO Download Center offered CODESYS up to 3.5.22.30, which is not fixed. The fixed version comes from the CODESYS Store or the CODESYS Installer. Install it next to the old one and test with a copy of a project. The tests of this skill ran on 3.5.22.10, which is not fixed either: see the last section of `compatibility.md` before moving.
 
 A runtime built into a controller is fixed by a **WAGO firmware**, not by a CODESYS update. No WAGO firmware advisory for CVE-2026-127148 had been found on that date. Until one exists: keep port 11740 reachable only from the engineering PC.
 

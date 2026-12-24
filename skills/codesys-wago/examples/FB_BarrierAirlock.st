@@ -3,7 +3,7 @@
 // comes, obstacle, blocked arm, second check, fire opening, barrier forced up, vehicle inside after a
 // restart. Then 40 airlocks at once with random traffic, cut beams, motor faults, blocked arms and fire
 // openings: 6.7 h in all, 1152 passages, 1337 disturbances, no violation (both barriers open, arm coming
-// down on a vehicle, green on a closed arm, airlock stuck). The checks did catch a sabotaged version.
+// down on a vehicle, green on a closed arm, airlock stuck). The checks did catch a version made wrong on purpose.
 // The outputs of the inside lights, one per barrier, came later: checked for 10 minutes with the
 // isometric screen, 18 passages, 5 emergency openings.
 // Needs FB_Barrier. Not a safety function, not a substitute for the safety parts of the barriers.

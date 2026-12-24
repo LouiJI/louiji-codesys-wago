@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Audit of the whole skill: 1,157 pins of the cards and examples compared with the installed libraries, no error.
+- `SKILL.md`: table of the code to start from, wider description, check that simulation mode is on before any login.
+- `blocks.md`: every card names its library and declares its variables. The added declarations were compiled.
+- Cards that only said "same as the previous one" now stand alone.
+- Visualization: the rules and the isometric scenes no longer contradict each other. Security: the CODESYS version used for the tests is named as affected.
+
 ## 1.1.0, 24 December 2026
 
 **A plant with the real WAGO blocks**

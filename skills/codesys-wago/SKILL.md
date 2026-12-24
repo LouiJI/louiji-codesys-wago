@@ -1,6 +1,6 @@
 ---
 name: codesys-wago
-description: Program, test and commission WAGO controllers (BC100 750-8001, CC100 751-9x01, PFC100, PFC200) with CODESYS V3.5. Use for WAGO library or function block choice, Structured Text, CODESYS compile errors, simulation tests, visualization and WebVisu design, cybersecurity and hardening, Modbus, DALI, KNX, M-Bus, HVAC or shading control, controller setup, LED or fault diagnosis.
+description: Program, test and commission WAGO controllers (BC100 750-8001, CC100 751-9x01, PFC100, PFC200) with CODESYS V3.5. Use for WAGO library or function block choice, Structured Text, CODESYS compile errors, simulation tests, visualization and WebVisu design, cybersecurity and hardening, Modbus, DALI, KNX, M-Bus, lighting, shading, HVAC, pumps, energy metering or access control on WAGO, controller setup, LED or fault diagnosis. Also when the user names a WAGO controller, module or library and only describes what the building should do.
 ---
 
 # CODESYS and WAGO
@@ -12,7 +12,7 @@ Reply in the user's language. Keep CODESYS identifiers as they are, and give men
 1. **Never invent a block, pin or type name.** Take the interface from the user's documentation, from CODESYS itself, or from a file in this skill. If you have none of these, say that the interface is unverified.
 2. **Compile for the target controller** when a CODESYS connection exists. A library that compiles on a PFC200 may not compile on a BC100: see `references/compatibility.md`.
 3. **Say what was proven**: compiled, simulated, or run on the real controller. These are three different things: a program can build and do nothing, or give a value with the wrong sign. When a simulation is possible, test the need itself, and for an alarm or a safety function test that it does trip. Simulation has no fieldbus and no real I/O.
-4. **Do not go online with a real controller**, download, reset or force values unless the user asks for that exact action. Before it, name the controller and what will move or stop.
+4. **Do not go online with a real controller**, download, reset or force values unless the user asks for that exact action. Before it, name the controller and what will move or stop. Before any login meant for a simulation, check that simulation mode is on: otherwise the same command loads a real controller.
 5. **Work on a copy** of an existing project. Never edit a customer's original.
 6. **Software is not a safety function.** Emergency stop, motor interlocks and fire functions need the hardware the applicable standard asks for. Say so when the request touches them.
 7. **Vendor documentation is copyrighted.** Use it to answer, in your own words. Never copy it into a repository or a published page. If a search result is tagged as internal or confidential, do not quote it in anything the user will share.
@@ -45,9 +45,23 @@ Understand, keep it small, touch little, prove it. Details in `references/workin
 | Hardening, advisories, remote access, security review | `references/security.md` |
 | New block, change in a project, several steps | `references/working-method.md` |
 
-Complete applications, with screens and tests: `examples/applications/` (boiler room, air handling, light zone, energy log with MQTT, and a supply air unit made of WAGO blocks). Start from one of them when the request is a plant rather than a block.
+### Code to start from
 
-Working code: `examples/PRG_Light.st`, `examples/FB_Shutter.st`, `examples/FB_ModbusTcpRead.st`, `examples/FB_HmiSetpoint.st`, `examples/FB_CommWatchdog.st`, `examples/FB_TwoPumps.st`, `examples/FB_AnalogInput.st`, `examples/FB_Alarm.st`, `examples/FB_HeatingCircuit.st`, `examples/PRG_StairLight.st`, `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`, `examples/FB_RealGuard.st`. Each header states what was tested. `examples/demo/` drives the first ten from screens. Four complete isometric screens (airlock, boiler room, air handling, office floor) are in the repository, outside this skill: https://github.com/LouiJI/louiji-codesys-wago/tree/main/screens. A script builds them in CODESYS, without the bridge.
+Each header says what was tested. Copy the closest file, then adapt it: that is safer than starting from an empty page.
+
+| Need | File in `examples/` |
+| --- | --- |
+| A whole plant: boiler room, air handling, light zone, energy log | `applications/FB_BoilerRoom.st`, `FB_AirHandling.st`, `FB_LightZone.st`, `FB_EnergyLog.st` in the same folder |
+| A plant made of WAGO blocks, with its test bench | `applications/FB_SupplyAirUnit.st`, `applications/PRG_SupplyTest.st` |
+| Light, stairwell light | `PRG_Light.st`, `PRG_StairLight.st` |
+| Shutter | `FB_Shutter.st` |
+| Heating circuit, two pumps | `FB_HeatingCircuit.st`, `FB_TwoPumps.st` |
+| Vehicle barrier, airlock with two barriers | `FB_Barrier.st`, `FB_BarrierAirlock.st` |
+| Analog input, protection against NaN | `FB_AnalogInput.st`, `FB_RealGuard.st` |
+| Modbus TCP read, link monitoring | `FB_ModbusTcpRead.st`, `FB_CommWatchdog.st` |
+| Alarm, setpoint from a screen | `FB_Alarm.st`, `FB_HmiSetpoint.st` |
+
+`examples/demo/` drives ten of them from screens. Five isometric screens (supply air, airlock, boiler room, air handling, office floor), the script that builds them without the bridge, and an event log block are in the repository, outside this skill: https://github.com/LouiJI/louiji-codesys-wago/tree/main/screens
 
 ## Find the exact interface
 
@@ -60,7 +74,7 @@ Use the first of these that is available. The installed version decides, and doc
 - `get_library_api` gives the description and often an example, without parameters. Pass a precise `symbol`: a whole library is a very long answer.
 - Then compile the call.
 
-**2. Pins read in the user's own CODESYS**: `references/local/pins-codesys.txt`, when present. `scripts/codesys_pins.py` writes it from the installed libraries, without a bridge or documentation: if the file is missing and the user has CODESYS, propose to run it (Tools > Scripting > Execute Script File). It stays with the user, like any vendor content.
+**2. Pins read in the user's own CODESYS**: `references/local/pins-codesys.txt`, when present. `scripts/codesys_pins.py` writes it from the installed libraries, without a bridge or documentation: if the file is missing and the user has CODESYS, propose to run it (Tools > Scripting > Execute Script File). In the Claude app, the user attaches the file that it writes: search that one the same way. It stays with the user, like any vendor content.
 
 ```
 grep -n "^FbPump (" references/local/pins-codesys.txt         # in | inout | out, types, defaults
@@ -105,7 +119,7 @@ When the user describes a need rather than a block:
 3. Check `references/compatibility.md`.
 4. Give one recommended solution: library, block, hardware needed, a short compilable program, and what to set on site. Mention an alternative only when it is a real choice.
 5. Guard every REAL that comes from a bus or a calculation before a controller or a filter: one NaN blocks them for good. See `examples/FB_RealGuard.st`.
-6. Use the WAGO block when it brings a module, a bus, a protocol, a visualization, or a behaviour that would take many lines. For a conversion, a comparison, a delay, a latch or a simple filter, plain ST with `TON` and `R_TRIG` is shorter, easier to read and has no hidden default. In the last benchmark ten simple needs were met by plain ST, and one failed through a WAGO function.
+6. Use the WAGO block when it brings a module, a bus, a protocol, a visualization, or a behaviour that would take many lines. For a conversion, a comparison, a delay, a latch or a simple filter, plain ST with `TON` and `R_TRIG` is shorter, easier to read and has no hidden default.
 7. A card says what was seen, not more. If the request needs a case that the card does not mention (negative value, restart, change in mid-course), test it or write that part yourself.
 8. Prove the behaviour as below, then list what only the real installation can prove.
 

@@ -4,7 +4,7 @@
 
 **Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. Cards with a "Seen in simulation" line were also run in the CODESYS simulation, with delays shortened through the configuration. Those with "Seen without its device" need a module, a bus or a server: only the reaction to its absence was seen. The last 7 were **only built**. No module was connected, no controller used. For other controllers see `compatibility.md`. Only the useful pins are shown.
 
-Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
+Find a card: `grep -n "^### " references/blocks*.md`, then read that card only. Sections: lighting, blinds, weather; air handling; heating, cooling, hot water; buses, meters, sensors; network, files, system; WAGO France (`_FR` libraries).
 
 **Read this first**
 
@@ -548,7 +548,7 @@ END_IF
 ```
 **Seen without its device, in simulation:** no answer: `xStart` stays TRUE for good, `sStatus` "OK". Add your own time limit.
 
-**Watch:** Same remarks.
+**Watch:** Values are texts with a unit and a power of ten (`sPof10`): convert before calculating. Battery meters allow few readings a day. `sStatus` "OK" is no proof of an answer: wait for `xUpdate`.
 
 ### FbGateway
 WagoAppEnocean. EnOcean gateway on a serial port. The device blocks refer to it by port number.
@@ -737,7 +737,7 @@ fbPost(pURI := ADR(sUrl), udiURI_Length := INT_TO_UDINT(LEN(sUrl)), pPostfields 
     pHeader := ADR(sHeader), udiHeaderLength := INT_TO_UDINT(LEN(sHeader)), pRxBuffer := ADR(sAnswer2),
     udiRxBufferSize := SIZEOF(sAnswer2) - 1, tTimeout := T#10S, typSSL_Options := typTls, xTrigger := xPost);
 ```
-**Watch:** Same remarks.
+**Watch:** Keep one byte free in the answer for the end of text. Leave `xVerifyPeer` and `xVerifyHost` at TRUE. Not run: `FbHTTPs_Get_2`, of the same library, stops the simulated application at the first `xTrigger`, so leave this one out of a simulation too. BC100: no.
 
 ### FbSmtpSendMail
 WagoAppMail. E-mail by SMTP.
@@ -786,7 +786,7 @@ fbExists(xDoesExist => xFound);
 **Watch:** There is no `xTrigger`: all blocks of WagoAppFileDir start with a method.
 
 ### FbCopyFile
-WagoAppFileDir. Copies a file, same principle.
+WagoAppFileDir. Copies a file. The action starts with the method `Start`, the block is then called each cycle.
 ```
 VAR fbCopy : WagoAppFileDir.FbCopyFile; END_VAR
 rtCopy(CLK := xCopy);

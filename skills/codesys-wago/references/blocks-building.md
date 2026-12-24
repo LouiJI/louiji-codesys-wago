@@ -4,7 +4,7 @@
 
 **Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, and **every block here was run in the CODESYS simulation**, with delays shortened through the configuration. No module connected, no controller used.
 
-Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
+Find a card: `grep -n "^### " references/blocks*.md`, then read that card only. Sections: lighting, blinds, weather; air handling and control loops; heating, cooling, boilers; analog values and filters; control elements; test signals; time, dates, schedules; colour, text, JSON.
 
 ## Lighting, blinds, weather
 
@@ -41,7 +41,7 @@ xLamp1 := fbWall2.aSwitchActuator[1]; xLamp2 := fbWall2.aSwitchActuator[2];
 **Watch:** `xPartition` is TRUE for a **closed** wall. Fill `aL_Segment` from the `typL_Segment` output of the light blocks.
 
 ### FbLightControl_03_Segments
-WagoAppBuilding. The same for three rooms and two walls.
+WagoAppBuilding. Three rooms with two movable walls: one light command for the rooms that are open to each other.
 ```
 VAR fbWall3 : WagoAppBuilding.FbLightControl_03_Segments; atypSeg3 : ARRAY[1..3] OF WagoAppBuilding.typLight; axWall : ARRAY[1..2] OF BOOL; END_VAR
 fbWall3(aL_Segment := atypSeg3, aPartition := axWall);
@@ -126,7 +126,7 @@ xUpRoom1 := fbShadeWall.aOUT_Segment[1].xUp; xDownRoom1 := fbShadeWall.aOUT_Segm
 **Watch:** `xPartition` is TRUE for a closed wall.
 
 ### FbSunshadeControl_03_Segments
-WagoAppBuilding. The same for three rooms and two walls.
+WagoAppBuilding. Three rooms with two movable walls: one shade command for the rooms that are open to each other. A closed wall is TRUE.
 ```
 VAR fbShadeWall3 : WagoAppBuilding.FbSunshadeControl_03_Segments; atypShadeIn3 : ARRAY[1..3] OF WagoAppBuilding.typSunshadeSegmentControl; axWall : ARRAY[1..2] OF BOOL; END_VAR
 fbShadeWall3(aIN_Segment := atypShadeIn3, aPartition := axWall);
@@ -507,7 +507,7 @@ fbLp(rInput := rRaw, typConfigParameters := typLp, rOutput => rFiltered, xAlarm 
 **Watch:** Set `rDefaultValue` to a safe value before you set limits: 0 °C on a room sensor opens the heating. Put `examples/FB_RealGuard.st` before it when the value comes from a bus or a calculation.
 
 ### FbLowPassFilterAI
-WagoAppBuildingHVAC. The same for the raw word of an analog input, with scaling.
+WagoAppBuildingHVAC. First-order filter for the raw word of an analog input, with scaling.
 ```
 VAR fbLpAi : WagoAppBuildingHVAC.FbLowPassFilterAI; typLpAi : WagoAppBuildingHVAC.typConfigLowPassFilterAI := (tT1 := T#2S, rMin := 0, rMax := 100); END_VAR
 fbLpAi(wInput := wRaw, typConfigParameters := typLpAi, rOutput => rFiltered, xAlarm => xLimitAlarm);
@@ -517,7 +517,7 @@ fbLpAi(wInput := wRaw, typConfigParameters := typLpAi, rOutput => rFiltered, xAl
 **Watch:** It starts at 0, not at the present value: ignore it for five time constants after a start.
 
 ### FbLowPassFilterBus
-WagoAppBuildingHVAC. The same for a value that comes by bus, with timeout.
+WagoAppBuildingHVAC. First-order filter for a value that comes by bus, with timeout.
 ```
 VAR fbLpBus : WagoAppBuildingHVAC.FbLowPassFilterBus; typLpBus : WagoAppBuildingHVAC.typConfigLowPassFilterBus; END_VAR
 fbLpBus(rInput := rBusTemp, xUpdate := xNewValue, typConfigParameters := typLpBus, xReady => xReady, rOutput => rFiltered,
@@ -580,7 +580,7 @@ fbHystFr(rInput := rTemp, rLowThreshold := 10.0, rHighThreshold := 20.0, xOutput
 ```
 **Seen in simulation:** on above the high threshold, off below the low one.
 
-**Watch:** Not the block of the same name in WagoAppBuildingHVAC: other pins.
+**Watch:** Not the block of the same name in WagoAppBuilding and WagoAppBuildingHVAC: other pins.
 
 ## Control elements
 
@@ -659,7 +659,7 @@ fbPwm(xEnable := xRun, rDutyCycle := rYHeat, rCycleDuration := 600.0, tMinimalSw
 **Watch:** `rCycleDuration` is in seconds, 0.5 by default: use minutes for relays and thermal actuators.
 
 ### FbPWM (WagoAppMath_FR)
-WagoAppMath_FR. The same, French library.
+WagoAppMath_FR. Ratio to on/off output, French library. Not the `FbPWM` of WagoAppBuildingHVAC: other pins.
 ```
 VAR fbPwmFr : WagoAppMath_FR.FbPWM; END_VAR
 fbPwmFr(tPeriod := T#10M, rDutyCycle := rYHeat / 100.0, xOutput => xValve);
