@@ -14,7 +14,7 @@
 <a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#building">Building</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
+<p align="center"><a href="#results">Results</a> · <a href="#quick-start">Quick start</a> · <a href="#building">Building</a> · <a href="#applications">Applications</a> · <a href="#examples">Examples</a> · <a href="#vehicle-airlock">Airlock</a> · <a href="#block-cards">Block cards</a> · <a href="#compatibility">Compatibility</a> · <a href="#reference">Reference</a></p>
 
 Describe an automation need: the agent picks the WAGO library and block, writes the ST code and checks that it fits the controller.
 
@@ -22,7 +22,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 - **With the [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit) MCP bridge**, it builds, fixes and simulates in CODESYS by itself.
 
 <p align="center"><img src="assets/airlock-en.gif" alt="Vehicle airlock in isometric view: one passage from A to B" width="900"></p>
-<p align="center"><sub><b><a href="skills/codesys-wago/examples/airlock-screen/README.md">Vehicle airlock</a></b>: native CODESYS visualization driven by <code>FB_BarrierAirlock</code>, built by one script.<br>One passage from A to B, redrawn from values recorded in the simulation, faster playback.</sub></p>
+<p align="center"><sub><b><a href="skills/codesys-wago/examples/airlock-screen/README.md">Vehicle airlock</a></b>: native CODESYS visualization driven by <code>FB_BarrierAirlock</code>, <a href="#vehicle-airlock">built by one script</a>.<br>One passage from A to B, redrawn from values recorded in the simulation, faster playback.</sub></p>
 
 <table align="center">
 <tr>
@@ -65,6 +65,7 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 | Build and error fixing | ❌ | ❌ | ✅ |
 | Simulation tests | ❌ | ❌ | ✅ |
 | Visualization generation | ❌ | ❌ | ✅ |
+| [Airlock screen](#vehicle-airlock), installed by a script | with CODESYS | ✅ | ✅ |
 | Needs | | CODESYS | CODESYS, Node.js |
 
 **1. Install the skill**
@@ -154,7 +155,7 @@ The agent checks the pins or lists those to check, states the level of proof (co
 | **Air handling** | Sequence cooling / recovery / heating, 1 to 3-speed and FC fans, VAV, dampers, plate, wheel and glycol recovery, frost, filters, night cooling | `FB_AirHandling` |
 | **Heating, cooling** | Heating curve, 2-boiler cascade, hot water, legionella, mixing circuits, start optimization, chilled water setpoint | `FB_BoilerRoom`, `FB_HeatingCircuit` |
 | **Pumps, redundancy** | Duty changeover, standby on fault, running hours, exercise run | `FB_TwoPumps` |
-| **Access** | Vehicle barrier, airlock with two interlocked barriers | `FB_Barrier`, `FB_BarrierAirlock` |
+| **Access** | Vehicle barrier, airlock with two interlocked barriers, [isometric screen](#vehicle-airlock) | `FB_Barrier`, `FB_BarrierAirlock` |
 | **Energy** | Modbus, M-Bus, 750-494 / 495, French Linky meter, daily and monthly totals, MQTT | `FB_EnergyLog` |
 | **Schedules** | Weekly, special periods, French public holidays, summer time | Cards |
 
@@ -193,12 +194,32 @@ Test bench and use: [`examples/applications/`](skills/codesys-wago/examples/appl
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Access rights, limits, maximum step change, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication established, lost, restored | [png](assets/screens/watchdog.png) |
 | [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Travel, obstacle, blocked arm, motor protection, inconsistent limit switches, emergency opening | |
-| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire, forced barrier, restart. Random test: 6.7 h, 1152 passages, 1337 disturbances, 0 violation | [gif](assets/airlock-en.gif) |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire alarm, forced barrier, restart. Random test: 6.7 h, 1152 passages, 1337 disturbances, 0 violation | [gif](assets/airlock-en.gif) |
 | [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infinite, out of range, substitute value, controller behind it undisturbed | |
 
-**Sequence of the barrier airlock.** A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
+Checked in simulation, not machine safety functions. Visualizations: [how to rebuild them](skills/codesys-wago/examples/demo/README.md).
 
-**Its screen**: isometric view, sequence, commands with confirmation, faults and a traffic simulator. [`airlock-screen/`](skills/codesys-wago/examples/airlock-screen/) holds the script that builds it in a project, the pictures and the program.
+<details>
+<summary><b>Extract: pump selection in FB_TwoPumps</b></summary>
+
+```pascal
+usiNext := usiDuty;
+IF usiDuty = 1 AND xFault1 AND NOT xFault2 THEN
+    usiNext := 2;
+ELSIF usiDuty = 2 AND xFault2 AND NOT xFault1 THEN
+    usiNext := 1;
+ELSIF tRun >= tChangeover AND NOT xFault1 AND NOT xFault2 THEN
+    usiNext := 3 - usiDuty;
+END_IF
+```
+
+</details>
+
+## Vehicle airlock
+
+`FB_BarrierAirlock` handles two barriers in both directions, and `Visu_Airlock` shows them in isometric view: arms, vehicle, traffic lights, loops, light beams, sequence, commands, events. A traffic simulator plays the site.
+
+**Sequence.** A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
 
 ```mermaid
 stateDiagram-v2
@@ -223,23 +244,28 @@ stateDiagram-v2
     s50 --> s0: closed switch
 ```
 
-Checked in simulation, not machine safety functions. Visualizations: [how to rebuild them](skills/codesys-wago/examples/demo/README.md).
+**Traffic lights.** One per barrier, two faces, all red at rest.
 
-<details>
-<summary><b>Extract: pump selection in FB_TwoPumps</b></summary>
+| Output | Face | Green when |
+| --- | --- | --- |
+| `xGreenA`, `xGreenB` | Outside | entry released by this barrier, arm up |
+| `xGreenInA`, `xGreenInB` | Inside | exit released by this barrier, arm up. Both during an emergency opening: way out free, no entry |
 
-```pascal
-usiNext := usiDuty;
-IF usiDuty = 1 AND xFault1 AND NOT xFault2 THEN
-    usiNext := 2;
-ELSIF usiDuty = 2 AND xFault2 AND NOT xFault1 THEN
-    usiNext := 1;
-ELSIF tRun >= tChangeover AND NOT xFault1 AND NOT xFault2 THEN
-    usiNext := 3 - usiDuty;
-END_IF
-```
+**Install the screen.** On a copy of a project with a `MainTask` task:
 
-</details>
+1. `Tools > Scripting > Execute Script File`, choose [`build_airlock_screen.py`](skills/codesys-wago/examples/airlock-screen/build_airlock_screen.py). It creates the blocks, the pictures and the visualization in about one minute. No agent and no bridge needed.
+2. Turn on `Online > Simulation`, log in, start, open `Visu_Airlock`.
+
+French by default, English with `LANGUAGE = "en"` in the script. Objects of the same names are replaced.
+
+**Tested** in the CODESYS simulation, with random disturbances:
+
+| | Duration | Passages | Disturbances | Violations |
+| --- | :-: | :-: | :-: | :-: |
+| Block, 40 airlocks at once | 6.7 h in all | 1152 | 1337 | 0 |
+| Block and screen, two-face lights | 10 min | 18 | 69 | 0 |
+
+Not tested: WebVisu, panel, English texts in CODESYS, real controller. Before a real site: limit the emergency opening to a user group and replace the simulator by your I/O. [Details](skills/codesys-wago/examples/airlock-screen/README.md)
 
 ## Block cards
 
@@ -316,11 +342,12 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | [`references/controllers.md`](skills/codesys-wago/references/controllers.md) | Memory, RETAIN, I/O, specifics of each controller |
 | [`references/commissioning.md`](skills/codesys-wago/references/commissioning.md) | IP, boot application, firmware, backup, LEDs, faults |
 | [`references/st-and-tests.md`](skills/codesys-wago/references/st-and-tests.md) | ST conventions, compiler error codes, simulation tests |
-| [`references/visualization.md`](skills/codesys-wago/references/visualization.md) | Page structure, alarms, access rights, WebVisu |
+| [`references/visualization.md`](skills/codesys-wago/references/visualization.md) | Page structure, alarms, access rights, WebVisu, scenes drawn by a script |
 | [`references/security.md`](skills/codesys-wago/references/security.md) | Security advisories, hardening, protocols, audit |
 | [`references/working-method.md`](skills/codesys-wago/references/working-method.md) | Method: scope, minimal change, proof |
 | [`examples/`](skills/codesys-wago/examples/) | 13 ST examples and 10 test visualizations |
 | [`examples/applications/`](skills/codesys-wago/examples/applications/) | 4 complete applications, test bench, 4 visualizations |
+| [`examples/airlock-screen/`](skills/codesys-wago/examples/airlock-screen/) | Isometric screen of the vehicle airlock: build script, program, 62 pictures |
 | [`benchmark/`](benchmark/) | Comparison with and without the skill |
 | [`scripts/codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) | Pins of the installed WAGO blocks, read in CODESYS |
 | [`dist/codesys-wago.skill`](dist/codesys-wago.skill) | The skill in one file, built by [`build-skill.sh`](scripts/build-skill.sh) |
@@ -333,7 +360,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 
 1. with the bridge: `get_signature`, pins of the installed version;
 2. pins read by `codesys_pins.py`;
-3. card in `blocks.md` or `blocks-more.md`;
+3. card in `blocks.md`, `blocks-more.md` or `blocks-building.md`;
 4. local documentation, with `wago_docs.py show <block>`;
 5. otherwise, code marked "not compiled" with the pins to check.
 
