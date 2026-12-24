@@ -21,8 +21,8 @@ Describe an automation need: the agent picks the WAGO library and block, writes 
 - **With `codesys_pins.py`**, it knows the exact interface of each WAGO block installed in your CODESYS: name, type and comment of its pins, the inputs and outputs.
 - **With the [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit) MCP bridge**, it builds, fixes and simulates in CODESYS by itself.
 
-<p align="center"><img src="assets/demo-en.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm and FB_HeatingCircuit in simulation" width="820"></p>
-<p align="center"><sub>Four examples of the repository. Values read from the CODESYS simulation, faster playback, screens in French.</sub></p>
+<p align="center"><img src="assets/airlock-en.gif" alt="Vehicle airlock in isometric view: one passage from A to B" width="900"></p>
+<p align="center"><sub><b><a href="skills/codesys-wago/examples/airlock-screen/README.md">Vehicle airlock</a></b>: native CODESYS visualization driven by <code>FB_BarrierAirlock</code>, built by one script.<br>One passage from A to B, redrawn from values recorded in the simulation, faster playback.</sub></p>
 
 <table align="center">
 <tr>
@@ -177,6 +177,9 @@ Test bench and use: [`examples/applications/`](skills/codesys-wago/examples/appl
 
 ## Examples
 
+<p align="center"><img src="assets/demo-en.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm and FB_HeatingCircuit in simulation" width="820"></p>
+<p align="center"><sub>Four examples of the repository. Values read from the CODESYS simulation, faster playback, screens in French.</sub></p>
+
 | File | Checked in simulation | Screen |
 | --- | --- | :-: |
 | [`PRG_Light`](skills/codesys-wago/examples/PRG_Light.st) | Latching relay, hold, central commands | [png](assets/screens/light.png) |
@@ -190,10 +193,12 @@ Test bench and use: [`examples/applications/`](skills/codesys-wago/examples/appl
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Access rights, limits, maximum step change, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication established, lost, restored | [png](assets/screens/watchdog.png) |
 | [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Travel, obstacle, blocked arm, motor protection, inconsistent limit switches, emergency opening | |
-| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire, forced barrier, restart. Random test: 6.7 h, 1152 passages, 1337 disturbances, 0 violation | |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Both directions, simultaneous requests, nobody comes, second check, fire, forced barrier, restart. Random test: 6.7 h, 1152 passages, 1337 disturbances, 0 violation | [gif](assets/airlock-en.gif) |
 | [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infinite, out of range, substitute value, controller behind it undisturbed | |
 
 **Sequence of the barrier airlock.** A barrier opens only while the closed switch of the other one is TRUE, whatever the step. `xEmergencyOpen` opens both.
+
+**Its screen**: isometric view, sequence, commands with confirmation, faults and a traffic simulator. [`airlock-screen/`](skills/codesys-wago/examples/airlock-screen/) holds the script that builds it in a project, the pictures and the program.
 
 ```mermaid
 stateDiagram-v2

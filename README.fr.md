@@ -21,8 +21,8 @@ Décrivez un besoin d'automatisme : l'agent choisit la bibliothèque et le bloc 
 - **Avec `codesys_pins.py`**, il connaît l'interface exacte de chaque bloc WAGO installé dans votre CODESYS : nom, type et commentaire de ses entrées et sorties.
 - **Avec le pont MCP [`codesys-mcp-toolkit`](https://github.com/johannesPettersson80/codesys-mcp-toolkit)**, il compile, corrige et simule lui-même dans CODESYS.
 
-<p align="center"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></p>
-<p align="center"><sub>Quatre exemples du dépôt. Valeurs lues dans la simulation CODESYS, lecture accélérée.</sub></p>
+<p align="center"><img src="assets/airlock-fr.gif" alt="Sas véhicules en vue isométrique : un passage de A vers B" width="900"></p>
+<p align="center"><sub><b><a href="skills/codesys-wago/examples/airlock-screen/README.md">Sas véhicules</a></b> : visualisation CODESYS native pilotée par <code>FB_BarrierAirlock</code>, créée par un seul script.<br>Un passage de A vers B, redessiné à partir de valeurs enregistrées en simulation, lecture accélérée.</sub></p>
 
 <table align="center">
 <tr>
@@ -177,6 +177,9 @@ Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/
 
 ## Exemples
 
+<p align="center"><img src="assets/demo-fr.gif" alt="FB_TwoPumps, FB_Shutter, FB_Alarm et FB_HeatingCircuit en simulation" width="820"></p>
+<p align="center"><sub>Quatre exemples du dépôt. Valeurs lues dans la simulation CODESYS, lecture accélérée.</sub></p>
+
 | Fichier | Vérifié en simulation | Visu |
 | --- | --- | :-: |
 | [`PRG_Light`](skills/codesys-wago/examples/PRG_Light.st) | Télérupteur, maintien, commandes centralisées | [png](assets/screens/light.png) |
@@ -190,10 +193,12 @@ Banc de test et mise en œuvre : [`examples/applications/`](skills/codesys-wago/
 | [`FB_HmiSetpoint`](skills/codesys-wago/examples/FB_HmiSetpoint.st) | Droits d'accès, limites, variation maximale, NaN | [png](assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication établie, perdue, rétablie | [png](assets/screens/watchdog.png) |
 | [`FB_Barrier`](skills/codesys-wago/examples/FB_Barrier.st) | Course, obstacle, bras bloqué, protection moteur, fins de course incohérents, ouverture d'urgence | |
-| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | |
+| [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [gif](assets/airlock-fr.gif) |
 | [`FB_RealGuard`](skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infini, hors plage, valeur de repli, régulateur en aval non perturbé | |
 
 **Grafcet du sas à barrières.** Une barrière ne s'ouvre que si le fin de course fermé de l'autre est à TRUE, quelle que soit l'étape. `xEmergencyOpen` ouvre les deux.
+
+**Son écran** : vue isométrique, séquence, commandes avec confirmation, défauts et simulateur de trafic. [`airlock-screen/`](skills/codesys-wago/examples/airlock-screen/) contient le script qui le crée dans un projet, les images et le programme.
 
 ```mermaid
 stateDiagram-v2

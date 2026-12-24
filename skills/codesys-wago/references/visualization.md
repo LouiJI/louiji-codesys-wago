@@ -117,6 +117,18 @@ Observed with `hmi_export_codesys` on a French CODESYS SP22:
 - Exporting again overwrites what was linked by hand.
 - Texts drawn on top of each other in the editor can be normal, when variables control their visibility.
 
+## Drawn scenes, isometric or synoptic
+
+Method of `examples/airlock-screen/`, for a page that `hmi_export_codesys` cannot draw. Observed on a French CODESYS SP22, simulation in the editor:
+
+- One background picture, then small transparent pictures on top, each with an "invisible" variable. A turning part is a series of pictures (19 for a barrier arm) chosen by a STRING variable `Pool.name`. A moving part has two INT offsets in pixels.
+- Compute names, offsets and visibility in one program. The visualization then holds plain variables only, and the page can be tested without looking at it.
+- **Elements without any variable are painted first, under the dynamic ones, whatever their order.** Something that must cover a moving part needs a variable too.
+- An object behind another at one moment and in front at the next: draw it twice, before and after the moving part, and show one of the two.
+- A script can set every property. `set_property` wants the label in the language of CODESYS (`Mouvement absolu.Mouvement.X`). Find the property by its internal name instead (`m_pAbsoluteAnimation..Data.MoveBy.iX`), see `bind()` in the script. This also links bars and pictures that an English path does not.
+- Variables written by a page: `VAR_INPUT` of the program, so that other code can write them as well.
+- The editor keeps pictures in memory: after a picture changes under the same name, restart CODESYS.
+
 ## Check before delivery
 
 - [ ] Each control clicked, and the PLC variable checked

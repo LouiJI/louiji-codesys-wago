@@ -24,7 +24,7 @@ Block names were seen in the library documentation or in an installed library. 2
 | Movable walls, 2, 3 or more rooms | WagoAppBuilding | `FbLightControl_02_Segments`, `FbSunshadeControl_02_Segments` | TRUE: wall closed |
 | Shades that help heating or cooling, dusk | WagoAppBuilding | `FbSunshadeCoolingSupport`, `FbSunshadeHeatingSupport`, `FbSunshadeAutomaticTwilightControl` | Merge with `FuMUX_3_Sunshade` |
 | Invalid value (NaN) from a bus before a controller | own code | `examples/FB_RealGuard.st` | One NaN blocks the WAGO controllers and filters for good |
-| Vehicle barrier, airlock with two barriers | own code | `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st` | No WAGO block for it. Safety edge and force limit stay in the barrier |
+| Vehicle barrier, airlock with two barriers | own code | `examples/FB_Barrier.st`, `examples/FB_BarrierAirlock.st`, screen in `examples/airlock-screen/` | No WAGO block for it. Safety edge and force limit stay in the barrier |
 | RGB, white temperature | WagoAppColorConverter | `FbColorFader`, `FuTEMP_to_RGB` | |
 | Blinds and shutters with slats, priorities, manual override | WagoAppBuilding | `FbSunshadeActuator` | `typSunshadePosition` is an in-out: declare a variable and pass it |
 | Simple two-relay shutter with a position | own code | `examples/FB_Shutter.st` | When you want readable, small logic |
