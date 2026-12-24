@@ -7,6 +7,7 @@
 - `blocks.md`: every card names its library and declares its variables. The added declarations were compiled.
 - Cards that only said "same as the previous one" now stand alone.
 - Visualization: the rules and the isometric scenes no longer contradict each other. Security: the CODESYS version used for the tests is named as affected.
+- English and French compared text by text: README, documentation, screens. Office floor screen: "blinds" in English as in the README, "Éclairement" for the lux in French. Both videos redrawn.
 
 ## 1.1.0, 24 December 2026
 

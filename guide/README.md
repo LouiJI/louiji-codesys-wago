@@ -204,7 +204,7 @@ File location and other MCP clients: [bridge documentation](https://github.com/j
 **4. Ask**
 
 ```text
-Air handling unit, hot and cold coils, wheel, 2 fans on drives, frost protection. FB, tests, then simulate.
+Supply and exhaust air handling unit, hot and cold coils, wheel, 2 fans on drives, frost protection. FB, tests, then simulate.
 Vehicle airlock with two barriers: badge, ground loops, light beams, opening on fire alarm.
 PFC200, 2 pumps, duty changeover every 24 h, standby pump on fault. Write the FB and the tests, then simulate.
 BC100, Modbus TCP meter, FC3, 10 registers, MQTT publishing. Give the blocks and the code.

@@ -16,7 +16,7 @@
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-en.mp4"><img src="assets/video/supply-air-en.webp" alt="Workshop supply air, with eight WAGO blocks" width="820"></a></p>
 
-<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-en.mp4">▶ Watch the video</a></b> · 30 s · workshop supply air, eight real WAGO blocks, CODESYS simulation</p>
+<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-en.mp4">▶ Watch the video</a></b> · 32 s · workshop supply air, eight real WAGO blocks, CODESYS simulation</p>
 
 **codesys-wago** is a skill for AI agents that program WAGO controllers: BC100, CC100, PFC200. Describe a need. The agent picks the WAGO block, writes the Structured Text, builds it and simulates it in CODESYS. You get the code **and the proof that it ran in simulation**.
 

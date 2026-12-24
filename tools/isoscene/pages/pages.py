@@ -280,7 +280,7 @@ def floor():
         p.text(a - 80, b + 21, 110, 22, "%s", 8.5, MUT, textvar="awsZone[%s]" % z)
         p.text(a + 10, b + 2, 72, 42, "%d %%", 13, align="RIGHT", bold=True, textvar="aiLevel[%s]" % z)
         p.rect(a - 95, b, 190, 46, click="%susiZone := %s;" % (p.p, z))
-    p.header(T("Étage de bureaux", "Office floor"), T("Éclairage constant et protection solaire par zone", "Constant light and sun protection by zone"))
+    p.header(T("Étage de bureaux", "Office floor"), T("Éclairement constant et protection solaire par zone", "Constant light and sun protection by zone"))
     p.card(RX, 12, RW, 210, T("JOURNÉE SIMULÉE", "SIMULATED DAY"))
     p.text(RX + 200, 20, RW - 220, 40, "%s", 19, align="RIGHT", bold=True, textvar="sHour")
     import math
@@ -295,8 +295,8 @@ def floor():
     for i, z in enumerate("123"):
         p.button(RX + 20 + i * 124, y + 44, 116, 48, names[z], "@usiZone := %s;" % z, on="axChosen[%s]" % z, size=10.5)
     grid(p, y + 104, ((p.tap, T("Lumière +", "Light +"), "xBrighter", dict(right="Operator")), (p.tap, T("Lumière −", "Light −"), "xDarker", dict(right="Operator")),
-                      (p.tap, T("Monter les stores", "Shutters up"), "xShutUp", dict(right="Operator")), (p.tap, T("Baisser les stores", "Shutters down"), "xShutDown", dict(right="Operator")),
-                      (p.tap, T("Stores auto", "Auto shutters"), "xAutoShut", dict(right="Operator", on="xZoneAuto")), (p.tap, T("Tout éteindre", "All lights off"), "xAllOff", dict(right="Operator"))), 62, 72)
+                      (p.tap, T("Monter les stores", "Blinds up"), "xShutUp", dict(right="Operator")), (p.tap, T("Baisser les stores", "Blinds down"), "xShutDown", dict(right="Operator")),
+                      (p.tap, T("Stores auto", "Auto blinds"), "xAutoShut", dict(right="Operator", on="xZoneAuto")), (p.tap, T("Tout éteindre", "All lights off"), "xAllOff", dict(right="Operator"))), 62, 72)
     y = 588
     p.card(RX, y, RW, 288, T("SIMULATEUR", "SIMULATOR"))
     for i, z in enumerate("123"):
@@ -308,17 +308,17 @@ def floor():
     p.card(RX, y, RW, 164, T("ÉCLAIRAGE", "LIGHTING"))
     p.value(RX + 20, y + 42, RW - 40, T("Puissance", "Power"), "%.0f W", "rPower", size=12)
     p.value(RX + 20, y + 76, RW - 40, T("Énergie", "Energy"), "%.2f kWh", "rEnergy", size=12)
-    p.value(RX + 20, y + 110, RW - 40, T("Gain, face à 7 h – 19 h allumé", "Saving, against on 7 – 19 h"), "%.0f %%", "rSaving", GREEN, 11)
+    p.value(RX + 20, y + 110, RW - 40, T("Gain, face à 7 h – 19 h allumé", "Saving, against lights on 7 – 19 h"), "%.0f %%", "rSaving", GREEN, 11)
     for i, z in enumerate("123"):
         x = 24 + i * 316
         p.card(x, BY, 300, BH, {k: v.upper() for k, v in names[z].items()})
         p.text(x + 150, BY + 10, 130, 26, "%s", 9.5, MUT, "RIGHT", textvar="awsZone[%s]" % z)
         p.value(x + 20, BY + 40, 260, T("Éclairage", "Light"), "%d %%", "aiLevel[%s]" % z)
         p.bar(x + 20, BY + 66, 260, "aiPxLevel[%s]" % z, AMBER, 6)
-        p.value(x + 20, BY + 78, 260, T("Luminosité", "Illuminance"), "%d lux", "aiLux[%s]" % z)
+        p.value(x + 20, BY + 78, 260, T("Éclairement", "Illuminance"), "%d lux", "aiLux[%s]" % z)
         p.bar(x + 20, BY + 104, 260, "aiPxLux[%s]" % z, BLUE, 6)
         p.rect(x + 20 + 108, BY + 100, 2, 14, A(0xFFFFFF))
-        p.value(x + 20, BY + 114, 260, T("Stores fermés", "Shutters closed"), "%d %%", "aiShut[%s]" % z)
+        p.value(x + 20, BY + 114, 260, T("Stores fermés", "Blinds closed"), "%d %%", "aiShut[%s]" % z)
         p.lamp(x + 20, BY + 140, T("Présence", "Presence"), "axPeople[%s]" % z, GREEN)
         p.lamp(x + 140, BY + 140, T("Prot. solaire", "Sun protection"), "axGlare[%s]" % z, AMBER)
     p.events(972, BY, 504, BH)

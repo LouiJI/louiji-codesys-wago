@@ -215,10 +215,10 @@ xWarn := xClouds AND xSunUp;
 xRun := NOT xWarn AND (axPeople[1] OR axPeople[2] OR axPeople[3]);
 IF xNight THEN
     wsState := SEL(rPower > 1, SEL(usiLang = 1, "Nuit", "Night"), SEL(usiLang = 1, "Nuit, éclairage en marche", "Night, lights on"));
-    wsHint := SEL(usiLang = 1, "Stores fermés, lumière seulement où il y a du monde", "Shutters closed, light only where somebody is");
+    wsHint := SEL(usiLang = 1, "Stores fermés, lumière seulement où il y a du monde", "Blinds closed, light only where somebody is");
 ELSIF axGlare[1] OR axGlare[2] OR axGlare[3] THEN
     wsState := SEL(usiLang = 1, "Protection solaire", "Sun protection");
-    wsHint := SEL(usiLang = 1, "Stores à mi-hauteur dans les zones occupées", "Shutters half way in the occupied zones");
+    wsHint := SEL(usiLang = 1, "Stores à mi-hauteur dans les zones occupées", "Blinds half way in the occupied zones");
 ELSIF xWarn THEN
     wsState := SEL(usiLang = 1, "Ciel couvert", "Overcast");
     wsHint := SEL(usiLang = 1, "L’éclairage complète la lumière du jour", "The lights add to the daylight");
@@ -271,7 +271,7 @@ END_FOR
 IF NOT xWrite AND xNight = xDayOld THEN
     xDayOld := NOT xNight;
     xWrite := TRUE;
-    wsNew := SEL(xNight, SEL(usiLang = 1, "Lever du jour, stores ouverts", "Sunrise, shutters open"), SEL(usiLang = 1, "Tombée de la nuit, stores fermés", "Nightfall, shutters close"));
+    wsNew := SEL(xNight, SEL(usiLang = 1, "Lever du jour, stores ouverts", "Sunrise, blinds open"), SEL(usiLang = 1, "Tombée de la nuit, stores fermés", "Nightfall, blinds close"));
 END_IF
 fbLog(xWrite := xWrite, wsText := wsNew, usiKind := usiKind, xOnlyAlarms := xOnlyAlarms, xOlder := xOlder, xNewer := xNewer, xToFile := xToFile);
 xOlder := FALSE;

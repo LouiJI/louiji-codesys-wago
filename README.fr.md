@@ -16,7 +16,7 @@
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4"><img src="assets/video/supply-air-fr.webp" alt="Soufflage d'atelier, avec huit blocs WAGO" width="820"></a></p>
 
-<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4">▶ Voir la vidéo</a></b> · 30 s · soufflage d'atelier, huit vrais blocs WAGO, simulation CODESYS</p>
+<p align="center"><b><a href="https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/supply-air-fr.mp4">▶ Voir la vidéo</a></b> · 32 s · soufflage d'atelier, huit vrais blocs WAGO, simulation CODESYS</p>
 
 **codesys-wago** est un skill pour les agents IA qui programment des automates WAGO : BC100, CC100, PFC200. Décrivez un besoin. L'agent choisit le bloc WAGO, écrit le code ST, le compile et le simule dans CODESYS. Vous recevez le code **et la preuve qu'il a tourné en simulation**.
 
@@ -111,7 +111,7 @@ Le skill sert quand la demande passe par un module, un bus ou un serveur. Sur un
 | --- | --- |
 | **Blocs WAGO** | [240 fiches](guide/README.fr.md#fiches-de-blocs) : usage, appel qui compile, pièges. 183 ont tourné dans la simulation CODESYS, avec les vraies bibliothèques WAGO |
 | **Choix du bloc** | [Du besoin à la bibliothèque et au bloc](skills/codesys-wago/references/solutions.md), et un [index de 121 bibliothèques](skills/codesys-wago/references/library-index.md), dont 42 WAGO France |
-| **Métiers** | Éclairage, stores, chauffage, traitement d'air, pompes, accès, énergie, programmes horaires |
+| **Lots** | Éclairage, stores, chauffage, traitement d'air, pompes, accès, énergie, programmes horaires |
 | **Bus et réseau** | Modbus, DALI, KNX, M-Bus, SMI, MP-Bus, MQTT, HTTP, SNMP |
 | **Automates** | [Limites et entrées/sorties](skills/codesys-wago/references/controllers.md), [compatibilité](skills/codesys-wago/references/compatibility.md) de 25 bibliothèques, [mise en service et LED](skills/codesys-wago/references/commissioning.md) |
 | **CODESYS** | [ST, erreurs de compilation, tests en simulation](skills/codesys-wago/references/st-and-tests.md), [visualisation](skills/codesys-wago/references/visualization.md), [cybersécurité](skills/codesys-wago/references/security.md) |

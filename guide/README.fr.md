@@ -57,10 +57,10 @@ Petits blocs à copier, chacun vérifié en simulation. Sans fonction de sécuri
 | [`FB_HmiSetpoint`](../skills/codesys-wago/examples/FB_HmiSetpoint.st) | Droits d'accès, limites, variation maximale, NaN | [png](../assets/screens/setpoint.png) |
 | [`FB_CommWatchdog`](../skills/codesys-wago/examples/FB_CommWatchdog.st) | Communication établie, perdue, rétablie | [png](../assets/screens/watchdog.png) |
 | [`FB_Barrier`](../skills/codesys-wago/examples/FB_Barrier.st) | Course, obstacle, bras bloqué, protection moteur, fins de course incohérents, ouverture d'urgence | |
-| [`FB_BarrierAirlock`](../skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, alarme feu, barrière forcée, reprise. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4) |
+| [`FB_BarrierAirlock`](../skills/codesys-wago/examples/FB_BarrierAirlock.st) | Deux sens, demandes simultanées, personne n'entre, second contrôle, alarme feu, barrière forcée, redémarrage. Essai aléatoire : 6,7 h, 1152 passages, 1337 perturbations, 0 violation | [mp4](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4) |
 | [`FB_RealGuard`](../skills/codesys-wago/examples/FB_RealGuard.st) | NaN, infini, hors plage, valeur de repli, régulateur en aval non perturbé | |
 
-Visualisations : [reconstruction](../skills/codesys-wago/examples/demo/README.md).
+Visualisations : [comment les refaire](../skills/codesys-wago/examples/demo/README.md).
 
 </details>
 
@@ -277,7 +277,7 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
 <details>
 <summary><b>Module, bus ou serveur absent : la réaction des blocs</b></summary>
 
-| Bloc | Matériel absent | Que faire |
+| Bloc | Matériel absent | À faire |
 | --- | --- | --- |
 | `FbEnoceanA50205_TempSensor` | 20,0 °C, jamais mesurés | N'utiliser la valeur que si `xValid` |
 | `FbSnmpManager_Get` | `xDone` à TRUE, `xError` à FALSE | Contrôler les données |
