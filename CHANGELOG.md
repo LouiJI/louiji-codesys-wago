@@ -1,14 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.1.0, 24 December 2026
 
-- One-command installation in Claude Code: `/plugin install codesys-wago --marketplace LouiJI/louiji-codesys-wago`.
-- README: video and installation first, then what to ask, the demos and the results.
-- New plant and isometric screen `supply-air`: `FB_SupplyAirUnit`, made of eight blocks of WagoAppBuildingHVAC, with a test bench of 18 checks, all passed in the simulation of a PFC200. The page shows the state of each WAGO block.
-- `build_screen.py` can add a WAGO library.
-- The details of the README moved to `guide/`, in English and French.
+**A plant with the real WAGO blocks**
+- `FB_SupplyAirUnit`: workshop supply air made of eight blocks of WagoAppBuildingHVAC. Its test bench `PRG_SupplyTest` runs 18 checks, all passed in the simulation of a PFC200 750-8212.
+- Fifth isometric screen, `supply-air`, in English and French: it shows the state of each WAGO block.
+
+**Installation**
+- Claude Code, one command: `/plugin install codesys-wago --marketplace LouiJI/louiji-codesys-wago`.
+- `build_screen.py` can add a WAGO library to the project.
+
+**Documentation**
+- README: video and installation first, then what to ask, the demos and the results. The details are in `guide/`, in English and French.
+- MP4 videos of the five screens.
 - Headers of the block cards brought in line with the cards run without their device.
-- Office floor screen: with the lights off, it now says why (nobody in, daylight enough, or switched off). It said "daylight is enough" in empty, dark offices.
+
+**Corrected**
+- Office floor screen: with the lights off, it says why (nobody in, daylight enough, or switched off). It said "daylight is enough" in empty, dark offices.
 - Boiler room screen: the unit of the supply temperature is now in the page, a "°" in a `STRING` can show as two characters.
 - `FB_EventLog`: the CSV file was read back, dates, kinds and accents are right. In simulation it is written in `%APPDATA%/CODESYS/Simulation/PlcLogic/`.
 
