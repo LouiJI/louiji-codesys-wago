@@ -368,7 +368,7 @@ Extrait. PFC100 : non compilé. [25 bibliothèques, versions et causes des éche
 | --- | --- |
 | `setup <dossier>` | Enregistre le dossier dans `~/.codesys-wago.json` |
 | `pack` | Copie les documentations de bibliothèques dans le skill installé, pour un usage privé |
-| `find <mots>` | Cherche un bloc par besoin, en anglais |
+| `find <mots>` | Cherche un bloc par besoin, avec des mots anglais |
 | `show <bloc> [--example]` | Affiche l'interface d'un bloc |
 | `lib <nom> [--all]` | Liste le contenu d'une bibliothèque |
 | `libs [filtre]` | Liste les bibliothèques documentées |

@@ -368,7 +368,7 @@ Extract. PFC100: not built. [25 libraries, versions and causes of the failures](
 | --- | --- |
 | `setup <folder>` | Stores the folder in `~/.codesys-wago.json` |
 | `pack` | Copies the library documentation into the installed skill, for private use |
-| `find <words>` | Finds a block by need |
+| `find <words>` | Finds a block by need, with English words |
 | `show <block> [--example]` | Shows the interface of a block |
 | `lib <name> [--all]` | Lists the content of a library |
 | `libs [filter]` | Lists the documented libraries |
