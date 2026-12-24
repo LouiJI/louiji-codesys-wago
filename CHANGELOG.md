@@ -4,6 +4,7 @@
 
 - README reduced to the four demos with their MP4 video, the installation and the results. The rest moved to `guide/`, in English and French.
 - Headers of the block cards brought in line with the cards run without their device.
+- Office floor screen: with the lights off, it now says why (nobody in, daylight enough, or switched off). It said "daylight is enough" in empty, dark offices.
 - Boiler room screen: the unit of the supply temperature is now in the page, a "°" in a `STRING` can show as two characters.
 - `FB_EventLog`: the CSV file was read back, dates, kinds and accents are right. In simulation it is written in `%APPDATA%/CODESYS/Simulation/PlcLogic/`.
 

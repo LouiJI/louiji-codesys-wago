@@ -224,7 +224,17 @@ ELSIF xWarn THEN
     wsHint := SEL(usiLang = 1, "L’éclairage complète la lumière du jour", "The lights add to the daylight");
 ELSE
     wsState := SEL(usiLang = 1, "Jour", "Day");
-    wsHint := SEL(rPower > 1, SEL(usiLang = 1, "La lumière du jour suffit", "The daylight is enough"), SEL(usiLang = 1, "L’éclairage complète jusqu’à 500 lux", "The lights add up to 500 lux"));
+    wsHint := SEL(usiLang = 1, "L’éclairage complète jusqu’à 500 lux", "The lights add up to 500 lux");
+END_IF
+// Lights off by day: say why, the daylight is not always the reason
+IF rPower <= 1 AND NOT xNight AND NOT (axGlare[1] OR axGlare[2] OR axGlare[3]) THEN
+    IF NOT (axPeople[1] OR axPeople[2] OR axPeople[3]) THEN
+        wsHint := SEL(usiLang = 1, "Personne, lumière éteinte", "Nobody in, lights off");
+    ELSIF (axPeople[1] AND arLux[1] < 400) OR (axPeople[2] AND arLux[2] < 400) OR (axPeople[3] AND arLux[3] < 400) THEN
+        wsHint := SEL(usiLang = 1, "Lumière éteinte", "Lights off");
+    ELSE
+        wsHint := SEL(usiLang = 1, "La lumière du jour suffit", "The daylight is enough");
+    END_IF
 END_IF
 
 xWrite := FALSE;

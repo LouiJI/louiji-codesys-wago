@@ -14,13 +14,34 @@
 <a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><a href="#demos">Demos</a> · <a href="#install">Install</a> · <a href="#results">Results</a> · <a href="guide/README.md">Documentation</a></p>
+<p align="center"><a href="#what-it-changes">What it changes</a> · <a href="#demos">Demos</a> · <a href="#install">Install</a> · <a href="#results">Results</a> · <a href="guide/README.md">Documentation</a></p>
 
-A skill for AI agents. Describe a need: the agent picks the WAGO block, writes the Structured Text and checks that it fits the BC100, CC100 or PFC200. Linked to CODESYS, it builds, corrects and simulates its code before delivering it.
+A skill is a folder of instructions and knowledge that an AI agent reads. This one covers WAGO controllers (BC100, CC100, PFC200): 240 block cards, the pitfalls seen in simulation, and a working method.
+
+## What it changes
+
+You ask: *"One-speed supply fan with belt monitoring, on a PFC200."*
+
+| | |
+| --- | --- |
+| **1. Block** | `FbFan_1Level`, library WagoAppBuildingHVAC |
+| **2. Code** | The call with the right pins, below |
+| **3. Pitfall** | If the request is still there, acknowledging a fault **restarts the fan at once** |
+| **4. Proof** | With the CODESYS bridge: built, then simulated. Without it: the list of checks to run |
+
+```pascal
+fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
+    xV_Belt := xFlowOk, typConfigParameters := typFan, xQuit := xQuit,
+    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
+```
+
+If a few lines of plain ST are enough, it writes plain ST.
 
 ## Demos
 
-Four native CODESYS screens, each driven by a block of this repository. **Click a picture: 30 s video.** The code shown is the heart of the block.
+Four plants written, built and simulated by an AI agent through the bridge, with their CODESYS screens. The blocks are plain ST, without a WAGO library, ready to reuse.
+
+**Click a picture: 30 s video**, drawn from the values recorded in the simulation, playback twice as fast.
 
 ### Vehicle airlock
 
@@ -28,7 +49,7 @@ Four native CODESYS screens, each driven by a block of this repository. **Click 
 
 **[▶ Watch the video](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-en.mp4)** · [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) · [screen](screens/vehicle-airlock/)
 
-Two barriers, never both open: each one waits for the closed limit switch of the other, whatever the step. In the video, a car goes through, then an emergency opening lets a van out. 40 airlocks at once with random faults, 6.7 h in all: 0 violation.
+Two barriers, never both open except in an emergency: each one waits for the closed limit switch of the other. In the video, a car goes through, then the emergency opening raises both arms and lets a van out. 40 airlocks at once with random faults, 6.7 h in all: 0 violation.
 
 ```pascal
 xCmdA := ((iStep = 10 AND NOT xFromB) OR (iStep = 40 AND xFromB)) AND fbB.xIsClosed;
@@ -76,19 +97,21 @@ rLevel := rLevel + LIMIT(-5.0, (rLuxSet - rLux) * rGain, 5.0)
 rLevel := LIMIT(rMin, rLevel, 100.0);
 ```
 
-**Put a screen in your project.** On a copy: `Tools > Scripting > Execute Script File`, choose [`build_screen.py`](screens/build_screen.py), then `Online > Simulation`. One to two minutes, no agent needed. [Steps](screens/README.md)
+**Put a screen in your project**, no agent needed: download the repository, open a copy of your project, then `Tools > Scripting > Execute Script File` and [`build_screen.py`](screens/build_screen.py). One to two minutes. [Steps](screens/README.md)
 
-<sub>The videos are drawn from the values of the pages, recorded in the CODESYS simulation, playback twice as fast. A random operator pressed 689 buttons without a violation. Not tested on a real controller.</sub>
+<sub>Tested in simulation by a random operator: 689 actions, 0 violation. Not tested on a real controller.</sub>
 
 ## Install
 
 **1. The skill.** [Download `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill) and import it in the Claude app, or with Claude Code:
 
-```bash
+```powershell
 git clone https://github.com/LouiJI/louiji-codesys-wago.git
-mkdir -p ~/.claude/skills
-cp -r louiji-codesys-wago/skills/codesys-wago ~/.claude/skills/
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude\skills\"
 ```
+
+<sub>Commands for Linux and macOS: [guide](guide/README.md#installation-in-detail)</sub>
 
 **2. The pins of your blocks** (recommended). In CODESYS, run [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py): it reads the exact inputs and outputs of every WAGO block installed. [How to](guide/README.md#installation-in-detail)
 
@@ -103,7 +126,7 @@ opening on fire alarm. Write the FB and the tests, then simulate.
 
 ## Results
 
-<p align="center"><img src="assets/img/results-en.svg" alt="Builds at the first draft: no skill 0 of 10, skill alone 2, skill and pins 10, skill and MCP bridge 9. Does the job: first draft 7 of 10, after simulation 10. Simple needs: no skill 10 of 10, skill alone 9." width="800"></p>
+<p align="center"><img src="assets/img/results-en.svg" alt="Builds at the first draft: no skill 0 of 10, skill alone 2, skill and pins 10, skill and MCP bridge 9, then 10 after one correction. Does the job: first draft 7 of 10, after simulation 10. Simple needs: no skill 10 of 10, skill alone 9." width="800"></p>
 
 The skill pays when the request needs a module, a bus or a server. On a simple need, it does not help. One run for each case, an order of magnitude. [Method and requests](benchmark/README.md)
 

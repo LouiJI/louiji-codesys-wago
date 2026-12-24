@@ -9,18 +9,39 @@
 
 <p align="center">
 <img src="assets/img/b-codesys.svg" alt="CODESYS V3.5">
-<img src="assets/img/b-wago.svg" alt="BC100, CC100, PFC">
+<img src="assets/img/b-wago-fr.svg" alt="BC100, CC100, PFC">
 <a href="https://github.com/johannesPettersson80/codesys-mcp-toolkit"><img src="assets/img/b-mcp-fr.svg" alt="codesys-mcp-toolkit"></a>
 <a href="LICENSE"><img src="assets/img/b-lic-fr.svg" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="guide/README.fr.md">Documentation</a></p>
+<p align="center"><a href="#ce-que-ça-change">Ce que ça change</a> · <a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="guide/README.fr.md">Documentation</a></p>
 
-Un skill pour agents IA. Décrivez un besoin : l'agent choisit le bloc WAGO, écrit le code ST et vérifie la compatibilité avec le BC100, le CC100 ou le PFC200. Relié à CODESYS, il compile, corrige et simule son code avant de le livrer.
+Un skill est un dossier d'instructions et de connaissances que lit un agent IA. Celui-ci couvre les automates WAGO (BC100, CC100, PFC200) : 240 fiches de blocs, les pièges vus en simulation et une méthode de travail.
+
+## Ce que ça change
+
+Vous demandez : *« Ventilateur de soufflage une vitesse avec contrôle de courroie, sur PFC200. »*
+
+| | |
+| --- | --- |
+| **1. Bloc** | `FbFan_1Level`, bibliothèque WagoAppBuildingHVAC |
+| **2. Code** | L'appel avec les bonnes entrées et sorties, ci-dessous |
+| **3. Piège** | Si la demande est toujours là, acquitter un défaut **relance le ventilateur aussitôt** |
+| **4. Preuve** | Avec le pont CODESYS : compilé, puis simulé. Sans lui : la liste des essais à faire |
+
+```pascal
+fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
+    xV_Belt := xFlowOk, typConfigParameters := typFan, xQuit := xQuit,
+    dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
+```
+
+Si quelques lignes de ST simple suffisent, il écrit du ST simple.
 
 ## Démos
 
-Quatre écrans CODESYS natifs, chacun piloté par un bloc de ce dépôt. **Cliquer sur une image : vidéo de 30 s.** Le code affiché est le cœur du bloc.
+Quatre installations écrites, compilées et simulées par un agent IA via le pont, avec leurs écrans CODESYS. Les blocs sont en ST simple, sans bibliothèque WAGO, prêts à réutiliser.
+
+**Cliquer sur une image : vidéo de 30 s**, dessinée à partir des valeurs enregistrées dans la simulation, lecture deux fois plus rapide.
 
 ### Sas véhicules
 
@@ -28,7 +49,7 @@ Quatre écrans CODESYS natifs, chacun piloté par un bloc de ce dépôt. **Cliqu
 
 **[▶ Voir la vidéo](https://cdn.jsdelivr.net/gh/LouiJI/louiji-codesys-wago@main/assets/video/vehicle-airlock-fr.mp4)** · [`FB_BarrierAirlock`](skills/codesys-wago/examples/FB_BarrierAirlock.st) · [écran](screens/vehicle-airlock/)
 
-Deux barrières, jamais ouvertes ensemble : chacune attend le fin de course fermé de l'autre, quelle que soit l'étape. Dans la vidéo, une voiture traverse, puis une ouverture d'urgence libère un fourgon. 40 sas en parallèle avec défauts aléatoires, 6,7 h au total : 0 violation.
+Deux barrières, jamais ouvertes ensemble sauf en urgence : chacune attend le fin de course fermé de l'autre. Dans la vidéo, une voiture traverse, puis l'ouverture d'urgence lève les deux bras et libère un fourgon. 40 sas en parallèle avec défauts aléatoires, 6,7 h au total : 0 violation.
 
 ```pascal
 xCmdA := ((iStep = 10 AND NOT xFromB) OR (iStep = 40 AND xFromB)) AND fbB.xIsClosed;
@@ -76,19 +97,21 @@ rLevel := rLevel + LIMIT(-5.0, (rLuxSet - rLux) * rGain, 5.0)
 rLevel := LIMIT(rMin, rLevel, 100.0);
 ```
 
-**Mettre un écran dans votre projet.** Sur une copie : `Outils > Script > Exécuter le fichier script`, choisir [`build_screen.py`](screens/build_screen.py), puis `En ligne > Simulation`. Une à deux minutes, sans agent. [Étapes, en anglais](screens/README.md)
+**Mettre un écran dans votre projet**, sans agent : télécharger le dépôt, ouvrir une copie de votre projet, puis `Outils > Script > Exécuter le fichier script` et [`build_screen.py`](screens/build_screen.py). Une à deux minutes. [Étapes, en anglais](screens/README.md)
 
-<sub>Les vidéos sont dessinées à partir des valeurs des pages, enregistrées dans la simulation CODESYS, lecture deux fois plus rapide. Un opérateur aléatoire a fait 689 actions sans violation. Non testé sur un automate réel.</sub>
+<sub>Testé en simulation par un opérateur aléatoire : 689 actions, 0 violation. Non testé sur un automate réel.</sub>
 
 ## Installation
 
 **1. Le skill.** [Télécharger `codesys-wago.skill`](https://github.com/LouiJI/louiji-codesys-wago/raw/main/dist/codesys-wago.skill) et l'importer dans l'application Claude, ou avec Claude Code :
 
-```bash
+```powershell
 git clone https://github.com/LouiJI/louiji-codesys-wago.git
-mkdir -p ~/.claude/skills
-cp -r louiji-codesys-wago/skills/codesys-wago ~/.claude/skills/
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force louiji-codesys-wago\skills\codesys-wago "$HOME\.claude\skills\"
 ```
+
+<sub>Commandes pour Linux et macOS : [guide](guide/README.fr.md#installation-en-détail)</sub>
 
 **2. L'interface de vos blocs** (recommandé). Dans CODESYS, lancer [`codesys_pins.py`](skills/codesys-wago/scripts/codesys_pins.py) : il lit les entrées et sorties exactes de chaque bloc WAGO installé. [Marche à suivre](guide/README.fr.md#installation-en-détail)
 
@@ -103,7 +126,7 @@ ouverture sur alarme feu. Écrire le FB et les tests, puis simuler.
 
 ## Résultats
 
-<p align="center"><img src="assets/img/results-fr.svg" alt="Compilent du premier jet : sans skill 0 sur 10, skill seul 2, skill et interfaces 10, skill et pont MCP 9. Font le travail : premier jet 7 sur 10, après simulation 10. Besoins simples : sans skill 10 sur 10, skill seul 9." width="800"></p>
+<p align="center"><img src="assets/img/results-fr.svg" alt="Compilent du premier jet : sans skill 0 sur 10, skill seul 2, skill et interfaces 10, skill et pont MCP 9, puis 10 après une correction. Font le travail : premier jet 7 sur 10, après simulation 10. Besoins simples : sans skill 10 sur 10, skill seul 9." width="800"></p>
 
 Le skill sert quand la demande passe par un module, un bus ou un serveur. Sur un besoin simple, il n'aide pas. Un seul passage par cas : un ordre de grandeur. [Méthode et demandes, en anglais](benchmark/README.md)
 

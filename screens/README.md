@@ -90,7 +90,7 @@ CODESYS 3.5.22.10 in French, 24 December 2026.
 | History | pages, filter, dates. CSV file read back: 11 events, right dates, kinds and accents |
 | Random operator, two runs, 24 minutes in all | 689 actions, 0 violation |
 
-The random runs check in each cycle, among others: never both arms up outside an emergency or a fault, no burner with a fault or an open safety chain, no heating with cooling, no fan in a fire or frost, no start before the dampers are open, no reset without acknowledgement, no light left on in an empty zone. The second run used the published programs, except one text: the unit of the supply temperature has since moved from the program to the page. In the first one the boiler simulator heated faster and the supply went up to 8 K away from the setpoint.
+The random runs check in each cycle, among others: never both arms up outside an emergency or a fault, no burner with a fault or an open safety chain, no heating with cooling, no fan in a fire or frost, no start before the dampers are open, no reset without acknowledgement, no light left on in an empty zone. The second run used the published programs, except two texts changed since: the unit of the supply temperature, and the line that says why the office lights are off, checked apart in simulation. In the first one the boiler simulator heated faster and the supply went up to 8 K away from the setpoint.
 
 **Not tested**: WebVisu in a browser, a panel, a login with a real user, a real controller. The editor clips a few letters online, on some zoom levels.
 
