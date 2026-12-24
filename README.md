@@ -14,20 +14,43 @@
 <a href="LICENSE"><img src="assets/img/b-lic-en.svg" alt="MIT license"></a>
 </p>
 
-<p align="center"><a href="#what-it-changes">What it changes</a> · <a href="#demos">Demos</a> · <a href="#install">Install</a> · <a href="#results">Results</a> · <a href="guide/README.md">Documentation</a></p>
+<p align="center"><a href="#the-skill">The skill</a> · <a href="#demos">Demos</a> · <a href="#install">Install</a> · <a href="#results">Results</a> · <a href="guide/README.md">Documentation</a></p>
 
 A skill is a folder of instructions and knowledge that an AI agent reads. This one covers WAGO controllers (BC100, CC100, PFC200): 240 block cards, the pitfalls seen in simulation, and a working method.
 
-## What it changes
+## The skill
 
-You ask: *"One-speed supply fan with belt monitoring, on a PFC200."*
+### What it knows
 
-| | |
+| Topic | Content |
 | --- | --- |
-| **1. Block** | `FbFan_1Level`, library WagoAppBuildingHVAC |
-| **2. Code** | The call with the right pins, below |
-| **3. Pitfall** | If the request is still there, acknowledging a fault **restarts the fan at once** |
-| **4. Proof** | With the CODESYS bridge: built, then simulated. Without it: the list of checks to run |
+| **WAGO blocks** | [240 cards](guide/README.md#block-cards): use, a call that builds, pitfalls. 183 give the behaviour seen in simulation |
+| **Choice of the block** | [From the need to the library and block](skills/codesys-wago/references/solutions.md), and an [index of 121 libraries](skills/codesys-wago/references/library-index.md), 42 of them from WAGO France |
+| **Trades** | Lighting, blinds, heating, air handling, pumps, access, energy, schedules |
+| **Buses and network** | Modbus, DALI, KNX, M-Bus, SMI, MP-Bus, MQTT, HTTP, SNMP |
+| **Controllers** | [Limits and I/O](skills/codesys-wago/references/controllers.md), [compatibility](skills/codesys-wago/references/compatibility.md) of 25 libraries, [commissioning and LEDs](skills/codesys-wago/references/commissioning.md) |
+| **CODESYS** | [ST, compile errors, simulation tests](skills/codesys-wago/references/st-and-tests.md), [visualization](skills/codesys-wago/references/visualization.md), [cybersecurity](skills/codesys-wago/references/security.md) |
+| **Code to start from** | [13 examples and 4 applications](guide/README.md#st-examples) |
+
+### How it works
+
+```mermaid
+flowchart LR
+    A[Need] --> B[WAGO block<br>or plain ST]
+    B --> C[Exact pins]
+    C --> D[ST code]
+    D --> E[Build]
+    E --> F[Simulation]
+    F --> G[Code + proof]
+    E -. error .-> D
+    F -. failed check .-> D
+```
+
+Build and simulation need the CODESYS bridge. Without it, the agent gives the list of checks to run and says that nothing was run.
+
+### An example
+
+*"One-speed supply fan with belt monitoring, on a PFC200."* The skill leads to `FbFan_1Level`, library WagoAppBuildingHVAC:
 
 ```pascal
 fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
@@ -35,7 +58,26 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
     dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
 ```
 
-If a few lines of plain ST are enough, it writes plain ST.
+And to what the pin names do not tell: if the request is still there, acknowledging a fault **restarts the fan at once**.
+
+### Its rules
+
+- **Never invent** a block or a pin: read it, or say that it is not verified.
+- **Say what is proven**: compiled, simulated, or run on the controller.
+- **Do not act on a real controller** without an explicit request, and work on a copy of the project.
+- **Stay simple**: plain ST when a few lines are enough.
+- **A program is not a safety function**: emergency stop and fire stay in hardware.
+
+### What to ask
+
+```text
+Two pumps, changeover every 24 h, standby on fault. FB, tests, then simulate.
+Modbus TCP meter on a BC100, 10 registers, sent by MQTT. Which blocks?
+Error C32 on the aData input of FbPublishMQTT_2: cause and fix.
+Constant light with presence and DALI, 500 lx.
+The RUN LED of my PFC200 blinks: what does it mean?
+Review the cybersecurity of this WebVisu.
+```
 
 ## Demos
 

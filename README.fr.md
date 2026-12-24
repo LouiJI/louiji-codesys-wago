@@ -14,20 +14,45 @@
 <a href="LICENSE"><img src="assets/img/b-lic-fr.svg" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><a href="#ce-que-ça-change">Ce que ça change</a> · <a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="guide/README.fr.md">Documentation</a></p>
+<p align="center"><a href="#le-skill">Le skill</a> · <a href="#démos">Démos</a> · <a href="#installation">Installation</a> · <a href="#résultats">Résultats</a> · <a href="guide/README.fr.md">Documentation</a></p>
 
 Un skill est un dossier d'instructions et de connaissances que lit un agent IA. Celui-ci couvre les automates WAGO (BC100, CC100, PFC200) : 240 fiches de blocs, les pièges vus en simulation et une méthode de travail.
 
-## Ce que ça change
+## Le skill
 
-Vous demandez : *« Ventilateur de soufflage une vitesse avec contrôle de courroie, sur PFC200. »*
+### Ce qu'il connaît
 
-| | |
+| Sujet | Contenu |
 | --- | --- |
-| **1. Bloc** | `FbFan_1Level`, bibliothèque WagoAppBuildingHVAC |
-| **2. Code** | L'appel avec les bonnes entrées et sorties, ci-dessous |
-| **3. Piège** | Si la demande est toujours là, acquitter un défaut **relance le ventilateur aussitôt** |
-| **4. Preuve** | Avec le pont CODESYS : compilé, puis simulé. Sans lui : la liste des essais à faire |
+| **Blocs WAGO** | [240 fiches](guide/README.fr.md#fiches-de-blocs) : usage, appel qui compile, pièges. 183 donnent le comportement vu en simulation |
+| **Choix du bloc** | [Du besoin à la bibliothèque et au bloc](skills/codesys-wago/references/solutions.md), et un [index de 121 bibliothèques](skills/codesys-wago/references/library-index.md), dont 42 WAGO France |
+| **Métiers** | Éclairage, stores, chauffage, traitement d'air, pompes, accès, énergie, programmes horaires |
+| **Bus et réseau** | Modbus, DALI, KNX, M-Bus, SMI, MP-Bus, MQTT, HTTP, SNMP |
+| **Automates** | [Limites et entrées/sorties](skills/codesys-wago/references/controllers.md), [compatibilité](skills/codesys-wago/references/compatibility.md) de 25 bibliothèques, [mise en service et LED](skills/codesys-wago/references/commissioning.md) |
+| **CODESYS** | [ST, erreurs de compilation, tests en simulation](skills/codesys-wago/references/st-and-tests.md), [visualisation](skills/codesys-wago/references/visualization.md), [cybersécurité](skills/codesys-wago/references/security.md) |
+| **Code de départ** | [13 exemples et 4 applications](guide/README.fr.md#exemples-st) |
+
+<sub>Les fichiers du skill sont en anglais, l'agent répond dans votre langue.</sub>
+
+### Comment il travaille
+
+```mermaid
+flowchart LR
+    A[Besoin] --> B[Bloc WAGO<br>ou ST simple]
+    B --> C[Interface exacte]
+    C --> D[Code ST]
+    D --> E[Compilation]
+    E --> F[Simulation]
+    F --> G[Code + preuve]
+    E -. erreur .-> D
+    F -. essai raté .-> D
+```
+
+La compilation et la simulation demandent le pont CODESYS. Sans lui, l'agent donne la liste des essais à faire et précise que rien n'a été exécuté.
+
+### Un exemple
+
+*« Ventilateur de soufflage une vitesse avec contrôle de courroie, sur PFC200. »* Le skill mène à `FbFan_1Level`, bibliothèque WagoAppBuildingHVAC :
 
 ```pascal
 fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xMotorOk,
@@ -35,7 +60,26 @@ fbFan(xEnableFan := xRequest, xRepairSwitch := xRepairOk, xMotorProtection := xM
     dwOperatingMinutes := dwFanMin, xLevel1 => xFan, xErrorFan => xFanFault);
 ```
 
-Si quelques lignes de ST simple suffisent, il écrit du ST simple.
+Et à ce que les noms ne disent pas : si la demande est toujours là, acquitter un défaut **relance le ventilateur aussitôt**.
+
+### Ses règles
+
+- **Ne jamais inventer** un bloc, une entrée ou une sortie : le lire, ou dire que ce n'est pas vérifié.
+- **Dire ce qui est prouvé** : compilé, simulé ou essayé sur l'automate.
+- **Ne pas agir sur un automate réel** sans demande explicite, et travailler sur une copie du projet.
+- **Rester simple** : du ST simple quand quelques lignes suffisent.
+- **Un programme n'est pas une fonction de sécurité** : arrêt d'urgence et incendie restent câblés.
+
+### Que lui demander
+
+```text
+Deux pompes, permutation toutes les 24 h, secours sur défaut. FB, tests, puis simuler.
+Compteur Modbus TCP sur BC100, 10 registres, envoi MQTT. Quels blocs ?
+Erreur C32 sur l'entrée aData de FbPublishMQTT_2 : cause et correction.
+Éclairement constant avec présence et DALI, 500 lx.
+La LED RUN de mon PFC200 clignote : que veut-elle dire ?
+Vérifier la cybersécurité de cette WebVisu.
+```
 
 ## Démos
 
