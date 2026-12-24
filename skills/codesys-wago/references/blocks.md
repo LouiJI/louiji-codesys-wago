@@ -2,7 +2,7 @@
 
 32 common WAGO blocks: what they do, the pins that matter, a call that builds, and what to watch for. 208 more are in `blocks-building.md` and `blocks-more.md`. Written from tests and in our own words. This is not the vendor documentation, and pins left out are not listed as such.
 
-**Conditions.** Every call was compiled on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the versions given below. **Seen** means observed in simulation. Bus and meter blocks were compiled only: no module was connected. For other controllers see `compatibility.md`. Pins can change between versions, so compile on the target.
+**Conditions.** Every call was compiled on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the versions given below. **Seen** means observed in simulation. **Seen without its device** means run in simulation with no module, bus or server: it shows the reaction to a missing device, nothing more. For other controllers see `compatibility.md`. Pins can change between versions, so compile on the target.
 
 Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
 

@@ -2,7 +2,7 @@
 
 98 cards that complete `blocks.md`: what the block does, a call that builds, and what to watch for. In our own words, from the calls and the documentation read locally.
 
-**Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. Cards with a "Seen in simulation" line were also run in the CODESYS simulation, with delays shortened through the configuration. The others need a module, a bus or a server: they were **only built**. No module was connected, no controller used. For other controllers see `compatibility.md`. Only the useful pins are shown.
+**Conditions.** Every call was built on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026, with the newest library versions installed then. Cards with a "Seen in simulation" line were also run in the CODESYS simulation, with delays shortened through the configuration. Those with "Seen without its device" need a module, a bus or a server: only the reaction to its absence was seen. The last 7 were **only built**. No module was connected, no controller used. For other controllers see `compatibility.md`. Only the useful pins are shown.
 
 Find a card: `grep -n "^### " references/blocks*.md`, then read that card only.
 

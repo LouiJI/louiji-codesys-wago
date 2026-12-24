@@ -25,7 +25,7 @@ The programs of set 3 that built were then run in the CODESYS simulation, when t
 | 9. Waveform over 24 h | values in order, one per 1/24 of the period, then again | not built | ❌ | ❌ | ❌ |
 | 10. Temperature controller | within 1 °C of 50 in 10 minutes on a first-order model | ✅ 50.0 | ❌ around 60 | ❌ 45.0 | ❌ around 60 |
 
-- The tests led to a change of `codesys_pins.py`: it now writes the vendor's comment of each pin (unit, sign, use). The column "with comments" is a new agent on the **same requests**, so it is not blind: 10 / 10 build again. In the main README, "0 to 2 programs of the 4" covers the four columns.
+- The tests led to a change of `codesys_pins.py`: it now writes the vendor's comment of each pin (unit, sign, use). The column "with comments" is a new agent on the **same requests**, so it is not blind: 10 / 10 build again. In short, 0 to 2 of the 4 programs did the job, depending on the column.
 - Request 9: the same block and call, tested with a period of 24 s. The first value lasts half as long as the others and the loop takes 23.5 s instead of 24. The defect is in the block, the four answers have it or would have it.
 - Request 10: the gains were guesses in all cases. With `FbTemperatureControlContinous_01` the reason of the bad control was not found. This block is made for auto-tuning, which was not tried.
 - Request 7: closed and open resistances of the test were computed from the values that the block shows. Short circuit was not told apart from wire break with the values used, and does not count here.

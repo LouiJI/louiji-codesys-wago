@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- README organised by project, with an MP4 video for each screen.
+- README reduced to the four demos with their MP4 video, the installation and the results. The rest moved to `docs/`, in English and French.
+- Headers of the block cards brought in line with the cards run without their device.
 - Boiler room screen: the unit of the supply temperature is now in the page, a "°" in a `STRING` can show as two characters.
 - `FB_EventLog`: the CSV file was read back, dates, kinds and accents are right. In simulation it is written in `%APPDATA%/CODESYS/Simulation/PlcLogic/`.
 

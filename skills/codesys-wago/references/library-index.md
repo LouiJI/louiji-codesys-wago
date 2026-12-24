@@ -1,6 +1,6 @@
 # Library index
 
-79 WAGO application libraries with 1873 function blocks and functions, plus 42 libraries of WAGO France with 195. For the common ones, start with `solutions.md`, `blocks.md` and `blocks-more.md`.
+79 WAGO application libraries with 1873 function blocks and functions, plus 42 libraries of WAGO France with 195. For the common ones, start with `solutions.md` and the cards in `blocks*.md`.
 
 - **One block by name or by word:** `grep -i "co2" references/library-index.md`. Each line of the list starts with its library.
 - **Pins:** in the order given in `SKILL.md`: `get_signature` in CODESYS, the pins read by `scripts/codesys_pins.py`, a card, then local documentation.
@@ -9,7 +9,7 @@ The names come from the documentation of the libraries, often older than the ins
 
 **Built**, on a PFC200 750-8212 with CODESYS 3.5.22.10, December 2026:
 
-- `card`: a complete call, in `blocks.md` or `blocks-more.md`, at least one block of the library.
+- `card`: a complete call, in one of the three `blocks*.md` files, at least one block of the library.
 - `compatibility.md`: one block of the library, on three controllers.
 - `declared`: one instance of the block under "Start with" builds with code generation. No pins were connected, nothing was run.
 - `no`: not built.
