@@ -34,17 +34,7 @@ A skill is a folder of instructions and knowledge that an AI agent reads. This o
 
 ### How it works
 
-```mermaid
-flowchart LR
-    A[Need] --> B[WAGO block<br>or plain ST]
-    B --> C[Exact pins]
-    C --> D[ST code]
-    D --> E[Build]
-    E --> F[Simulation]
-    F --> G[Code + proof]
-    E -. error .-> D
-    F -. failed check .-> D
-```
+<p align="center"><img src="assets/img/flow-en.svg" alt="From the need to proven code: WAGO block or plain ST, exact pins, ST code, build, simulation. An error or a failed check leads back to the ST code." width="800"></p>
 
 Build and simulation need the CODESYS bridge. Without it, the agent gives the list of checks to run and says that nothing was run.
 

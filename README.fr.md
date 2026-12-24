@@ -36,17 +36,7 @@ Un skill est un dossier d'instructions et de connaissances que lit un agent IA. 
 
 ### Comment il travaille
 
-```mermaid
-flowchart LR
-    A[Besoin] --> B[Bloc WAGO<br>ou ST simple]
-    B --> C[Interface exacte]
-    C --> D[Code ST]
-    D --> E[Compilation]
-    E --> F[Simulation]
-    F --> G[Code + preuve]
-    E -. erreur .-> D
-    F -. essai raté .-> D
-```
+<p align="center"><img src="assets/img/flow-fr.svg" alt="Du besoin au code prouvé : bloc WAGO ou ST simple, interface exacte, code ST, compilation, simulation. Une erreur ou un essai raté ramène au code ST." width="800"></p>
 
 La compilation et la simulation demandent le pont CODESYS. Sans lui, l'agent donne la liste des essais à faire et précise que rien n'a été exécuté.
 
